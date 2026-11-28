@@ -15,6 +15,6 @@
 ## 提交前置检查单（提交时逐项勾）
 
 - [ ] cite-holmes-mcp 已收录或已有官方反馈（学习后再提）
-- [ ] GitHub main 分支含 mcp/（v4.3.0 发布携带）+ tag mcp-v1.0.0 已推
-- [ ] `uvx --from "git+https://github.com/docsor1212/academic-figures#subdirectory=mcp" academic-figures-mcp --help` 干净环境跑通（发布后复验）
+- [x] GitHub main 分支含 mcp/（每版发布携带；2026-11-25 sync de7b43f=mcp v1.1.0 打包修复）+ tag mcp-v1.0.0 已推（v4.3.0 时代化石）；**mcp-v1.1.0 已推（054bcc6：af_engine 随包分发，git+uvx 干净安装修复）**
+- [x] `uvx --from "git+https://github.com/docsor1212/academic-figures#subdirectory=mcp" academic-figures-mcp --help` 干净环境跑通（2026-11-25 复验 PASS，安装自 main@de7b43f）；e2e_transcript.md 为最新提交形态（E2E_ALL_OK，tools 含 query_capability）
 - [ ] e2e_transcript.md 为最新提交形态（tools/resources/prompts 全通过）
