@@ -3,3 +3,8 @@ __pycache__/
 *.bak*
 backup-*/
 .pytest_cache/
+
+# MCP 本地构建产物
+mcp/academic_figures_mcp.egg-info/
+mcp/build/
+mcp/uv.lock
