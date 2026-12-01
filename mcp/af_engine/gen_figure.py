@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v8.1.9: Publication-quality academic figure generator.
+academic-figures v8.2.0: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -360,6 +360,9 @@ def suggest_chart_type(data):
         recs.append((96, "diagram", "blocks + arrows structure"))
     if isinstance(data.get("nodes"), list) and data["nodes"] and isinstance(data["nodes"][0], dict):
         recs.append((96, "flow", "semantic flowchart nodes[] (+ edges/layout)"))
+    _lol = data.get("values")
+    if isinstance(_lol, list) and _lol and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in _lol):
+        recs.append((78, "lollipop", "ranked numeric 'values' array — lollipop chart (GO/KEGG enrichment, feature importance)"))
     if "panels" in keys:
         recs.append((92, "composite", "multi-panel 'panels' definition"))
     curves = data.get("curves")

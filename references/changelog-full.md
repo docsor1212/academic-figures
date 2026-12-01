@@ -6,8 +6,18 @@
 # Changelog / 版本历史（完整存档）
 
 > **何时读我**：查某个版本改了什么。Ctrl-F 版本号。
-> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.1.9、v8.1.8、v8.1.7。
+> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.2.0、v8.1.9、v8.1.8。
 > **回 INDEX**：SKILL.md「版本历史」。
+
+## 8.1.7 — 2026-12-02
+
+**flow 前置结构校验与诊断/旗标/推荐全闭环**：
+
+- **前置结构校验（`af_flow.validate_flow_data`）**：`validate_data("flow")` 补全五项致命结构检查——节点 `id` 缺失或重复、空 `label`、`direction` 非法值（仅允许 TB/TD/LR/RL/BT）、`swimlane` 下 `lane` 索引越界或名称未登记、`edges` 端点引用未定义节点 `id`（附近似拼写提示）。此前上述坏输入逃过前置校验，在渲染阶段才异常或静默丢边。
+- **15 套 flow 模板假警告清零**：`af_diagnostics._KNOWN_DATA_FIELDS` 补注册 `nodes/edges/direction/columns/groups/blocks/lane_palette/font_size/annotations/hops`——此前全部 15 套内置 flow 模板在渲染时均会误报「字段名 `nodes` 不是有效字段——是否想用 `models`？」等假警告。
+- **自动推荐与旗标域对齐**：`--suggest` 识别 `nodes[]` 语义流程图数据并首推 `flow`；`--list-flags flow` 补注册 `--flow-hops`（flow/diagram）与 `--from-mermaid`（flow）；对非 flow/diagram 图型传入 `--flow-hops on` 时输出 `[ignored]` 显式告知；`legend_audit` 豁免 `flow`；`--explain flow` 修正「第 42 号图型」自相矛盾表述为「第 41 号图型」并补充 `--flow-hops` 说明。
+- **文档计数与打包声明对齐**：修正 `SKILL.md`/`SKILL_ZH.md` 代码布局行陈旧模板数（40/41→56）并加磁盘计数锁；同步 MCP v1.1.0 随包分发 `af_engine` 声明测试断言。
+- 测试：新增 `TestV80107FlowContract`（6 项）；**669 测试**。
 
 ## 8.1.6 — 2026-11-27
 
