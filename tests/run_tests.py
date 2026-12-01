@@ -2581,8 +2581,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.1.7", self.zh)
-        self.assertIn("version: 8.1.7", self.en)
+        self.assertIn("version: 8.1.8", self.zh)
+        self.assertIn("version: 8.1.8", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2679,8 +2679,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.1.7", self.zh)
-        self.assertIn("version: 8.1.7", self.en)
+        self.assertIn("version: 8.1.8", self.zh)
+        self.assertIn("version: 8.1.8", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2713,8 +2713,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.1.7", self.zh)
-        self.assertIn("version: 8.1.7", self.en)
+        self.assertIn("version: 8.1.8", self.zh)
+        self.assertIn("version: 8.1.8", self.en)
 
 
 
@@ -2781,7 +2781,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.1.7", zh)
+        self.assertIn("version: 8.1.8", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2954,7 +2954,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.1.7", t, name)
+            self.assertIn("version: 8.1.8", t, name)
 
 
 
@@ -3045,7 +3045,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.1.7", t, name)
+            self.assertIn("version: 8.1.8", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3166,7 +3166,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.1.7", t, name)
+            self.assertIn("version: 8.1.8", t, name)
 
 
 
@@ -3235,7 +3235,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.1.7", t, name)
+            self.assertIn("version: 8.1.8", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -10286,6 +10286,125 @@ class TestV80101PortMargin(unittest.TestCase):
             if side == "h" and not (x0 + 0.12 - 1e-6 <= pt[0] <= x1 - 0.12 + 1e-6):
                 bad.append(f"{name} {edge} 在 {nid} 顶/底边 x={pt[0]:.2f}（框 x[{x0:.2f},{x1:.2f}]）")
         self.assertEqual(bad, [], "出入点离框角不足 0.12in：\n" + "\n".join(bad))
+
+
+class TestV80108MermaidAndDocLocks(unittest.TestCase):
+    """v8.1.8 af_mermaid 六项语法解析根修 + 全活文档模板数机械硬锁。"""
+
+    def test_inline_edge_labels(self):
+        """内联边标签 -- text --> / -. text .-> / == text ==> / -- text --- 全解析。"""
+        import af_mermaid as m
+        src = (
+            "flowchart TD\n"
+            "A[筛选] -- 合格 n=120 --> B[分组]\n"
+            "B -. 脱落 .-> C[随访]\n"
+            "B == 主路径 ==> D[终点]\n"
+            "C -- 备注 --- D\n"
+        )
+        res = m.parse_mermaid(src)
+        self.assertEqual(len(res["edges"]), 4)
+        self.assertEqual(res["edges"][0]["label"], "合格 n=120")
+        self.assertTrue(res["edges"][1].get("dashed") and res["edges"][1]["label"] == "脱落")
+        self.assertTrue(res["edges"][2].get("thick") and res["edges"][2]["label"] == "主路径")
+        self.assertTrue(res["edges"][3].get("open") and res["edges"][3]["label"] == "备注")
+
+    def test_ampersand_parallel_edges(self):
+        """& 多对多并联（A & B --> C、A & B --> C & D）正确笛卡尔展开且不拆引号内 &。"""
+        import af_mermaid as m
+        r1 = m.parse_mermaid('flowchart TD\nA["臂 A & 随访"] & B[对照组] --> C[主要终点]')
+        self.assertEqual([(e["from"], e["to"]) for e in r1["edges"]], [("A", "C"), ("B", "C")])
+        self.assertEqual(r1["nodes"][0]["label"], "臂 A & 随访")
+        r2 = m.parse_mermaid("flowchart TD\nA & B --> C & D")
+        self.assertEqual(len(r2["edges"]), 4)
+
+    def test_chained_distinct_labels(self):
+        """链式多标签 A -->|Yes| B -->|No| C 逐边独立归属，不再广播覆盖。"""
+        import af_mermaid as m
+        r = m.parse_mermaid("flowchart TD\nA -->|Yes| B -->|No| C")
+        self.assertEqual([e.get("label") for e in r["edges"]], ["Yes", "No"])
+
+    def test_hexagon_and_triple_terminal(self):
+        """{{hexagon}} 与 (((terminal))) 节点定界符正确映射。"""
+        import af_mermaid as m
+        r = m.parse_mermaid("flowchart TD\nP{{质量控制}} --> T(((研究终止)))")
+        shapes = {n["id"]: (n["label"], n["shape"]) for n in r["nodes"]}
+        self.assertEqual(shapes["P"], ("质量控制", "hexagon"))
+        self.assertEqual(shapes["T"], ("研究终止", "terminal"))
+
+    def test_semicolon_quotes_and_subgraph_nospace(self):
+        """行尾分号 ;、引号内括号、subgraph id[\"标题\"] 无空格写法全部兼容。"""
+        import af_mermaid as m
+        src = (
+            "flowchart TD\n"
+            'subgraph S1["临床组"]\n'
+            '  A["入组 (n=240)"] --> B[干预];\n'
+            "end\n"
+            'subgraph S2["统计组"]\n'
+            "  B --> C[分析];\n"
+            "end\n"
+        )
+        r = m.parse_mermaid(src)
+        self.assertEqual(r["layout"], "swimlane")
+        self.assertEqual(r["lanes"], ["临床组", "统计组"])
+        self.assertEqual(r["nodes"][0]["label"], "入组 (n=240)")
+
+    def test_complex_mermaid_e2e_strict(self):
+        """含内联标签/& 并联/链式多标签/六边形/双圆/分号的学术 Mermaid 端到端 strict 出图。"""
+        mmd = (
+            "flowchart TD\n"
+            'S(["队列入组 (n=320)"]) == 纳入 ==> P{{样本质控}};\n'
+            "P -->|合格| A[治疗组] & B[对照组];\n"
+            "P -. 剔除 .-> X(((剔除终止)));\n"
+            "B & A -- 48周随访 --> E([主要终点分析]);\n"
+        )
+        with tempfile.TemporaryDirectory(prefix="af818_") as td:
+            mp = os.path.join(td, "study.mmd")
+            op = os.path.join(td, "study.png")
+            with io.open(mp, "w", encoding="utf-8") as f:
+                f.write(mmd)
+            r = subprocess.run(
+                [sys.executable, GEN, "-t", "flow", "--from-mermaid", mp,
+                 "--gate", "strict", "--cjk", "-o", op],
+                capture_output=True, text=True, timeout=300)
+            self.assertEqual(r.returncode, 0, r.stderr[-400:])
+            self.assertTrue(os.path.exists(op) and os.path.getsize(op) > 5000)
+
+    def test_all_live_docs_template_count_matches_disk(self):
+        """全活文档模板计数机械锁：SKILL 双语/README/templates README/references 均须等于磁盘模板数。"""
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        n_disk = len(glob.glob(os.path.join(root, "templates", "*.json")))
+        pat = re.compile(
+            r"(?:^|[^\d.])(\d{2})\s*(?:套?模板|个(?:端到端)?模板|templates\b|场景模板)|`templates/`\s*[（(](\d{2})",
+            re.I)
+        skip = {"changelog.md", "changelog-full.md", "v1.5-upgrade-analysis.md"}
+        targets = ["SKILL.md", "README.md", os.path.join("templates", "README.md")]
+        if not MIRROR_MODE:
+            targets.append("SKILL_ZH.md")
+        for p in sorted(glob.glob(os.path.join(root, "references", "*.md"))):
+            if os.path.basename(p) not in skip:
+                targets.append(os.path.relpath(p, root))
+        bad = []
+        for rel in targets:
+            fp = os.path.join(root, rel)
+            if not os.path.isfile(fp):
+                continue
+            with io.open(fp, encoding="utf-8") as f:
+                lines = f.read().splitlines()
+            for lineno, ln in enumerate(lines, 1):
+                if "扫描基线" in ln or "v3.0" in ln:
+                    continue
+                for m in pat.finditer(ln):
+                    v = int(m.group(1) or m.group(2))
+                    if 15 <= v <= 99 and v != n_disk:
+                        bad.append(f"{rel}:{lineno} 写 {v} ≠ 磁盘 {n_disk}: {ln.strip()[:70]}")
+        self.assertEqual(bad, [], "活文档模板计数漂移：\n" + "\n".join(bad))
+        # README 正文测试数与徽章一致
+        with io.open(os.path.join(root, "README.md"), encoding="utf-8") as f:
+            rd = f.read()
+        mb = re.search(r"tests-(\d+)%20pass", rd)
+        mt = re.search(r"tests/run_tests\.py`\s*\((\d+)\s*tests\)", rd)
+        if mb and mt:
+            self.assertEqual(mb.group(1), mt.group(1), "README 正文测试数与徽章不一致")
 
 
 class TestV80107FlowContract(unittest.TestCase):
