@@ -35,7 +35,7 @@ ZCode skill auto-discovery reads ONLY the frontmatter whitelist keys
 (name / description / when_to_use / license / metadata); a description over
 1024 chars is silently dropped (root cause of the v2.x discovery failure).
 Keys moved out of frontmatter (info preserved):
-  version: 8.2.0
+  version: 8.2.1
   date: 2026-12-02
   author: docsor1212
   metadata: {clawdbot: {emoji: "📊", category: visualization}}
@@ -399,13 +399,13 @@ announced on stderr with an `[auto]` prefix. Debug switches and demo temp-dir de
 
 Code layout: `scripts/gen_figure.py` (main, 42 types) + `gen_legend.py` (journal legends) +
 `audit_pdf.py` (font gate) + `verify_overlap_pixel.py` (overlap verifier) + `setup_env.py` +
-`journal/*.json` (9 presets, named above); `templates/` (57, each with a `_command`), `examples/`
+`journal/*.json` (9 presets, named above); `templates/` (58, each with a `_command`), `examples/`
 (incl. `realworld/`), `tests/run_tests.py` (full suite). Remaining references:
 `clinical-lab-trends.md`, `reverse-engineering-colors.md`, `v1.5-upgrade-analysis.md` (archive).
 
 ## Version History
 
-Full bilingual history: `references/changelog.md` (index + recent details; full archive: `references/changelog-full.md`). Recent: **v8.2.0** lollipop (#42); **v8.1.9** `--to-mermaid`; **v8.1.8** mermaid fixes+doc count lock; **v8.1.7** flow validation; **v8.1.5** `--flow-hops`
+Full bilingual history: `references/changelog.md` (index + recent details; full archive: `references/changelog-full.md`). Recent: **v8.2.1** volcano `highlight_genes`+label avoidance & diverging lollipop tpl; **v8.2.0** lollipop (#42); **v8.1.9** `--to-mermaid`; **v8.1.8** mermaid fixes; **v8.1.7** flow validation
 
 ## 🚀 Pro Edition
 

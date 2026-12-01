@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.2.0（当前）** | 2026-12-02 | 新增第 42 图型 `lollipop` 棒棒糖图：基线细杆+端点圆的排序数值展示（横向/竖向、`sizes` 气泡大小映射、`group` 组别着色+图例、`base` 正负发散基线、`sort` value/input/abs、`show_values` 端点直标）；GO/KEGG 富集、特征重要性、差异表达发散场景；模板 56→57（22-enrichment-lollipop，clusterProfiler 富集形态）；`--suggest` 识别 values 数组；MCP CHARTS/文档/计数锁 42 图型·57 模板全链路同步；687 测试 |
+| **v8.2.1（当前）** | 2026-12-02 | `volcano` 新增自定义靶基因高亮 `highlight_genes`（点名必标、加粗+深黑描边突出，未匹配项 stderr `[notice]` 提示，不静默忽略）与二维碰撞避让升级（同时避让已有标签、左上角计数框与邻近显著散点，远距自动加细灰引线，`--verify` 零重叠）；新增第 58 套模板 `23-diverging-lollipop.json`（R `datasets::mtcars` 真实公开数据正负发散棒棒糖图）；全活文档与计数锁对齐 58 模板；692 测试 |
+| v8.2.0 | 2026-12-02 | 新增第 42 图型 `lollipop` 棒棒糖图：基线细杆+端点圆的排序数值展示（横向/竖向、`sizes` 气泡大小映射、`group` 组别着色+图例、`base` 正负发散基线、`sort` value/input/abs、`show_values` 端点直标）；GO/KEGG 富集、特征重要性、差异表达发散场景；模板 56→57（22-enrichment-lollipop，clusterProfiler 富集形态）；`--suggest` 识别 values 数组；MCP CHARTS/文档/计数锁 42 图型·57 模板全链路同步；687 测试 |
 | v8.1.9 | 2026-12-02 | `--to-mermaid` 双向互操作导出：`flow` 语义 JSON 一条命令导出标准 Mermaid flowchart 语法（`--to-mermaid <FILE.mmd|->`，可省略 `-o`），保留 direction/泳道 subgraph/10 种原生形状/5 类边型/节点 fill 与边 stroke 颜色，扩展形状回落矩形并如实映射；15 套内置 flow 模板全部经 `export_mermaid → parse_mermaid` 往返闭环零丢失，导出的 PRISMA/临床泳道 .mmd 再经 `--from-mermaid` strict 渲染通过；682 测试 |
 | v8.1.8 | 2026-12-02 | `--from-mermaid` 解析器六项根修：补全内联边标签（`-- text -->` / `-. text .->` / `== text ==>`）、多对多并联 `&`（`A & B --> C`）、链式边多标签逐边归属（`A -->\|Yes\| B -->\|No\| C` 不再张冠李戴）、`{{hexagon}}` 六边形、`(((terminal)))` 双圆终点、行尾分号 `;` 与 `subgraph id["标题"]` 及引号内符号；同步 `README.md`/`templates/README.md` 模板数（56）与测试数并建全活文档模板计数机械锁；676 测试 |
 | v8.1.7 | 2026-12-02 | flow 前置结构校验与诊断闭环：补全重复节点 ID/悬空边引用（带拼写提示）/非法 direction/越界 lane/空标签前置中文报错；`_KNOWN_DATA_FIELDS` 补注册 flow 合法顶层键，15 套 flow 模板假警告清零；`--suggest` 识别 flow 语义数据；`--list-flags` 补注册 `--flow-hops`/`--from-mermaid` 及域外 `[ignored]`；`--explain flow` 图型编号 42→41 纠偏；SKILL 双语模板数 40/41→56 对齐+磁盘计数锁；669 测试 |
@@ -89,6 +90,15 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.2.1 — 2026-12-02
+
+**`volcano` 自定义靶基因高亮与二维标签避让 + 发散棒棒糖图模板 #58**：
+
+- **自定义靶基因高亮（`highlight_genes`）**：火山图支持传入目标基因名列表（如 `["IL6", "STAT1", "NFKBIA", "FOXP3"]`），无论是否排在 Top-N 内均强制标出名称并加粗，配深黑描边突出圆环；未在 `names` 中匹配到的基因经 stderr `[notice]` 明确告知；缺少 `names` 或格式非法时前置报错。`_KNOWN_DATA_FIELDS` 同步注册，零假警告。
+- **二维标签碰撞避让增强**：火山图基因标注由简单阶梯偏移升级为确定性二维占位网格避让——同时规避已放置标签、左上角计数框与邻近显著散点圆点，偏移较远或高亮靶基因自动加纤细引线；坐标轴左右与顶部自动预留呼吸带，密集基因群经 `--verify` PDF 像素级重叠检查零重叠。
+- **第 58 套场景模板（`templates/23-diverging-lollipop.json`）**：基于真实公开数据集 R `datasets::mtcars`（Henderson & Velleman 1981, *Biometrics*）12 款代表车型油耗标准化 z-score 正负发散棒棒糖图，附可直接运行的 `_command`；全活文档与计数锁同步 58 模板。
+- 测试：新增 `TestV80201VolcanoAndLollipop`（5 项）；**692 测试**。
+
 ## 8.2.0 — 2026-12-02
 
 **新增第 42 号图型 `lollipop`（棒棒糖图）**：
@@ -108,15 +118,4 @@
 - **15/15 模板往返闭环**：全部内置 flow 模板经 `export_mermaid → parse_mermaid` 节点/边/边型/泳道归属逐项对账零丢失；导出的 PRISMA 与临床泳道 .mmd 再经 `--from-mermaid --gate strict` 渲染通过。
 - 域闸对齐：`--to-mermaid` 入 `--list-flags flow` 专属旗标域；非 flow 图型使用报错 exit 1；`--explain flow` 与 limits.md 注记同步。
 - 测试：新增 `TestV80109ToMermaid`（6 项）；**682 测试**。
-
-## 8.1.8 — 2026-12-02
-
-**`af_mermaid.py` 经典流程图语法六项根修 + 全活文档模板计数机械硬锁**：
-
-- **内联边标签**：新增 `-- text -->`、`-- text ---`、`-. text .->`、`== text ==>` 解析（此前仅支持 `|label|`，内联标签会抛节点解析错），支持引号包裹标签文本。
-- **多对多并联 `&`**：支持 `A & B --> C`、`A --> B & C`、`A & B --> C & D` 顶层 `&` 笛卡尔积展开（跳过双引号与括号内的 `&`）。
-- **链式边多标签独立归属**：修复 `A -->|Yes| B -->|No| C` 此前把行首第一个 `|Yes|` 广播覆盖整行全部边的问题，现在逐边独立绑定对应标签。
-- **六边形、双圆终点与行尾分号**：节点定界符按长度降序匹配，补齐 `{{hexagon}}`（映射 `hexagon`）与 `(((terminal)))`（映射 `terminal`）；自动剥离语句尾分号 `;`；双引号内可自由含空格、括号与 `&`；`subgraph id["标题"]` 不再要求 `id` 与 `[` 之间必须有空格。
-- **全活文档模板计数硬锁**：同步 `README.md`（42→56 模板、测试数对齐）与 `templates/README.md`（41→56 模板），并将模板计数锁升级覆盖全部活文档（`SKILL.md` / `SKILL_ZH.md` / `README.md` / `templates/README.md` / `references/*.md` 除历史档），防文档计数漂移。
-- 测试：新增 `TestV80108MermaidAndDocLocks`（7 项）；**676 测试**。
 

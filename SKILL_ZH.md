@@ -24,7 +24,7 @@ when_to_use: >-
 ZCode 技能自动发现只读 frontmatter 白名单键（name/description/when_to_use/
 license/metadata），description 超 1024 字符被静默丢弃（v2.x 失效根因）。
 移出键（信息不丢失）：
-  version: 8.2.0
+  version: 8.2.1
   date: 2026-12-02
   author: docsor1212
   lang: zh
@@ -361,14 +361,14 @@ matplotlib/numpy/pymupdf/scipy 四依赖并镜像回退）；自动行为（降�
 代码布局：`scripts/gen_figure.py`（主生成器，41 图型）+ `gen_legend.py`（期刊图例）+
 `audit_pdf.py`（字号门禁）+ `verify_overlap_pixel.py`（重叠验证）+ `setup_env.py` +
 `journal/*.json`（9 预设：nature/nejm/lancet/jama/science/cell/cma/cn-core/ieee）；
-`templates/`（57 个，各带 `_command`）、`examples/`（含
+`templates/`（58 个，各带 `_command`）、`examples/`（含
 `realworld/` 真实场景）、`tests/run_tests.py`（全量回归）。其余 references：
 `clinical-lab-trends.md`（临床检验趋势图）、`reverse-engineering-colors.md`（参考图取色）、
 `v1.5-upgrade-analysis.md`（历史升级档案）。
 
 ## 版本历史
 
-完整双语版本历史见 `references/changelog.md`（版本索引+最近版本详情；完整存档 `references/changelog-full.md`）。近期：**v8.2.0** 新增棒棒糖图 `lollipop`（第 42 图型，富集/排名/发散）；**v8.1.9** `--to-mermaid` 双向导出；**v8.1.8** mermaid 解析六项根修；**v8.1.7** flow 校验与假警告清零；**v8.1.6** 文档打磨；**v8.1.5** `--flow-hops` 交叉跳线；更早版本见 changelog。
+完整双语版本历史见 `references/changelog.md`（版本索引+最近版本详情；完整存档 `references/changelog-full.md`）。近期：**v8.2.1** volcano 目标基因高亮 `highlight_genes` 与碰撞避让+发散棒棒糖模板；**v8.2.0** 棒棒糖图 `lollipop`（第 42 图型）；**v8.1.9** `--to-mermaid`；**v8.1.8** mermaid 六项根修；**v8.1.7** flow 校验闭环；更早见 changelog。
 
 ## 🚀 进阶版：论文配图一键生成 Pro
 
