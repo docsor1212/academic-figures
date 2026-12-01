@@ -36,8 +36,8 @@ ZCode skill auto-discovery reads ONLY the frontmatter whitelist keys
 (name / description / when_to_use / license / metadata); a description over
 1024 chars is silently dropped (root cause of the v2.x discovery failure).
 Keys moved out of frontmatter (info preserved):
-  version: 8.1.6
-  date: 2026-11-27
+  version: 8.1.7
+  date: 2026-12-02
   author: docsor1212
   metadata: {clawdbot: {emoji: "📊", category: visualization}}
   requires: {python: ">=3.8", pip: [matplotlib, numpy, pymupdf, scipy, openpyxl]}
@@ -405,7 +405,7 @@ Code layout: `scripts/gen_figure.py` (main, 41 types) + `gen_legend.py` (journal
 
 ## Version History
 
-Full bilingual history: `references/changelog.md` (index + recent details; full archive: `references/changelog-full.md`). Recent: **v8.1.5** `--flow-hops` crossing hop arcs; **v8.1.4** academic flow templates (PRISMA/CONSORT/STROBE/STARD); **v8.1.3** endpoint clearance; **v8.1.2** changelog archive rework; **v8.1.1** port corner clearance; **v8.1.0** swimlane layouts + mermaid import + edge-style legend + routing/label rework
+Full bilingual history: `references/changelog.md` (index + recent details; full archive: `references/changelog-full.md`). Recent: **v8.1.7** flow validation/diagnostics + --suggest/--list-flags; **v8.1.6** docs polish; **v8.1.5** `--flow-hops` crossing hop arcs; **v8.1.4** academic flow templates (PRISMA/CONSORT/STROBE/STARD); **v8.1.3** endpoint clearance; **v8.1.2** changelog archive rework; **v8.1.1** port corner clearance
 
 ## 🚀 Pro Edition
 

@@ -2581,8 +2581,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.1.6", self.zh)
-        self.assertIn("version: 8.1.6", self.en)
+        self.assertIn("version: 8.1.7", self.zh)
+        self.assertIn("version: 8.1.7", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2679,8 +2679,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.1.6", self.zh)
-        self.assertIn("version: 8.1.6", self.en)
+        self.assertIn("version: 8.1.7", self.zh)
+        self.assertIn("version: 8.1.7", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2713,8 +2713,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.1.6", self.zh)
-        self.assertIn("version: 8.1.6", self.en)
+        self.assertIn("version: 8.1.7", self.zh)
+        self.assertIn("version: 8.1.7", self.en)
 
 
 
@@ -2781,7 +2781,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.1.6", zh)
+        self.assertIn("version: 8.1.7", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2954,7 +2954,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.1.6", t, name)
+            self.assertIn("version: 8.1.7", t, name)
 
 
 
@@ -3045,7 +3045,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.1.6", t, name)
+            self.assertIn("version: 8.1.7", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3166,7 +3166,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.1.6", t, name)
+            self.assertIn("version: 8.1.7", t, name)
 
 
 
@@ -3235,7 +3235,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.1.6", t, name)
+            self.assertIn("version: 8.1.7", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -10285,6 +10285,85 @@ class TestV80101PortMargin(unittest.TestCase):
             if side == "h" and not (x0 + 0.12 - 1e-6 <= pt[0] <= x1 - 0.12 + 1e-6):
                 bad.append(f"{name} {edge} 在 {nid} 顶/底边 x={pt[0]:.2f}（框 x[{x0:.2f},{x1:.2f}]）")
         self.assertEqual(bad, [], "出入点离框角不足 0.12in：\n" + "\n".join(bad))
+
+
+class TestV80107FlowContract(unittest.TestCase):
+    """v8.1.7 flow 前置结构校验、假警告清零、--suggest 识别与旗标域对齐。"""
+
+    def test_flow_templates_zero_nearmiss_and_suggest(self):
+        """15 套内置 flow 模板假近邻警告全清零，validate_data 零致命，--suggest 首推 flow。"""
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        tpls = sorted(glob.glob(os.path.join(root, "templates", "flow*.json")))
+        self.assertGreaterEqual(len(tpls), 15)
+        for p in tpls:
+            with io.open(p, encoding="utf-8") as f:
+                d = json.load(f)
+            self.assertEqual(gen_figure._field_nearmiss_warnings(d), [], os.path.basename(p))
+            fatal, _ = gen_figure.validate_data(d, "flow")
+            self.assertEqual(fatal, [], f"{os.path.basename(p)}: {fatal}")
+            recs = gen_figure.suggest_chart_type(d)
+            self.assertTrue(recs and recs[0][1] == "flow", f"{os.path.basename(p)}: {recs}")
+
+    def test_flow_validate_rejects_broken_structures(self):
+        """重复节点 id / 悬空边引用 / 非法 direction / 越界 lane / 空 label / bool columns 全拦截。"""
+        cases = [
+            ({"nodes": [{"id": "a", "label": "A"}, {"id": "a", "label": "B"}], "edges": []}, "重复"),
+            ({"nodes": [{"id": "step1", "label": "A"}, {"id": "step2", "label": "B"}],
+              "edges": [{"from": "step1", "to": "step3"}]}, "未定义的节点"),
+            ({"direction": "UP", "nodes": [{"id": "a", "label": "A"}, {"id": "b", "label": "B"}]}, "direction"),
+            ({"layout": "swimlane", "lanes": ["L1"],
+              "nodes": [{"id": "a", "label": "A", "lane": 3}, {"id": "b", "label": "B", "lane": 0}]}, "越界"),
+            ({"layout": "swimlane", "lanes": ["L1"],
+              "nodes": [{"id": "a", "label": "A", "lane": "Unknown"}, {"id": "b", "label": "B", "lane": 0}]}, "不在 lanes"),
+            ({"nodes": [{"id": "a", "label": "   "}, {"id": "b", "label": "B"}]}, "不能为空"),
+            ({"layout": "snake", "columns": True,
+              "nodes": [{"id": "a", "label": "A"}, {"id": "b", "label": "B"}]}, "columns"),
+        ]
+        for data, kw in cases:
+            fatal, _ = gen_figure.validate_data(data, "flow")
+            self.assertTrue(any(kw in x for x in fatal), f"期望含 {kw!r}，实得 {fatal}")
+
+    def test_flow_flags_registered_and_explain_count(self):
+        """--list-flags flow 包含 --flow-hops 与 --from-mermaid；--explain flow 标注第 41 号图型。"""
+        r1 = subprocess.run([sys.executable, GEN, "--list-flags", "flow"],
+                            capture_output=True, text=True, timeout=60)
+        self.assertEqual(r1.returncode, 0, r1.stderr[-200:])
+        first_part = r1.stdout.split("域外")[0]
+        self.assertIn("--flow-hops", first_part)
+        self.assertIn("--from-mermaid", first_part)
+        r2 = subprocess.run([sys.executable, GEN, "--explain", "flow"],
+                            capture_output=True, text=True, timeout=60)
+        self.assertEqual(r2.returncode, 0, r2.stderr[-200:])
+        self.assertIn("第 41 号图型", r2.stdout)
+        self.assertIn("--flow-hops", r2.stdout)
+
+    def test_flow_hops_ignored_outside_domain(self):
+        """对非 flow/diagram 图型传 --flow-hops on 时输出 [ignored] 并正常出图。"""
+        with tempfile.TemporaryDirectory(prefix="af817_") as td:
+            dp = os.path.join(td, "b.json")
+            op = os.path.join(td, "b.png")
+            with io.open(dp, "w", encoding="utf-8") as f:
+                json.dump({"labels": ["A", "B"], "series": {"S1": [10, 20]}}, f)
+            r = subprocess.run([sys.executable, GEN, "-t", "bar", "-d", dp, "-o", op,
+                                "--flow-hops", "on", "--dpi", "100"],
+                               capture_output=True, text=True, timeout=120)
+            self.assertEqual(r.returncode, 0, r.stderr[-300:])
+            self.assertIn("[ignored] --flow-hops", r.stderr)
+            self.assertTrue(os.path.exists(op))
+
+    def test_flow_bad_edge_cli_exits_1(self):
+        """CLI 传入悬空边 flow JSON 退出码 1 且不落盘半成品 PNG。"""
+        with tempfile.TemporaryDirectory(prefix="af817_") as td:
+            dp = os.path.join(td, "bad.json")
+            op = os.path.join(td, "bad.png")
+            with io.open(dp, "w", encoding="utf-8") as f:
+                json.dump({"nodes": [{"id": "n1", "label": "Start"}, {"id": "n2", "label": "End"}],
+                           "edges": [{"from": "n1", "to": "n99"}]}, f)
+            r = subprocess.run([sys.executable, GEN, "-t", "flow", "-d", dp, "-o", op],
+                               capture_output=True, text=True, timeout=120)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("未定义的节点", r.stderr)
+            self.assertFalse(os.path.exists(op))
 
 
 class TestV80105(unittest.TestCase):
