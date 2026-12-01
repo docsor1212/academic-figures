@@ -361,7 +361,7 @@ matplotlib/numpy/pymupdf/scipy 四依赖并镜像回退）；自动行为（降�
 代码布局：`scripts/gen_figure.py`（主生成器，41 图型）+ `gen_legend.py`（期刊图例）+
 `audit_pdf.py`（字号门禁）+ `verify_overlap_pixel.py`（重叠验证）+ `setup_env.py` +
 `journal/*.json`（9 预设：nature/nejm/lancet/jama/science/cell/cma/cn-core/ieee）；
-`templates/`（41 个，各带 `_command`）、`examples/`（含
+`templates/`（56 个，各带 `_command`）、`examples/`（含
 `realworld/` 真实场景）、`tests/run_tests.py`（全量回归）。其余 references：
 `clinical-lab-trends.md`（临床检验趋势图）、`reverse-engineering-colors.md`（参考图取色）、
 `v1.5-upgrade-analysis.md`（历史升级档案）。

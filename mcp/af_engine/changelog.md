@@ -9,7 +9,7 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.1.7（当前）** | 2026-12-02 | flow 前置结构校验与诊断闭环：补全重复节点 ID/悬空边引用（带拼写提示）/非法 direction/越界 lane/空标签前置中文报错；`_KNOWN_DATA_FIELDS` 补注册 flow 合法顶层键，15 套 flow 模板假警告清零；`--suggest` 识别 flow 语义数据；`--list-flags` 补注册 `--flow-hops`/`--from-mermaid` 及域外 `[ignored]`；`--explain flow` 图型编号 42→41 纠偏；668 测试 |
+| **v8.1.7（当前）** | 2026-12-02 | flow 前置结构校验与诊断闭环：补全重复节点 ID/悬空边引用（带拼写提示）/非法 direction/越界 lane/空标签前置中文报错；`_KNOWN_DATA_FIELDS` 补注册 flow 合法顶层键，15 套 flow 模板假警告清零；`--suggest` 识别 flow 语义数据；`--list-flags` 补注册 `--flow-hops`/`--from-mermaid` 及域外 `[ignored]`；`--explain flow` 图型编号 42→41 纠偏；SKILL 双语模板数 40/41→56 对齐+磁盘计数锁；669 测试 |
 | v8.1.6 | 2026-11-27 | 文档打磨：limits.md flow 节补 v8.1.3 端点净空与 v8.1.5 `--flow-hops` 交叉跳线注记；SKILL_ZH 近期版本行从 v8.0.0 刷新到 v8.1.6；变更日志归档自 8.1.2 整理后随窗口正常滚动；663 测试 |
 | v8.1.5 | 2026-11-27 | flow 交叉跳线 `--flow-hops on|off`（默认 off，基线逐字节零变化）：后画的边在交叉处断线画半圆弧（半径 0.055in，交点距两端 ≥0.06in 才记、箭头段按实际杆部换算），交叉读作「跳过」而非 T 形分岔；stderr 报告跳线数；三锁（off 逐字节一致/on 计数≥1 且像素不同/变异验证）；663 测试 |
 | v8.1.4 | 2026-11-26 | 新增四套学术标准流程模板：PRISMA 2020 系统综述、CONSORT 随机对照试验、STROBE 队列研究、STARD 诊断准确性——主链加粗关键路径，排除/脱落框虚线挂链侧，样本量 n 占位；平行臂汇流分成两支独立箭头进入目标顶边（不共线不交叉）；strict 闸+机械审计全零+渲染锁（无孤点/汇流不重叠）；模板 52→56；661 测试 |
@@ -93,7 +93,8 @@
 - **前置结构校验（`af_flow.validate_flow_data`）**：`validate_data("flow")` 补全五项致命结构检查——节点 `id` 缺失或重复、空 `label`、`direction` 非法值（仅允许 TB/TD/LR/RL/BT）、`swimlane` 下 `lane` 索引越界或名称未登记、`edges` 端点引用未定义节点 `id`（附近似拼写提示）。此前上述坏输入逃过前置校验，在渲染阶段才异常或静默丢边。
 - **15 套 flow 模板假警告清零**：`af_diagnostics._KNOWN_DATA_FIELDS` 补注册 `nodes/edges/direction/columns/groups/blocks/lane_palette/font_size/annotations/hops`——此前全部 15 套内置 flow 模板在渲染时均会误报「字段名 `nodes` 不是有效字段——是否想用 `models`？」等假警告。
 - **自动推荐与旗标域对齐**：`--suggest` 识别 `nodes[]` 语义流程图数据并首推 `flow`；`--list-flags flow` 补注册 `--flow-hops`（flow/diagram）与 `--from-mermaid`（flow）；对非 flow/diagram 图型传入 `--flow-hops on` 时输出 `[ignored]` 显式告知；`legend_audit` 豁免 `flow`；`--explain flow` 修正「第 42 号图型」自相矛盾表述为「第 41 号图型」并补充 `--flow-hops` 说明。
-- 测试：新增 `TestV80107FlowContract`（5 项）；**668 测试**。
+- **文档计数与打包声明对齐**：修正 `SKILL.md`/`SKILL_ZH.md` 代码布局行陈旧模板数（40/41→56）并加磁盘计数锁；同步 MCP v1.1.0 随包分发 `af_engine` 声明测试断言。
+- 测试：新增 `TestV80107FlowContract`（6 项）；**669 测试**。
 
 ## 8.1.6 — 2026-11-27
 

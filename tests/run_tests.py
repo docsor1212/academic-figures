@@ -7008,9 +7008,10 @@ class TestV70000(unittest.TestCase):
         self.assertIn("openpyxl", txt)
 
     def test_mcp_pyproject_packages_honest(self):
-        """MCP wheel 包声明如实（af_engine 不随子目录分发属事实，不虚列）。"""
+        """MCP wheel 包声明与磁盘实态一致（v1.1.0 起 af_engine 随包分发且目录在场）。"""
         txt = self._rd(os.path.join("mcp", "pyproject.toml"))
-        self.assertNotIn('packages = ["af_engine"]', txt)
+        self.assertIn('packages = ["af_engine"]', txt)
+        self.assertTrue(os.path.isfile(os.path.join(self.root, "mcp", "af_engine", "gen_figure.py")))
 
     def test_skill_decision_tree_csv_hint(self):
         """SKILL 决策树误差棒提示含 CSV 后缀列（JSON-only 提示纠正）。"""
@@ -10364,6 +10365,20 @@ class TestV80107FlowContract(unittest.TestCase):
             self.assertEqual(r.returncode, 1)
             self.assertIn("未定义的节点", r.stderr)
             self.assertFalse(os.path.exists(op))
+
+    def test_skill_template_count_matches_disk(self):
+        """SKILL.md / SKILL_ZH.md 声明的 templates/ 数量必须等于磁盘 templates/*.json 实际数量。"""
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        n_disk = len(glob.glob(os.path.join(root, "templates", "*.json")))
+        sk_en = io.open(os.path.join(root, "SKILL.md"), encoding="utf-8").read()
+        m_en = re.search(r"`templates/`\s*\((\d+)", sk_en)
+        if m_en:
+            self.assertEqual(int(m_en.group(1)), n_disk, f"SKILL.md templates 计数漂移：{m_en.group(1)} vs {n_disk}")
+        if not MIRROR_MODE:
+            sk_zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
+            m_zh = re.search(r"`templates/`（(\d+)\s*个", sk_zh)
+            self.assertIsNotNone(m_zh, "SKILL_ZH.md 缺少 templates 计数标注")
+            self.assertEqual(int(m_zh.group(1)), n_disk, f"SKILL_ZH.md templates 计数漂移：{m_zh.group(1)} vs {n_disk}")
 
 
 class TestV80105(unittest.TestCase):
