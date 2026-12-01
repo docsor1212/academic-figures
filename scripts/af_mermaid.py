@@ -363,3 +363,122 @@ def parse_mermaid(text):
             if _groups:
                 out["groups"] = _groups
     return out
+
+
+# ── v8.1.9：flow 语义 JSON → 标准 Mermaid flowchart 双向导出 ──────────────────
+_SHAPE_TO_MMD = {
+    "rect": ('["', '"]'),
+    "round": ('(["', '"])'),
+    "diamond": ('{"', '"}'),
+    "hexagon": ('{{"', '"}}'),
+    "cylinder": ('[("', '")]'),
+    "terminal": ('((("', '")))'),
+    "predefined": ('[["', '"]]'),
+    "io": ('[/"', '"/]'),
+    "manual-op": ('[/"', '"\\]'),
+    "manual-input": ('[\\"', '"/]'),
+}
+
+
+def _mmd_clean_text(s):
+    """转义 Mermaid 节点标签内双引号与换行（保证 parse_mermaid 往返无损）。"""
+    return " ".join(str(s).splitlines()).replace('"', "#quot;").strip()
+
+
+def _format_node_decl(n, resolve_fn):
+    """单个 flow 节点 dict → Mermaid 节点声明行。"""
+    nid = str(n["id"]).strip()
+    lbl = _mmd_clean_text(n.get("label", nid))
+    sub = _mmd_clean_text(n.get("sublabel", "")) if n.get("sublabel") else ""
+    text = f"{lbl} ({sub})" if sub else lbl
+    raw_shp = n.get("shape", "round")
+    canon = resolve_fn(raw_shp)
+    if canon in _SHAPE_TO_MMD:
+        ld, rd = _SHAPE_TO_MMD[canon]
+        return f"{nid}{ld}{text}{rd}"
+    return f'{nid}["{text}"]'
+
+
+def export_mermaid(data):
+    """把合法 flow 语义 JSON 导出为标准 Mermaid flowchart 文本（v8.1.9）。
+
+    保留：direction、全部 10 种 Mermaid 原生形状（扩展形状回落 rect）、5 类边型与边标签、
+    layout=swimlane 的 subgraph 泳道分组、节点 fill 与边 stroke 颜色。
+    与 parse_mermaid() 往返闭环：节点/边/边型/泳道归属无损。"""
+    from af_flow import validate_flow_data, resolve_shape
+    fatal = validate_flow_data(data)
+    if fatal:
+        raise ValueError("to-mermaid: " + "；".join(fatal))
+    direction = str(data.get("direction") or "TB").strip().upper()
+    if direction == "TD":
+        direction = "TB"
+    lines = [f"flowchart {direction}"]
+    nodes = data.get("nodes") or []
+    edges = data.get("edges") or []
+    lanes = data.get("lanes") or []
+    if data.get("layout") == "swimlane" and lanes:
+        lane_names = [str(x) for x in lanes]
+        buckets = {i: [] for i in range(len(lane_names))}
+        for n in nodes:
+            lv = n.get("lane", 0)
+            li = lane_names.index(lv) if isinstance(lv, str) else int(lv)
+            buckets[li].append(n)
+        for idx, lname in enumerate(lane_names):
+            clean_ln = _mmd_clean_text(lname)
+            lines.append(f'  subgraph L{idx}["{clean_ln}"]')
+            for n in buckets[idx]:
+                lines.append("    " + _format_node_decl(n, resolve_shape))
+            lines.append("  end")
+    else:
+        for n in nodes:
+            lines.append("  " + _format_node_decl(n, resolve_shape))
+    for e in edges:
+        a, b = str(e["from"]).strip(), str(e["to"]).strip()
+        if e.get("bidirectional"):
+            op = "<==>" if e.get("thick") else "<-->"
+        elif e.get("dashed"):
+            op = "-.->"
+        elif e.get("thick"):
+            op = "==>"
+        elif e.get("open"):
+            op = "---"
+        else:
+            op = "-->"
+        lbl = e.get("label")
+        if lbl is not None and str(lbl).strip():
+            cl = " ".join(str(lbl).splitlines()).replace("|", "/").strip()
+            lines.append(f"  {a} {op}|{cl}| {b}")
+        else:
+            lines.append(f"  {a} {op} {b}")
+    for n in nodes:
+        if n.get("color"):
+            lines.append(f"  style {str(n['id']).strip()} fill:{str(n['color']).strip()}")
+    for idx, e in enumerate(edges):
+        if e.get("color"):
+            lines.append(f"  linkStyle {idx} stroke:{str(e['color']).strip()}")
+    return "\n".join(lines) + "\n"
+
+
+def handle_to_mermaid_cli(args, load_data_fn, parser):
+    """CLI --to-mermaid 入口封装（守 gen_figure 行预算；成功无 -o 时返回 True 由主流程 exit 0）。"""
+    import sys
+    if args.type != "flow":
+        print("ERROR: --to-mermaid 仅与 -t flow 联用", file=sys.stderr)
+        sys.exit(1)
+    if not (args.data or getattr(args, "from_mermaid", None)):
+        parser.error("--to-mermaid 需要 -d/--data（或 --from-mermaid）")
+    if getattr(args, "from_mermaid", None):
+        with open(args.from_mermaid, encoding="utf-8") as f:
+            data = parse_mermaid(f.read())
+    else:
+        data = load_data_fn(args.data, chart_type="flow", sheet=args.sheet)
+    mmd_txt = export_mermaid(data)
+    if args.to_mermaid == "-":
+        sys.stdout.write(mmd_txt)
+    else:
+        with open(args.to_mermaid, "w", encoding="utf-8") as mf:
+            mf.write(mmd_txt)
+        print(f"[to-mermaid] 已导出: {args.to_mermaid}（{len(mmd_txt.splitlines())} 行）", file=sys.stderr)
+    return not args.out
+
+

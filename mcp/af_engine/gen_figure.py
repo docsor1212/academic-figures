@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v8.1.8: Publication-quality academic figure generator.
+academic-figures v8.1.9: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -48,7 +48,7 @@ except ImportError:  # v2.3 新图型/统计模块不在同目录时降级
 # ── v4.0.0 模块化第四刀：绘制层拆至 af_draw（生成器）/af_shared（叶工具）──
 from af_shared import (has_cjk, HATCH_PATTERNS, _STYLE_NO_GRID, _SKETCH_MODE,
                         _ensure_ylabel_clear, CHART_NOTES, DEMO_DATA, list_flags_query, parse_inline_data, hero_panel_mode,
-                        add_sig_bracket_arg, add_sig_auto_arg, load_cjk_font, advise_colorblind, parse_palette)
+                        add_sig_bracket_arg, add_sig_auto_arg, add_to_mermaid_arg, load_cjk_font, advise_colorblind, parse_palette)
 from af_draw import (GENERATORS, apply_base_style, _darken_color, _sig_stars, suggest_arena_note,
                      pairwise_vs_first, draw_bootstrap_brackets, annotate_bootstrap_stats, draw_stat_brackets,
                      annotate_auto_stats, annotate_multi_stats, gen_bar,
@@ -2640,6 +2640,7 @@ def main():
     parser.add_argument("--ratio-base", type=int, default=0, help="倍率计算的基准系列序号（默认 0）")
     add_sig_bracket_arg(parser)
     add_sig_auto_arg(parser)
+    add_to_mermaid_arg(parser)
     parser.add_argument("--stats", default=None, choices=["auto", "multi", "cox", "bootstrap"],
                         help="box/violin 自动显著性标注：auto=各组 vs 第一组（Shapiro 定正态→Welch t / Mann-Whitney U）；multi=全两两（正态→ANOVA+Tukey，否则 KW+Dunn+Hochberg）；cox=仅 forest：原始逐例生存数据自动拟合多因素 Cox，输出 HR[95%%CI] 森林图+系数表+PH 检验。括号+星号自动绘制")
     parser.add_argument("--timeout", type=float, default=None,
@@ -2868,6 +2869,9 @@ def main():
         _n = _doctor_report(args, _d)
         sys.exit(1 if _n else 0)
 
+    if getattr(args, "to_mermaid", None):
+        from af_mermaid import handle_to_mermaid_cli
+        if handle_to_mermaid_cli(args, load_data, parser): sys.exit(0)
     if args.demo:
         if not cmd_demo(args):
             sys.exit(1)
