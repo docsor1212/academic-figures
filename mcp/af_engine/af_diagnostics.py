@@ -129,6 +129,9 @@ _KNOWN_DATA_FIELDS = [
   "records_identified", "records_excluded", "reports_excluded", "lang",
   "log_rank", "risk_table",
   "events_t", "n_t", "events_c", "n_c", "est_measure", "show_labels",
+  # v8.1.7：补注册 flow 语义流程图顶层合法键，消除 15 套 flow 模板的假近邻警告
+  "nodes", "edges", "direction", "columns", "groups", "blocks",
+  "lane_palette", "font_size", "annotations", "hops",
 ]
 
 

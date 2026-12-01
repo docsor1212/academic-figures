@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v8.1.6: Publication-quality academic figure generator.
+academic-figures v8.1.7: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -358,6 +358,8 @@ def suggest_chart_type(data):
         recs.append((90, "subgroup", "event indicator column → survival family; -t subgroup --stats cox = one-command fit"))
     if "blocks" in keys and "arrows" in keys:
         recs.append((96, "diagram", "blocks + arrows structure"))
+    if isinstance(data.get("nodes"), list) and data["nodes"] and isinstance(data["nodes"][0], dict):
+        recs.append((96, "flow", "semantic flowchart nodes[] (+ edges/layout)"))
     if "panels" in keys:
         recs.append((92, "composite", "multi-panel 'panels' definition"))
     curves = data.get("curves")
@@ -1694,20 +1696,8 @@ def validate_data(data, chart_type):
         if not isinstance(blocks, list) or not blocks:
             fatal.append("diagram 需要 'blocks'（非空块对象列表）")
     elif chart_type == "flow":
-        nodes = data.get("nodes", [])
-        if not isinstance(nodes, list) or len(nodes) < 2: fatal.append("flow 需要 'nodes'（≥2 个节点对象）")
-        if data.get("layout") not in (None, "chain", "layered", "snake", "swimlane"): fatal.append("flow: layout 只支持 chain | layered | snake | swimlane")
-        if data.get("layout") == "swimlane" and not data.get("lanes"): fatal.append("flow: layout=swimlane 需要 'lanes'（名称列表）")
-        _lg_flag = data.get("legend")
-        if _lg_flag is not None and not isinstance(_lg_flag, bool): fatal.append(f"flow: 'legend' 需为布尔（true/false；缺省=混合样式自动），收到 {_lg_flag!r}")  # v8.1.0 边样式图例开关
-        _cols = data.get("columns")
-        if _cols is not None and (not str(_cols).lstrip("-").isdigit() or not 2 <= int(_cols) <= 8): fatal.append(f"flow: columns 需为 [2, 8] 整数，收到 {_cols!r}")  # v8.0.4 validate-first [2,8]（渲染层同锁）
-        # v8.0.5 F1：形状白名单前置校验（渲染层 resolve_shape 同锁）
-        from af_flow import SHAPES as _SH
-        _canon = set(_SH) | {a for s in _SH.values() for a in s["aliases"]}
-        for _n in nodes:
-            if isinstance(_n, dict) and _n.get("shape") and str(_n["shape"]).strip().lower() not in _canon:
-                fatal.append(f"flow: 未知形状 '{_n['shape']}'——可用: {', '.join(sorted(_SH))} 及别名")
+        from af_flow import validate_flow_data as _vf
+        fatal.extend(_vf(data))
 
     # ── prisma: PRISMA 2020 flow, counts + arithmetic consistency gates ──
     elif chart_type == "prisma":
@@ -1795,7 +1785,7 @@ def legend_audit(ax, chart_type, no_legend, n_series):
     own legend (dual_axis, composite, diagram) are exempt.
     """
     if no_legend or chart_type in ("box", "boxplot", "violin", "heatmap", "forest",
-                                   "composite", "diagram", "dual_axis"):
+                                   "composite", "diagram", "flow", "dual_axis"):
         return None
     if n_series < 2:
         return None
@@ -2922,6 +2912,9 @@ def main():
         print("[ignored] --area 仅用于 venn；对", args.type,
               "不适用，已忽略（等圆模式为 venn 默认）", file=sys.stderr)
         args.area = False
+    if getattr(args, "flow_hops", "off") == "on" and args.type not in ("flow", "diagram"):
+        print(f"[ignored] --flow-hops 仅用于 flow/diagram；对 {args.type} 不适用，已忽略", file=sys.stderr)
+        args.flow_hops = "off"
 
     if getattr(args, "legend_loc", None):
         _loc = " ".join(args.legend_loc.strip().lower().replace("_", " ")
