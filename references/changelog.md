@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.1.8（当前）** | 2026-12-02 | `--from-mermaid` 解析器六项根修：补全内联边标签（`-- text -->` / `-. text .->` / `== text ==>`）、多对多并联 `&`（`A & B --> C`）、链式边多标签逐边归属（`A -->\|Yes\| B -->\|No\| C` 不再张冠李戴）、`{{hexagon}}` 六边形、`(((terminal)))` 双圆终点、行尾分号 `;` 与 `subgraph id["标题"]` 及引号内符号；同步 `README.md`/`templates/README.md` 模板数（56）与测试数并建全活文档模板计数机械锁；676 测试 |
+| **v8.1.9（当前）** | 2026-12-02 | `--to-mermaid` 双向互操作导出：`flow` 语义 JSON 一条命令导出标准 Mermaid flowchart 语法（`--to-mermaid <FILE.mmd|->`，可省略 `-o`），保留 direction/泳道 subgraph/10 种原生形状/5 类边型/节点 fill 与边 stroke 颜色，扩展形状回落矩形并如实映射；15 套内置 flow 模板全部经 `export_mermaid → parse_mermaid` 往返闭环零丢失，导出的 PRISMA/临床泳道 .mmd 再经 `--from-mermaid` strict 渲染通过；682 测试 |
+| v8.1.8 | 2026-12-02 | `--from-mermaid` 解析器六项根修：补全内联边标签（`-- text -->` / `-. text .->` / `== text ==>`）、多对多并联 `&`（`A & B --> C`）、链式边多标签逐边归属（`A -->\|Yes\| B -->\|No\| C` 不再张冠李戴）、`{{hexagon}}` 六边形、`(((terminal)))` 双圆终点、行尾分号 `;` 与 `subgraph id["标题"]` 及引号内符号；同步 `README.md`/`templates/README.md` 模板数（56）与测试数并建全活文档模板计数机械锁；676 测试 |
 | v8.1.7 | 2026-12-02 | flow 前置结构校验与诊断闭环：补全重复节点 ID/悬空边引用（带拼写提示）/非法 direction/越界 lane/空标签前置中文报错；`_KNOWN_DATA_FIELDS` 补注册 flow 合法顶层键，15 套 flow 模板假警告清零；`--suggest` 识别 flow 语义数据；`--list-flags` 补注册 `--flow-hops`/`--from-mermaid` 及域外 `[ignored]`；`--explain flow` 图型编号 42→41 纠偏；SKILL 双语模板数 40/41→56 对齐+磁盘计数锁；669 测试 |
 | v8.1.6 | 2026-11-27 | 文档打磨：limits.md flow 节补 v8.1.3 端点净空与 v8.1.5 `--flow-hops` 交叉跳线注记；SKILL_ZH 近期版本行从 v8.0.0 刷新到 v8.1.6；变更日志归档自 8.1.2 整理后随窗口正常滚动；663 测试 |
 | v8.1.5 | 2026-11-27 | flow 交叉跳线 `--flow-hops on|off`（默认 off，基线逐字节零变化）：后画的边在交叉处断线画半圆弧（半径 0.055in，交点距两端 ≥0.06in 才记、箭头段按实际杆部换算），交叉读作「跳过」而非 T 形分岔；stderr 报告跳线数；三锁（off 逐字节一致/on 计数≥1 且像素不同/变异验证）；663 测试 |
@@ -87,6 +88,16 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.1.9 — 2026-12-02
+
+**`--to-mermaid` 双向互操作导出（flow 语义 JSON → 标准 Mermaid flowchart）**：
+
+- 一条命令导出：`gen_figure.py -t flow -d flow.json --to-mermaid out.mmd`（`--to-mermaid -` 直接写 stdout，可省略 `-o`；也可与 `-o` 同用，同时产出 .mmd 与渲染图）。
+- **无损保留**：direction（TB/LR/RL/BT）、`layout=swimlane` 的 subgraph 泳道分组、10 种 Mermaid 原生形状（rect/round/diamond/hexagon/cylinder/terminal/predefined/io/manual-op/manual-input）、5 类边型（solid/dashed/thick/open/bidirectional）、边 `|label|`、节点 `fill:` 与边 `linkStyle stroke:` 颜色；扩展形状（document/stored-data 等）如实回落矩形。
+- **15/15 模板往返闭环**：全部内置 flow 模板经 `export_mermaid → parse_mermaid` 节点/边/边型/泳道归属逐项对账零丢失；导出的 PRISMA 与临床泳道 .mmd 再经 `--from-mermaid --gate strict` 渲染通过。
+- 域闸对齐：`--to-mermaid` 入 `--list-flags flow` 专属旗标域；非 flow 图型使用报错 exit 1；`--explain flow` 与 limits.md 注记同步。
+- 测试：新增 `TestV80109ToMermaid`（6 项）；**682 测试**。
+
 ## 8.1.8 — 2026-12-02
 
 **`af_mermaid.py` 经典流程图语法六项根修 + 全活文档模板计数机械硬锁**：
@@ -107,15 +118,4 @@
 - **自动推荐与旗标域对齐**：`--suggest` 识别 `nodes[]` 语义流程图数据并首推 `flow`；`--list-flags flow` 补注册 `--flow-hops`（flow/diagram）与 `--from-mermaid`（flow）；对非 flow/diagram 图型传入 `--flow-hops on` 时输出 `[ignored]` 显式告知；`legend_audit` 豁免 `flow`；`--explain flow` 修正「第 42 号图型」自相矛盾表述为「第 41 号图型」并补充 `--flow-hops` 说明。
 - **文档计数与打包声明对齐**：修正 `SKILL.md`/`SKILL_ZH.md` 代码布局行陈旧模板数（40/41→56）并加磁盘计数锁；同步 MCP v1.1.0 随包分发 `af_engine` 声明测试断言。
 - 测试：新增 `TestV80107FlowContract`（6 项）；**669 测试**。
-
-## 8.1.6 — 2026-11-27
-
-**文档打磨（无图件与引擎改动）**：
-
-- limits.md flow 节标题补 v8.1.3（端点净空）与 v8.1.5（交叉跳线）注记，正文补
-  `--flow-hops` 用法一句话（默认 off；交点距端点 <0.06in 保持直线）。
-- SKILL_ZH「近期」版本行自 v8.0.0 刷新至 v8.1.6（此前落后八个版本）。
-- 变更日志归档自 8.1.2 整理后随最近三版窗口正常滚动（8.1.3 节已随滚动入
-  changelog-full.md，整理器幂等复核通过）。
-- **663 测试**（无新增：纯文档版）。
 

@@ -256,7 +256,7 @@ CHART_NOTES = {
     "violin": "violin: 小提琴图；JSON datasets/series={组名: 数值数组}+labels 组名列表，或 CSV 每列一分布。",
     "composite": "composite: 多面板组合图；JSON panels 数组（每面板 type+data，可选 layout/span/pos/hero_panel 主面板索引/panel_labels），参考文档 §组合图。",
     "diagram": "diagram: 架构/流程图（CONSORT 式）；JSON blocks [{id,label,x,y,w,h,color,sublabel}]+arrows、background=light。",
-    "flow": "flow: 语义流程图（v8.0 第 41 号图型；v8.0.6 形状/边型/泳道/mermaid 导入）——只给语义不给坐标：nodes=[{id,label,sublabel,color,shape}]+edges=[{from,to,label,dashed,thick,bidirectional,open,color}]、layout=chain|layered|snake(+columns)|swimlane(+lanes 多角色，v8.0.9 转正；TB 纵列+LR 横行带 v8.1.0)、direction=TB|LR、font_size 数据级字号、groups/annotations 可选；--from-mermaid 直接吃 mermaid 源；14 种语义形状（diamond 决策/cylinder 数据库/io 输入输出/hexagon 准备/terminal 起止/predefined 子流程/document/stored-data 等）；角色化配色（明度阶梯+终点唯一强调）；引擎自动布局+磁吸逐段箭头+回边 lane 绕行+标签避让+文本自适应+画布裁剪；legend=true|false 边样式图例（缺省混合样式自动，v8.1.0）；--flow-hops on 交叉处画跳线弧号（默认 off，v8.1.5）；--gate strict=三层 bbox 断言+面积占比闸（违规 exit 2）。",
+    "flow": "flow: 语义流程图（v8.0 第 41 号图型；v8.0.6 形状/边型/泳道/mermaid 导入；v8.1.9 --to-mermaid 双向导出）——只给语义不给坐标：nodes=[{id,label,sublabel,color,shape}]+edges=[{from,to,label,dashed,thick,bidirectional,open,color}]、layout=chain|layered|snake(+columns)|swimlane(+lanes 多角色，v8.0.9 转正；TB 纵列+LR 横行带 v8.1.0)、direction=TB|LR、font_size 数据级字号、groups/annotations 可选；--from-mermaid 导入 / --to-mermaid 导出标准 mermaid 源；14 种语义形状（diamond 决策/cylinder 数据库/io 输入输出/hexagon 准备/terminal 起止/predefined 子流程/document/stored-data 等）；角色化配色（明度阶梯+终点唯一强调）；引擎自动布局+磁吸逐段箭头+回边 lane 绕行+标签避让+文本自适应+画布裁剪；legend=true|false 边样式图例（缺省混合样式自动，v8.1.0）；--flow-hops on 交叉处画跳线弧号（默认 off，v8.1.5）；--gate strict=三层 bbox 断言+面积占比闸（违规 exit 2）。",
     "prisma": "prisma: PRISMA 2020 系统综述流程图；JSON 需 records_identified/studies_included，"
               "数字自洽性自动校验（对不上报 ERROR 拒绝出图）；lang=zh 输出中文标准版；"
               "参考文档 §PRISMA 流程图。",
@@ -394,6 +394,12 @@ def add_sig_bracket_arg(parser):
     parser.add_argument("--sig-bracket", action="store_true",
                         help="组间显著性括号（bar/grouped_bar/box/violin）：数据携带 comparisons=[{a,b,p}] 时自动画分层 bracket+星号")
 
+
+def add_to_mermaid_arg(parser):
+    """v8.1.9：--to-mermaid 双向导出注册（封装在 af_shared 守 gen_figure 行预算）。"""
+    parser.add_argument("--to-mermaid", default=None, metavar="FILE.mmd|-",
+                        help="将 -t flow 语义 JSON 导出为标准 Mermaid flowchart 语法（'-' 输出到 stdout，可省略 -o；v8.1.9）")
+
 _FLAG_DOMAINS = {
     "--stats": (("box", "violin", "raincloud", "forest", "subgroup"),
                 "box/violin/raincloud=auto|multi|bootstrap；forest/subgroup=cox"),
@@ -420,6 +426,7 @@ _FLAG_DOMAINS = {
     "--gate": (("diagram", "flow"), "basic|strict：strict=三层 bbox 断言（节点×边标签×箭头），违规 exit 2"),
     "--flow-hops": (("diagram", "flow"), "on|off：交叉处画跳线弧号（默认 off；v8.1.5）"),
     "--from-mermaid": (("flow",), "mermaid flowchart 源文件直通导入（可省 -d；v8.0.6）"),
+    "--to-mermaid": (("flow",), "flow 语义 JSON 导出标准 mermaid flowchart 语法（可省 -o；v8.1.9）"),
     "--cox-time": (("forest", "subgroup"), None),
     "--cox-event": (("forest", "subgroup"), None),
     "--cox-cols": (("forest", "subgroup"), None),

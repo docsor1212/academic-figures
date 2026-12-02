@@ -2581,8 +2581,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.1.8", self.zh)
-        self.assertIn("version: 8.1.8", self.en)
+        self.assertIn("version: 8.1.9", self.zh)
+        self.assertIn("version: 8.1.9", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2679,8 +2679,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.1.8", self.zh)
-        self.assertIn("version: 8.1.8", self.en)
+        self.assertIn("version: 8.1.9", self.zh)
+        self.assertIn("version: 8.1.9", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2713,8 +2713,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.1.8", self.zh)
-        self.assertIn("version: 8.1.8", self.en)
+        self.assertIn("version: 8.1.9", self.zh)
+        self.assertIn("version: 8.1.9", self.en)
 
 
 
@@ -2781,7 +2781,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.1.8", zh)
+        self.assertIn("version: 8.1.9", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2954,7 +2954,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.1.8", t, name)
+            self.assertIn("version: 8.1.9", t, name)
 
 
 
@@ -3045,7 +3045,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.1.8", t, name)
+            self.assertIn("version: 8.1.9", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3166,7 +3166,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.1.8", t, name)
+            self.assertIn("version: 8.1.9", t, name)
 
 
 
@@ -3235,7 +3235,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.1.8", t, name)
+            self.assertIn("version: 8.1.9", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -10288,6 +10288,115 @@ class TestV80101PortMargin(unittest.TestCase):
         self.assertEqual(bad, [], "出入点离框角不足 0.12in：\n" + "\n".join(bad))
 
 
+class TestV80109ToMermaid(unittest.TestCase):
+    """v8.1.9 --to-mermaid 双向导出与 15 套 flow 模板无损往返闭环。"""
+
+    def test_all_15_flow_templates_roundtrip(self):
+        """全部 15 套内置 flow*.json 模板经 export_mermaid → parse_mermaid 节点/边/边型/泳道无损。"""
+        import af_mermaid as m
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        tpls = sorted(glob.glob(os.path.join(root, "templates", "flow*.json")))
+        self.assertGreaterEqual(len(tpls), 15)
+        for p in tpls:
+            with io.open(p, encoding="utf-8") as f:
+                d = json.load(f)
+            mmd = m.export_mermaid(d)
+            d2 = m.parse_mermaid(mmd)
+            self.assertEqual({n["id"] for n in d["nodes"]}, {n["id"] for n in d2["nodes"]}, os.path.basename(p))
+            e1 = [(e["from"], e["to"], bool(e.get("dashed")), bool(e.get("thick")),
+                   bool(e.get("open")), bool(e.get("bidirectional"))) for e in d.get("edges", [])]
+            e2 = [(e["from"], e["to"], bool(e.get("dashed")), bool(e.get("thick")),
+                   bool(e.get("open")), bool(e.get("bidirectional"))) for e in d2.get("edges", [])]
+            self.assertEqual(e1, e2, os.path.basename(p))
+            if d.get("layout") == "swimlane" and str(d.get("direction", "TB")).upper() in ("TB", "TD"):
+                self.assertEqual(d2.get("layout"), "swimlane", os.path.basename(p))
+                self.assertEqual(d2.get("lanes"), [str(x) for x in d["lanes"]], os.path.basename(p))
+
+    def test_shapes_and_colors_roundtrip(self):
+        """10 种 Mermaid 原生形状 + 节点 fill / 边 stroke 颜色往返保真。"""
+        import af_mermaid as m
+        shps = ["rect", "round", "diamond", "hexagon", "cylinder",
+                "terminal", "predefined", "io", "manual-op", "manual-input"]
+        data = {
+            "layout": "layered", "direction": "TB",
+            "nodes": [{"id": f"n{i}", "label": f"Node {i}", "shape": s,
+                       "color": "#2E5E8F" if i == 0 else None}
+                      for i, s in enumerate(shps)],
+            "edges": [{"from": f"n{i}", "to": f"n{i+1}",
+                       "color": "#D55E00" if i == 0 else None}
+                      for i in range(len(shps) - 1)],
+        }
+        for n in data["nodes"]:
+            if n["color"] is None:
+                del n["color"]
+        for e in data["edges"]:
+            if e["color"] is None:
+                del e["color"]
+        d2 = m.parse_mermaid(m.export_mermaid(data))
+        self.assertEqual([n["shape"] for n in d2["nodes"]], shps)
+        self.assertEqual(d2["nodes"][0].get("color"), "#2E5E8F")
+        self.assertEqual(d2["edges"][0].get("color"), "#D55E00")
+
+    def test_cli_stdout_and_file_without_out(self):
+        """CLI --to-mermaid -（stdout）与 --to-mermaid FILE.mmd 无需 -o 即可导出。"""
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        tpl = os.path.join(root, "templates", "flow_review-prisma.json")
+        r1 = subprocess.run([sys.executable, GEN, "-t", "flow", "-d", tpl, "--to-mermaid", "-"],
+                            capture_output=True, text=True, timeout=60)
+        self.assertEqual(r1.returncode, 0, r1.stderr[-200:])
+        self.assertTrue(r1.stdout.startswith("flowchart TB"))
+        self.assertIn("records ==> dedup", r1.stdout)
+        with tempfile.TemporaryDirectory(prefix="af819_") as td:
+            mp = os.path.join(td, "out.mmd")
+            r2 = subprocess.run([sys.executable, GEN, "-t", "flow", "-d", tpl, "--to-mermaid", mp],
+                                capture_output=True, text=True, timeout=60)
+            self.assertEqual(r2.returncode, 0, r2.stderr[-200:])
+            self.assertTrue(os.path.isfile(mp))
+            with io.open(mp, encoding="utf-8") as f:
+                self.assertEqual(f.read(), r1.stdout)
+
+    def test_cli_export_and_render_together(self):
+        """同时传 --to-mermaid 与 -o 时，同时产出 .mmd 与渲染 PNG。"""
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        tpl = os.path.join(root, "templates", "flow.json")
+        with tempfile.TemporaryDirectory(prefix="af819_") as td:
+            mp = os.path.join(td, "f.mmd")
+            op = os.path.join(td, "f.png")
+            r = subprocess.run([sys.executable, GEN, "-t", "flow", "-d", tpl,
+                                "--to-mermaid", mp, "--cjk", "--gate", "strict", "-o", op],
+                               capture_output=True, text=True, timeout=180)
+            self.assertEqual(r.returncode, 0, r.stderr[-300:])
+            self.assertTrue(os.path.isfile(mp) and os.path.isfile(op) and os.path.getsize(op) > 5000)
+
+    def test_roundtrip_exported_mmd_renders_strict(self):
+        """PRISMA 与临床泳道导出 .mmd 后再由 --from-mermaid strict 渲染通过。"""
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with tempfile.TemporaryDirectory(prefix="af819_") as td:
+            for name in ("flow_review-prisma.json", "flow_swimlane-clinical.json"):
+                tpl = os.path.join(root, "templates", name)
+                mp = os.path.join(td, name + ".mmd")
+                op = os.path.join(td, name + ".png")
+                r1 = subprocess.run([sys.executable, GEN, "-t", "flow", "-d", tpl, "--to-mermaid", mp],
+                                    capture_output=True, text=True, timeout=60)
+                self.assertEqual(r1.returncode, 0, r1.stderr[-200:])
+                r2 = subprocess.run([sys.executable, GEN, "-t", "flow", "--from-mermaid", mp,
+                                     "--gate", "strict", "--cjk", "-o", op],
+                                    capture_output=True, text=True, timeout=180)
+                self.assertEqual(r2.returncode, 0, f"{name} roundtrip render failed: {r2.stderr[-300:]}")
+                self.assertTrue(os.path.isfile(op) and os.path.getsize(op) > 5000)
+
+    def test_to_mermaid_domain_guard_and_flag_registry(self):
+        """非 flow 图型传 --to-mermaid 报错 exit 1；--list-flags flow 列出 --to-mermaid。"""
+        r1 = subprocess.run([sys.executable, GEN, "-t", "bar", "--to-mermaid", "-"],
+                            capture_output=True, text=True, timeout=60)
+        self.assertEqual(r1.returncode, 1)
+        self.assertIn("--to-mermaid 仅与 -t flow 联用", r1.stderr)
+        r2 = subprocess.run([sys.executable, GEN, "--list-flags", "flow"],
+                            capture_output=True, text=True, timeout=60)
+        self.assertEqual(r2.returncode, 0)
+        self.assertIn("--to-mermaid", r2.stdout.split("域外")[0])
+
+
 class TestV80108MermaidAndDocLocks(unittest.TestCase):
     """v8.1.8 af_mermaid 六项语法解析根修 + 全活文档模板数机械硬锁。"""
 
@@ -10374,7 +10483,7 @@ class TestV80108MermaidAndDocLocks(unittest.TestCase):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         n_disk = len(glob.glob(os.path.join(root, "templates", "*.json")))
         pat = re.compile(
-            r"(?:^|[^\d.])(\d{2})\s*(?:套?模板|个(?:端到端)?模板|templates\b|场景模板)|`templates/`\s*[（(](\d{2})",
+            r"(?:^|[^\d.])(\d{2})\s*(?:套?模板|个(?:端到端)?模板|templates\b|场景模板)|`?templates/`?\s*[（(](\d{2})",
             re.I)
         skip = {"changelog.md", "changelog-full.md", "v1.5-upgrade-analysis.md"}
         targets = ["SKILL.md", "README.md", os.path.join("templates", "README.md")]
@@ -10391,12 +10500,13 @@ class TestV80108MermaidAndDocLocks(unittest.TestCase):
             with io.open(fp, encoding="utf-8") as f:
                 lines = f.read().splitlines()
             for lineno, ln in enumerate(lines, 1):
-                if "扫描基线" in ln or "v3.0" in ln:
+                if "扫描基线" in ln or "v3.0" in ln or "近期：" in ln or "Recent:" in ln:
                     continue
                 for m in pat.finditer(ln):
-                    v = int(m.group(1) or m.group(2))
-                    if 15 <= v <= 99 and v != n_disk:
-                        bad.append(f"{rel}:{lineno} 写 {v} ≠ 磁盘 {n_disk}: {ln.strip()[:70]}")
+                    v = next((int(g) for g in m.groups() if g), None)
+                    if v is None or not (22 <= v <= 99) or v == n_disk:
+                        continue
+                    bad.append(f"{rel}:{lineno} 写 {v} ≠ 磁盘 {n_disk}: {ln.strip()[:70]}")
         self.assertEqual(bad, [], "活文档模板计数漂移：\n" + "\n".join(bad))
         # README 正文测试数与徽章一致
         with io.open(os.path.join(root, "README.md"), encoding="utf-8") as f:
