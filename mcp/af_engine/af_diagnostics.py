@@ -134,6 +134,8 @@ _KNOWN_DATA_FIELDS = [
   "lane_palette", "font_size", "annotations", "hops",
   # v8.2.0：补注册 lollipop 棒棒糖图顶层合法键（消除 22-enrichment-lollipop 假警告）
   "values", "sizes", "base", "horizontal", "sort", "show_values", "ref_lines",
+  # v8.2.1：补注册 volcano 自定义高亮靶基因字段
+  "highlight_genes",
 ]
 
 
