@@ -132,6 +132,8 @@ _KNOWN_DATA_FIELDS = [
   # v8.1.7：补注册 flow 语义流程图顶层合法键，消除 15 套 flow 模板的假近邻警告
   "nodes", "edges", "direction", "columns", "groups", "blocks",
   "lane_palette", "font_size", "annotations", "hops",
+  # v8.2.0：补注册 lollipop 棒棒糖图顶层合法键（消除 22-enrichment-lollipop 假警告）
+  "values", "sizes", "base", "horizontal", "sort", "show_values", "ref_lines",
 ]
 
 

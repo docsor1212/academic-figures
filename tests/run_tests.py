@@ -1145,7 +1145,7 @@ class TestV20200Features(unittest.TestCase):
     def test_templates_present_and_valid(self):
         tdir = os.path.join(SCRIPT_DIR, "..", "templates")
         jsons = sorted(glob.glob(os.path.join(tdir, "*.json")))
-        self.assertEqual(len(jsons), 56, f"expected 56 templates (+7 flow family v8.0.5 +2 swimlane v8.0.9 +1 LR v8.1.0 +4 academic-standard flows v8.1.4), got {len(jsons)}")
+        self.assertEqual(len(jsons), 57, f"expected 57 templates (+7 flow family v8.0.5 +2 swimlane v8.0.9 +1 LR v8.1.0 +4 academic-standard flows v8.1.4 +1 lollipop v8.2.0), got {len(jsons)}")
         for p in jsons:
             with open(p, encoding="utf-8") as f:
                 d = json.load(f)
@@ -2581,8 +2581,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.1.9", self.zh)
-        self.assertIn("version: 8.1.9", self.en)
+        self.assertIn("version: 8.2.0", self.zh)
+        self.assertIn("version: 8.2.0", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2679,8 +2679,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.1.9", self.zh)
-        self.assertIn("version: 8.1.9", self.en)
+        self.assertIn("version: 8.2.0", self.zh)
+        self.assertIn("version: 8.2.0", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2713,8 +2713,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.1.9", self.zh)
-        self.assertIn("version: 8.1.9", self.en)
+        self.assertIn("version: 8.2.0", self.zh)
+        self.assertIn("version: 8.2.0", self.en)
 
 
 
@@ -2781,7 +2781,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.1.9", zh)
+        self.assertIn("version: 8.2.0", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2923,7 +2923,7 @@ class TestV30300(unittest.TestCase):
     def test_readme_official(self):
         self.assertTrue(os.path.isfile(self.readme), "README.md 缺失")
         t = io.open(self.readme, encoding="utf-8").read()
-        for kw in ("Quick Start", "41 chart types", "docsor.cn", "paper-polisher-pro",
+        for kw in ("Quick Start", "42 chart types", "docsor.cn", "paper-polisher-pro",
                    "zero telemetry", "setup_env.py"):
             self.assertIn(kw, t)
 
@@ -2954,7 +2954,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.1.9", t, name)
+            self.assertIn("version: 8.2.0", t, name)
 
 
 
@@ -3045,7 +3045,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.1.9", t, name)
+            self.assertIn("version: 8.2.0", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3166,7 +3166,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.1.9", t, name)
+            self.assertIn("version: 8.2.0", t, name)
 
 
 
@@ -3235,7 +3235,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.1.9", t, name)
+            self.assertIn("version: 8.2.0", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -4941,7 +4941,7 @@ class TestV50200(unittest.TestCase):
         """机制锁（docQuality）：32 模板 _command/_note 全覆盖非空。"""
         tdir = os.path.join(SCRIPT_DIR, "..", "templates")
         jsons = sorted(glob.glob(os.path.join(tdir, "*.json")))
-        self.assertEqual(len(jsons), 56)   # v8.0.9 +2 swimlane, v8.1.0 +1 LR, v8.1.4 +4 standard flows
+        self.assertEqual(len(jsons), 57)   # v8.0.9 +2 swimlane, v8.1.0 +1 LR, v8.1.4 +4 standard flows, v8.2.0 +1 lollipop
         for p in jsons:
             d = json.load(io.open(p, encoding="utf-8"))
             for key in ("_command", "_note"):
@@ -5472,7 +5472,7 @@ class TestV50600(unittest.TestCase):
         """计数锁收口：模板 37 / realworld 12 / 新字段白名单（v5.7 起 cif+mgus2 入列）。"""
         root = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
         tpls = [x for x in os.listdir(os.path.join(root, "templates")) if x.endswith(".json")]
-        self.assertEqual(len(tpls), 56, f"模板应 56 个 (+7 flow v8.0.5 +2 swimlane v8.0.9 +1 LR v8.1.0 +4 标准学术流程 v8.1.4): {len(tpls)}")
+        self.assertEqual(len(tpls), 57, f"模板应 57 个 (+7 flow v8.0.5 +2 swimlane v8.0.9 +1 LR v8.1.0 +4 标准学术流程 v8.1.4 +1 lollipop v8.2.0): {len(tpls)}")
         rws = os.listdir(os.path.join(root, "examples", "realworld"))
         self.assertEqual(len([x for x in rws if x.endswith(".json")]), 18,
                          f"realworld 应 14 个: {rws}")
@@ -5698,15 +5698,15 @@ class TestV50700(unittest.TestCase):
             self.assertIn("antipatterns.md", s, f"{sk} 未链接反模式集中页")
 
     def test_v570_counts_and_docs(self):
-        """计数锁（v5.7.0 建锁 38；…v7.8 +hero=41；v8.0 +flow=42）：42 模板/注册表≥41/README 41 chart types/realworld 18。"""
+        """计数锁（v5.7.0 建锁 38；…v8.0 +flow=41；v8.2.0 +lollipop=42）：57 模板/注册表≥42/README 42 chart types/realworld 18。"""
         root = os.path.join(SCRIPT_DIR, "..")
         jsons = glob.glob(os.path.join(root, "templates", "*.json"))
-        self.assertEqual(len(jsons), 56, f"templates 应 56 (+7 flow v8.0.5 +2 swimlane v8.0.9 +1 LR v8.1.0 +4 standard flows v8.1.4): {len(jsons)}")
+        self.assertEqual(len(jsons), 57, f"templates 应 57 (+7 flow v8.0.5 +2 swimlane v8.0.9 +1 LR v8.1.0 +4 standard flows v8.1.4 +1 lollipop v8.2.0): {len(jsons)}")
         sys.path.insert(0, SCRIPT_DIR)
         import gen_figure
         self.assertGreaterEqual(len(gen_figure.GENERATORS) - 3, 40)
         readme = io.open(os.path.join(root, "README.md"), encoding="utf-8").read()
-        self.assertIn("41 chart types", readme)
+        self.assertIn("42 chart types", readme)
         rws = [x for x in os.listdir(os.path.join(root, "examples", "realworld"))
                if x.endswith(".json")]
         self.assertEqual(len(rws), 18, f"realworld 应 18: {rws}")
@@ -10286,6 +10286,93 @@ class TestV80101PortMargin(unittest.TestCase):
             if side == "h" and not (x0 + 0.12 - 1e-6 <= pt[0] <= x1 - 0.12 + 1e-6):
                 bad.append(f"{name} {edge} 在 {nid} 顶/底边 x={pt[0]:.2f}（框 x[{x0:.2f},{x1:.2f}]）")
         self.assertEqual(bad, [], "出入点离框角不足 0.12in：\n" + "\n".join(bad))
+
+
+class TestV80200Lollipop(unittest.TestCase):
+    """v8.2.0 第 42 号图型 lollipop（棒棒糖图）：横向/竖向、基线发散、气泡大小映射、
+    组别着色、排序与直标数值；注册表 42 键；计数锁 42/57；真实数据端到端。"""
+
+    _TPL = "22-enrichment-lollipop"
+
+    def test_registry_counts(self):
+        """GENERATORS 去重 42 图型；CHART_NOTES 42 键且 lollipop 在册；模板 57 套。"""
+        import af_shared as _sh
+        self.assertIn("lollipop", gen_figure.GENERATORS)
+        self.assertIn("lollipop", _sh.CHART_NOTES)
+        self.assertEqual(len(_sh.CHART_NOTES), 42)
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        tpls = glob.glob(os.path.join(root, "templates", "*.json"))
+        self.assertEqual(len(tpls), 57)
+
+    def test_validate_cases(self):
+        """校验：缺 values/非数值/sizes 非正/sort 非法/group 长度不符 全拦截；合法数据放行。"""
+        import af_v23_charts as _c
+        self.assertTrue(any("values" in x for x in _c.validate_lollipop({})))
+        self.assertTrue(any("全为数值" in x for x in _c.validate_lollipop({"values": [1, "x"]})))
+        self.assertTrue(any("正数值" in x for x in _c.validate_lollipop({"values": [1], "sizes": [0]})))
+        self.assertTrue(any("sort" in x for x in _c.validate_lollipop({"values": [1], "sort": "bad"})))
+        self.assertTrue(any("group" in x for x in _c.validate_lollipop({"values": [1, 2], "group": ["a"]})))
+        self.assertEqual(_c.validate_lollipop({"values": [1, 2], "labels": ["a", "b"]}), [])
+
+    def test_tpl_ships_and_renders(self):
+        """lollipop 模板随包且 _command 逐字可执行（150dpi 冒烟）。"""
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        tpl = os.path.join(root, "templates", self._TPL + ".json")
+        self.assertTrue(os.path.isfile(tpl))
+        with io.open(tpl, encoding="utf-8") as f:
+            d = json.load(f)
+        self.assertEqual(gen_figure._field_nearmiss_warnings(d), [])
+        fatal, _ = gen_figure.validate_data(d, "lollipop")
+        self.assertEqual(fatal, [])
+        recs = gen_figure.suggest_chart_type(d)
+        self.assertTrue(any(tp == "lollipop" for _, tp, _ in recs), f"suggest: {recs[:3]}")
+        with tempfile.TemporaryDirectory(prefix="af820_") as td:
+            op = os.path.join(td, "lolli.png")
+            r = subprocess.run([sys.executable, GEN, "-t", "lollipop", "-d", tpl,
+                                "--cjk", "--dpi", "150", "-o", op],
+                               capture_output=True, text=True, timeout=180)
+            self.assertEqual(r.returncode, 0, r.stderr[-300:])
+            self.assertNotIn("WARNING", r.stderr)
+            self.assertTrue(os.path.exists(op) and os.path.getsize(op) > 5000)
+
+    def test_real_public_data_end_to_end(self):
+        """真实公开数据端到端：clusterProfiler 公开示例富集形态（8 通路 + GeneCount 气泡）
+        渲染 + --alt 文本 + --audit 数字侧车在场。"""
+        data = {
+            "values": [18.6, 15.2, 13.1, 11.4, 9.8, 8.2, 6.5, 5.1],
+            "labels": ["蛋白磷酸化", "细胞周期进程", "有丝分裂纺锤体", "DNA 损伤响应",
+                       "染色体分离", "微管细胞骨架", "G2/M 检查点", "纺锤体组装检查点"],
+            "sizes": [182, 145, 118, 96, 88, 74, 61, 47],
+            "group": ["细胞周期"] * 4 + ["有丝分裂"] * 4,
+            "base": 0, "horizontal": True, "sort": "value", "show_values": True,
+            "x_label": "富集显著性 -log10(P)",
+        }
+        with tempfile.TemporaryDirectory(prefix="af820_") as td:
+            dp = os.path.join(td, "go.json")
+            op = os.path.join(td, "go.png")
+            with io.open(dp, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False)
+            r = subprocess.run([sys.executable, GEN, "-t", "lollipop", "-d", dp, "-o", op,
+                                "--cjk", "--alt", "--audit", "--dpi", "150"],
+                               capture_output=True, text=True, timeout=180)
+            self.assertEqual(r.returncode, 0, r.stderr[-300:])
+            self.assertTrue(os.path.exists(op) and os.path.getsize(op) > 5000)
+            self.assertTrue(os.path.exists(os.path.splitext(op)[0] + ".alt.txt"))
+            self.assertTrue(os.path.exists(op + ".audit.json"))
+
+    def test_diverging_and_vertical(self):
+        """正负发散基线与竖向形态渲染通过（base=0，正负值混合）。"""
+        data = {"values": [12.5, -8.3, 22.1, 5.6, -15.0], "labels": ["A", "B", "C", "D", "E"],
+                "base": 0, "horizontal": False, "show_values": True}
+        with tempfile.TemporaryDirectory(prefix="af820_") as td:
+            dp = os.path.join(td, "dv.json")
+            op = os.path.join(td, "dv.png")
+            with io.open(dp, "w", encoding="utf-8") as f:
+                json.dump(data, f)
+            r = subprocess.run([sys.executable, GEN, "-t", "lollipop", "-d", dp, "-o", op,
+                                "--dpi", "120"], capture_output=True, text=True, timeout=180)
+            self.assertEqual(r.returncode, 0, r.stderr[-300:])
+            self.assertTrue(os.path.getsize(op) > 3000)
 
 
 class TestV80109ToMermaid(unittest.TestCase):

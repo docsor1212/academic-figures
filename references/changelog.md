@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.1.9（当前）** | 2026-12-02 | `--to-mermaid` 双向互操作导出：`flow` 语义 JSON 一条命令导出标准 Mermaid flowchart 语法（`--to-mermaid <FILE.mmd|->`，可省略 `-o`），保留 direction/泳道 subgraph/10 种原生形状/5 类边型/节点 fill 与边 stroke 颜色，扩展形状回落矩形并如实映射；15 套内置 flow 模板全部经 `export_mermaid → parse_mermaid` 往返闭环零丢失，导出的 PRISMA/临床泳道 .mmd 再经 `--from-mermaid` strict 渲染通过；682 测试 |
+| **v8.2.0（当前）** | 2026-12-02 | 新增第 42 图型 `lollipop` 棒棒糖图：基线细杆+端点圆的排序数值展示（横向/竖向、`sizes` 气泡大小映射、`group` 组别着色+图例、`base` 正负发散基线、`sort` value/input/abs、`show_values` 端点直标）；GO/KEGG 富集、特征重要性、差异表达发散场景；模板 56→57（22-enrichment-lollipop，clusterProfiler 富集形态）；`--suggest` 识别 values 数组；MCP CHARTS/文档/计数锁 42 图型·57 模板全链路同步；687 测试 |
+| v8.1.9 | 2026-12-02 | `--to-mermaid` 双向互操作导出：`flow` 语义 JSON 一条命令导出标准 Mermaid flowchart 语法（`--to-mermaid <FILE.mmd|->`，可省略 `-o`），保留 direction/泳道 subgraph/10 种原生形状/5 类边型/节点 fill 与边 stroke 颜色，扩展形状回落矩形并如实映射；15 套内置 flow 模板全部经 `export_mermaid → parse_mermaid` 往返闭环零丢失，导出的 PRISMA/临床泳道 .mmd 再经 `--from-mermaid` strict 渲染通过；682 测试 |
 | v8.1.8 | 2026-12-02 | `--from-mermaid` 解析器六项根修：补全内联边标签（`-- text -->` / `-. text .->` / `== text ==>`）、多对多并联 `&`（`A & B --> C`）、链式边多标签逐边归属（`A -->\|Yes\| B -->\|No\| C` 不再张冠李戴）、`{{hexagon}}` 六边形、`(((terminal)))` 双圆终点、行尾分号 `;` 与 `subgraph id["标题"]` 及引号内符号；同步 `README.md`/`templates/README.md` 模板数（56）与测试数并建全活文档模板计数机械锁；676 测试 |
 | v8.1.7 | 2026-12-02 | flow 前置结构校验与诊断闭环：补全重复节点 ID/悬空边引用（带拼写提示）/非法 direction/越界 lane/空标签前置中文报错；`_KNOWN_DATA_FIELDS` 补注册 flow 合法顶层键，15 套 flow 模板假警告清零；`--suggest` 识别 flow 语义数据；`--list-flags` 补注册 `--flow-hops`/`--from-mermaid` 及域外 `[ignored]`；`--explain flow` 图型编号 42→41 纠偏；SKILL 双语模板数 40/41→56 对齐+磁盘计数锁；669 测试 |
 | v8.1.6 | 2026-11-27 | 文档打磨：limits.md flow 节补 v8.1.3 端点净空与 v8.1.5 `--flow-hops` 交叉跳线注记；SKILL_ZH 近期版本行从 v8.0.0 刷新到 v8.1.6；变更日志归档自 8.1.2 整理后随窗口正常滚动；663 测试 |
@@ -88,6 +89,16 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.2.0 — 2026-12-02
+
+**新增第 42 号图型 `lollipop`（棒棒糖图）**：
+
+- **形态**：基线细杆 + 端点圆的排序数值展示，阅读密度优于等价条形图（Tufte 数据墨水比）；`horizontal`（默认 true 横向）/竖向两形态，`base` 支持正负发散基线（差异表达/净收益对比）。
+- **编码通道**：`sizes` 等长正值数组→端点气泡大小映射（富集 GeneCount/特征重要性）；`group` 等长字符串→着色+无框图例；`sort` value（默认降序）/input/abs；`show_values`（默认 true）端点直标数值；`x_label`/`y_label`。
+- **数据校验与诊断**：`validate_lollipop` 前置拦截缺 values/非数值/非正 sizes/非法 sort/group 长度不符（中文点名违例）；`_KNOWN_DATA_FIELDS` 补注册 `values/sizes/base/horizontal/sort/show_values` 等键，模板渲染零假警告；`--alt` 无障碍文本与 `--audit` 数字对账侧车随行。
+- **全链路同步**：`--suggest` 识别 ranked `values` 数组并推荐 lollipop；CHART_NOTES/DEMO_DATA/`--explain`/MCP CHARTS/SKILL 双语（42 种图表）/cheatsheet/quickstart/templates README 同步；计数锁升级 42 图型·57 模板；新模板 22-enrichment-lollipop（GO 通路富集形态，clusterProfiler 富集图常见编码）。
+- 测试：新增 `TestV80200Lollipop`（5 项）；**687 测试**。
+
 ## 8.1.9 — 2026-12-02
 
 **`--to-mermaid` 双向互操作导出（flow 语义 JSON → 标准 Mermaid flowchart）**：
@@ -108,14 +119,4 @@
 - **六边形、双圆终点与行尾分号**：节点定界符按长度降序匹配，补齐 `{{hexagon}}`（映射 `hexagon`）与 `(((terminal)))`（映射 `terminal`）；自动剥离语句尾分号 `;`；双引号内可自由含空格、括号与 `&`；`subgraph id["标题"]` 不再要求 `id` 与 `[` 之间必须有空格。
 - **全活文档模板计数硬锁**：同步 `README.md`（42→56 模板、测试数对齐）与 `templates/README.md`（41→56 模板），并将模板计数锁升级覆盖全部活文档（`SKILL.md` / `SKILL_ZH.md` / `README.md` / `templates/README.md` / `references/*.md` 除历史档），防文档计数漂移。
 - 测试：新增 `TestV80108MermaidAndDocLocks`（7 项）；**676 测试**。
-
-## 8.1.7 — 2026-12-02
-
-**flow 前置结构校验与诊断/旗标/推荐全闭环**：
-
-- **前置结构校验（`af_flow.validate_flow_data`）**：`validate_data("flow")` 补全五项致命结构检查——节点 `id` 缺失或重复、空 `label`、`direction` 非法值（仅允许 TB/TD/LR/RL/BT）、`swimlane` 下 `lane` 索引越界或名称未登记、`edges` 端点引用未定义节点 `id`（附近似拼写提示）。此前上述坏输入逃过前置校验，在渲染阶段才异常或静默丢边。
-- **15 套 flow 模板假警告清零**：`af_diagnostics._KNOWN_DATA_FIELDS` 补注册 `nodes/edges/direction/columns/groups/blocks/lane_palette/font_size/annotations/hops`——此前全部 15 套内置 flow 模板在渲染时均会误报「字段名 `nodes` 不是有效字段——是否想用 `models`？」等假警告。
-- **自动推荐与旗标域对齐**：`--suggest` 识别 `nodes[]` 语义流程图数据并首推 `flow`；`--list-flags flow` 补注册 `--flow-hops`（flow/diagram）与 `--from-mermaid`（flow）；对非 flow/diagram 图型传入 `--flow-hops on` 时输出 `[ignored]` 显式告知；`legend_audit` 豁免 `flow`；`--explain flow` 修正「第 42 号图型」自相矛盾表述为「第 41 号图型」并补充 `--flow-hops` 说明。
-- **文档计数与打包声明对齐**：修正 `SKILL.md`/`SKILL_ZH.md` 代码布局行陈旧模板数（40/41→56）并加磁盘计数锁；同步 MCP v1.1.0 随包分发 `af_engine` 声明测试断言。
-- 测试：新增 `TestV80107FlowContract`（6 项）；**669 测试**。
 
