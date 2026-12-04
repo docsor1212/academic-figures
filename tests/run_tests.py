@@ -5472,7 +5472,7 @@ class TestV50600(unittest.TestCase):
         """计数锁收口：模板 37 / realworld 12 / 新字段白名单（v5.7 起 cif+mgus2 入列）。"""
         root = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
         tpls = [x for x in os.listdir(os.path.join(root, "templates")) if x.endswith(".json")]
-        self.assertEqual(len(tpls), 58, f"模板应 78 个 (+7 flow v8.0.5 +2 swimlane v8.0.9 +1 LR v8.1.0 +4 标准学术流程 v8.1.4 +1 lollipop v8.2.0): {len(tpls)}")
+        self.assertEqual(len(tpls), 78, f"模板应 78 个 (+7 flow v8.0.5 +2 swimlane v8.0.9 +1 LR v8.1.0 +4 标准学术流程 v8.1.4 +1 lollipop v8.2.0): {len(tpls)}")
         rws = os.listdir(os.path.join(root, "examples", "realworld"))
         self.assertEqual(len([x for x in rws if x.endswith(".json")]), 18,
                          f"realworld 应 14 个: {rws}")
@@ -6004,7 +6004,7 @@ class TestV50900(unittest.TestCase):
         self.assertIn("τ=1607天（自动=最小最大随访之半）", r.stderr)
         self.assertIn("Lev+5FU: RMST=1308.2天（95%CI 1253.6~1362.7，n=304，事件=123", r.stderr)
         self.assertIn("Obs: RMST=1220.1天（95%CI 1165.0~1275.2，n=315，事件=168", r.stderr)
-        self.assertIn("ΔRMST（1−0）=88.1天（95%CI 10.5~165.6），Z=2.226，P=0.026", r.stderr)
+        self.assertIn("ΔRMST（Obs−Lev+5FU）=88.1天（95%CI 10.5~165.6），Z=2.226，P=0.026", r.stderr)  # v8.2.3 臂名取代索引
 
 
 
