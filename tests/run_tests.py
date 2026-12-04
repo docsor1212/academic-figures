@@ -10484,15 +10484,17 @@ class TestV80203ClinicalCases(unittest.TestCase):
             self.assertGreaterEqual(len(d["_insight"]), 20, stem)
             self.assertTrue(d["_command"], stem)
 
-    def test_km_curves_monotone(self):
-        """KM 预计算曲线单调不升（机械真值校验：两臂各曲线逐点 S 非增）。"""
+    def test_km_patient_level(self):
+        """KM 案例为患者级形态（[时间,事件0/1] 对，引擎自动附删失标记/风险表/log-rank）。"""
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         for stem in ("30-km-pbc-death", "31-km-colon-arms"):
             with io.open(os.path.join(root, "templates", stem + ".json"), encoding="utf-8") as f:
                 d = json.load(f)
-            for g, cur in d["groups"].items():
-                ss = [p[1] for p in cur]
-                self.assertTrue(all(a >= b for a, b in zip(ss, ss[1:])), f"{stem} {g} 曲线非单调")
+            self.assertGreaterEqual(len(d["groups"]), 2, stem)
+            for g, pairs in d["groups"].items():
+                self.assertGreaterEqual(len(pairs), 100, f"{stem} {g}")
+                for pair in pairs:
+                    self.assertIn(pair[1], (0, 1), f"{stem} {g} 事件码 {pair[1]}")
 
     def test_variants_strict_render_smoke(self):
         """新临床案例 strict 渲染冒烟（校准图最轻量；真实 logistic 数据）。"""

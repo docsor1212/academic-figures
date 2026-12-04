@@ -1668,7 +1668,7 @@ def gen_rmst(data, ax, theme, cjk_fp, **kwargs):
         box.append(f"ΔRMST（{dd['arm_hi']}−{dd['arm_ref']}）= {_fmt(dd['diff'])} {time_unit}")
         box.append(f"（95%CI {_fmt(dd['ci_low'])}~{_fmt(dd['ci_high'])}，{p_disp}）")
     if tau_auto:
-        box.append("τ 自动=最小最大随访之半（--rmst-tau 可指定）")
+        box.append("τ 自动=最小最大随访之半")
         print("rmst: τ 为自动值——ΔRMST 结论对 τ 敏感时请以 --rmst-tau 在多个随访阈值复核", file=sys.stderr)
     fp = cjk_fp if cjk_fp else None
     ax.text(0.98, 0.90, "\n".join(box), transform=ax.transAxes, ha="right", va="top",

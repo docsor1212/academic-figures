@@ -2,7 +2,7 @@
  "_chart_type": "rmst",
  "_command": "python3 scripts/gen_figure.py -t rmst -d templates/34-rmst-colon-fuf.json -o rmst_colon.pdf --journal jama --verify --rmst-tau 3000",
  "_note": "数据：R survival::colon（联合组 vs 观察，死亡终点，患者级原始数据，引擎内精确 KM+τ 截断回归）。",
- "_insight": "RMST 在长随访平台期的优势：把『活多久』变成可解释的期望天数差。误用警示：τ 的临床含义须预先定义（本例 τ=3000 天≈8.2 年）；曲线交叉时 RMST 比 log-rank 稳健。要点：jama 预设+双臂面积阴影+ΔRMST(95%CI) 自动。",
+ "_insight": "RMST 在长随访平台期的优势：把『活多久』变成可解释的期望天数差。误用警示：τ 的临床含义须预先定义（本例 τ=3000 天≈8.2 年）；曲线交叉时 RMST 比 log-rank 稳健。要点：jama 预设+双臂面积阴影+ΔRMST(95%CI) 自动。读数口径：ΔRMST 符号=图例第一臂减第二臂（本例 观察−实验，负值=实验组更优）。",
  "title": "结肠癌辅助化疗 RMST：联合组 vs 观察",
  "groups": {
   "观察 (n=315)": [

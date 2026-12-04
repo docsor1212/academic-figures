@@ -27,6 +27,7 @@
   1.703,
   2.12
  ],
- "est_label": "HR (95% CI)",
- "x_label": "死亡风险 HR（对数轴）"
+ "est_label": "HR",
+ "x_label": "死亡风险 HR（对数轴）",
+ "measure": "HR"
 }

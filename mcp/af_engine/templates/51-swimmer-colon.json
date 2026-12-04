@@ -1,7 +1,7 @@
 {
  "_chart_type": "swimmer",
- "_command": "python3 scripts/gen_figure.py -t swimmer -d templates/51-swimmer-colon.json -o swim_colon.pdf --journal lancet --verify",
- "_note": "数据：R survival::colon（死亡终点）真实前 12 例（按生存时长降序）。end=天/30.4（月）；group=化疗臂；ongoing=删失（试验结束时仍存活）。",
+ "_command": "python3 scripts/gen_figure.py -t swimmer -d templates/51-swimmer-colon.json -o swim_colon.pdf --journal lancet --palette \"#2E5E8F,#FFB627,#6BA776\"",
+ "_note": "数据：R survival::colon（死亡终点）真实前 12 例（按生存时长降序）。end=天/30.4（月）；group=化疗臂；ongoing=删失（试验结束时仍存活）。 调色经 --palette 与 31 号 KM 臂色一一对应（观察=深蓝、左旋咪唑+5-FU=黄、左旋咪唑=绿）。",
  "_insight": "按治疗臂着色的游泳图范式：长存活者的臂别分布给『谁获益最久』的直观感。误用警示：泳长排序后臂间对比不是统计检验（需 KM/log-rank）；ongoing 删失与死亡终点必须区分。要点：lancet 预设；里程碑 markers 可加复发/移植事件。",
  "end": [
   109.5,
