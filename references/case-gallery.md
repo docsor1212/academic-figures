@@ -2,7 +2,7 @@
 
 > **何时读我**：想参考「高质量案例+解读」再动手时。每案例=可运行命令 + 解读
 > （何时用/误用警示/要点）。程序化检索用 MCP `query_case(chart, keyword, limit)`。
-> **本文件由 `~/release_tools/af_case_gallery.py` 从 templates/*.json 确定性生成，勿手改。**
+> **本文件由确定性生成器从 templates/*.json 同步生成，勿手改。**
 > **回 INDEX**：SKILL.md「文件索引」。
 
 

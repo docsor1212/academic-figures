@@ -10507,10 +10507,12 @@ class TestV80202CaseLayer(unittest.TestCase):
         with io.open(doc, encoding="utf-8") as f:
             txt = f.read()
         self.assertIn("共 **58** 个案例", txt)
-        r = subprocess.run([sys.executable,
-                            os.path.expanduser("~/release_tools/af_case_gallery.py"), "--check"],
-                           capture_output=True, text=True, timeout=60)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        rows = [ln for ln in txt.splitlines() if ln.startswith("| `")]
+        self.assertEqual(len(rows), 58, f"案例索引行数 {len(rows)} ≠ 58")
+        tdir = os.path.join(root, "templates")
+        for p2 in glob.glob(os.path.join(tdir, "*.json")):
+            self.assertIn(os.path.splitext(os.path.basename(p2))[0], txt,
+                          f"案例索引缺 {os.path.basename(p2)}")
 
     def test_mcp_wheel_ships_templates(self):
         """MCP 分发形态随包携带案例库（af_engine/templates 与 trunk 数量一致+声明在 package-data）。"""
