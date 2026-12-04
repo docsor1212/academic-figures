@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.2.1（当前）** | 2026-12-02 | `volcano` 新增自定义靶基因高亮 `highlight_genes`（点名必标、加粗+深黑描边突出，未匹配项 stderr `[notice]` 提示，不静默忽略）与二维碰撞避让升级（同时避让已有标签、左上角计数框与邻近显著散点，远距自动加细灰引线，`--verify` 零重叠）；新增第 58 套模板 `23-diverging-lollipop.json`（R `datasets::mtcars` 真实公开数据正负发散棒棒糖图）；全活文档与计数锁对齐 58 模板；692 测试 |
+| **v8.2.2（当前）** | 2026-12-04 | 案例解读层（对标案例知识库形态的方法论吸收）：58 套模板全量注入 `_insight` 解读（何时用/误用警示/要点）；MCP 新工具 `query_case`（按图型/关键词检索案例+解读+可运行命令，案例库随包分发 af_engine/templates）；新增 `references/case-gallery.md` 案例索引（58 案例确定性生成器）；同步引擎门禁扩至 templates 一致性；696 测试 |
+| v8.2.1 | 2026-12-02 | `volcano` 新增自定义靶基因高亮 `highlight_genes`（点名必标、加粗+深黑描边突出，未匹配项 stderr `[notice]` 提示，不静默忽略）与二维碰撞避让升级（同时避让已有标签、左上角计数框与邻近显著散点，远距自动加细灰引线，`--verify` 零重叠）；新增第 58 套模板 `23-diverging-lollipop.json`（R `datasets::mtcars` 真实公开数据正负发散棒棒糖图）；全活文档与计数锁对齐 58 模板；692 测试 |
 | v8.2.0 | 2026-12-02 | 新增第 42 图型 `lollipop` 棒棒糖图：基线细杆+端点圆的排序数值展示（横向/竖向、`sizes` 气泡大小映射、`group` 组别着色+图例、`base` 正负发散基线、`sort` value/input/abs、`show_values` 端点直标）；GO/KEGG 富集、特征重要性、差异表达发散场景；模板 56→57（22-enrichment-lollipop，clusterProfiler 富集形态）；`--suggest` 识别 values 数组；MCP CHARTS/文档/计数锁 42 图型·57 模板全链路同步；687 测试 |
 | v8.1.9 | 2026-12-02 | `--to-mermaid` 双向互操作导出：`flow` 语义 JSON 一条命令导出标准 Mermaid flowchart 语法（`--to-mermaid <FILE.mmd|->`，可省略 `-o`），保留 direction/泳道 subgraph/10 种原生形状/5 类边型/节点 fill 与边 stroke 颜色，扩展形状回落矩形并如实映射；15 套内置 flow 模板全部经 `export_mermaid → parse_mermaid` 往返闭环零丢失，导出的 PRISMA/临床泳道 .mmd 再经 `--from-mermaid` strict 渲染通过；682 测试 |
 | v8.1.8 | 2026-12-02 | `--from-mermaid` 解析器六项根修：补全内联边标签（`-- text -->` / `-. text .->` / `== text ==>`）、多对多并联 `&`（`A & B --> C`）、链式边多标签逐边归属（`A -->\|Yes\| B -->\|No\| C` 不再张冠李戴）、`{{hexagon}}` 六边形、`(((terminal)))` 双圆终点、行尾分号 `;` 与 `subgraph id["标题"]` 及引号内符号；同步 `README.md`/`templates/README.md` 模板数（56）与测试数并建全活文档模板计数机械锁；676 测试 |
@@ -90,6 +91,15 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.2.2 — 2026-12-04
+
+**案例解读层：每套模板从「可运行样例」升级为「带解读的案例」**：
+
+- **`_insight` 解读字段全量覆盖（58/58）**：每套模板注入三段式解读——何时用（适用场景）、误用警示（常见统计/呈现错误与边界）、要点（该图型的关键配置）。解读随包分发，智能体检索案例时一并拿到「怎么画」与「为什么这么画/哪里容易错」。
+- **MCP 新工具 `query_case(chart, keyword, limit)`**：按图型（如 km/flow）或场景关键词（如「生存」「富集」「CONSORT」）检索案例，返回可运行命令+解读；案例库（af_engine/templates，58 套）随 MCP 分发包携带，uvx/git 安装即用；同步引擎门禁扩展——templates 与 trunk 数量/内容不一致即 FAIL。
+- **`references/case-gallery.md` 案例索引**：58 案例确定性生成（生成器幂等+`--check` 同步锁），SKILL 双语路由直达；人读/agent 检索双通道齐备。
+- 测试：新增 `TestV80202CaseLayer`（4 项）；**696 测试**。
+
 ## 8.2.1 — 2026-12-02
 
 **`volcano` 自定义靶基因高亮与二维标签避让 + 发散棒棒糖图模板 #58**：
@@ -108,14 +118,4 @@
 - **数据校验与诊断**：`validate_lollipop` 前置拦截缺 values/非数值/非正 sizes/非法 sort/group 长度不符（中文点名违例）；`_KNOWN_DATA_FIELDS` 补注册 `values/sizes/base/horizontal/sort/show_values` 等键，模板渲染零假警告；`--alt` 无障碍文本与 `--audit` 数字对账侧车随行。
 - **全链路同步**：`--suggest` 识别 ranked `values` 数组并推荐 lollipop；CHART_NOTES/DEMO_DATA/`--explain`/MCP CHARTS/SKILL 双语（42 种图表）/cheatsheet/quickstart/templates README 同步；计数锁升级 42 图型·57 模板；新模板 22-enrichment-lollipop（GO 通路富集形态，clusterProfiler 富集图常见编码）。
 - 测试：新增 `TestV80200Lollipop`（5 项）；**687 测试**。
-
-## 8.1.9 — 2026-12-02
-
-**`--to-mermaid` 双向互操作导出（flow 语义 JSON → 标准 Mermaid flowchart）**：
-
-- 一条命令导出：`gen_figure.py -t flow -d flow.json --to-mermaid out.mmd`（`--to-mermaid -` 直接写 stdout，可省略 `-o`；也可与 `-o` 同用，同时产出 .mmd 与渲染图）。
-- **无损保留**：direction（TB/LR/RL/BT）、`layout=swimlane` 的 subgraph 泳道分组、10 种 Mermaid 原生形状（rect/round/diamond/hexagon/cylinder/terminal/predefined/io/manual-op/manual-input）、5 类边型（solid/dashed/thick/open/bidirectional）、边 `|label|`、节点 `fill:` 与边 `linkStyle stroke:` 颜色；扩展形状（document/stored-data 等）如实回落矩形。
-- **15/15 模板往返闭环**：全部内置 flow 模板经 `export_mermaid → parse_mermaid` 节点/边/边型/泳道归属逐项对账零丢失；导出的 PRISMA 与临床泳道 .mmd 再经 `--from-mermaid --gate strict` 渲染通过。
-- 域闸对齐：`--to-mermaid` 入 `--list-flags flow` 专属旗标域；非 flow 图型使用报错 exit 1；`--explain flow` 与 limits.md 注记同步。
-- 测试：新增 `TestV80109ToMermaid`（6 项）；**682 测试**。
 

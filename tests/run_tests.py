@@ -2581,8 +2581,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.2.1", self.zh)
-        self.assertIn("version: 8.2.1", self.en)
+        self.assertIn("version: 8.2.2", self.zh)
+        self.assertIn("version: 8.2.2", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2679,8 +2679,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.2.1", self.zh)
-        self.assertIn("version: 8.2.1", self.en)
+        self.assertIn("version: 8.2.2", self.zh)
+        self.assertIn("version: 8.2.2", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2713,8 +2713,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.2.1", self.zh)
-        self.assertIn("version: 8.2.1", self.en)
+        self.assertIn("version: 8.2.2", self.zh)
+        self.assertIn("version: 8.2.2", self.en)
 
 
 
@@ -2781,7 +2781,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.2.1", zh)
+        self.assertIn("version: 8.2.2", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2954,7 +2954,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.2.1", t, name)
+            self.assertIn("version: 8.2.2", t, name)
 
 
 
@@ -3045,7 +3045,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.2.1", t, name)
+            self.assertIn("version: 8.2.2", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3166,7 +3166,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.2.1", t, name)
+            self.assertIn("version: 8.2.2", t, name)
 
 
 
@@ -3235,7 +3235,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.2.1", t, name)
+            self.assertIn("version: 8.2.2", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -10459,6 +10459,70 @@ class TestV80200Lollipop(unittest.TestCase):
                                 "--dpi", "120"], capture_output=True, text=True, timeout=180)
             self.assertEqual(r.returncode, 0, r.stderr[-300:])
             self.assertTrue(os.path.getsize(op) > 3000)
+
+
+class TestV80202CaseLayer(unittest.TestCase):
+    """v8.2.2 案例解读层：58 模板 _insight 全量覆盖 + MCP query_case 检索 + 案例索引同步。"""
+
+    def test_all_templates_have_insight(self):
+        """58 套模板全部带非空 _insight（何时用/误用警示/要点，≥20 字符）。"""
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        tpls = sorted(glob.glob(os.path.join(root, "templates", "*.json")))
+        self.assertEqual(len(tpls), 58)
+        for p in tpls:
+            with io.open(p, encoding="utf-8") as f:
+                d = json.load(f)
+            self.assertGreaterEqual(len(str(d.get("_insight", "")).strip()), 20,
+                                    f"{os.path.basename(p)} 缺 _insight 解读")
+
+    def _load_server(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            "af_mcp_server", os.path.join(root, "mcp", "server.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def test_query_case_search_chart_keyword_limit(self):
+        """query_case：按图型/关键词/limit 检索，镜像路径优先命中，解读随案例返回。"""
+        m = self._load_server()
+        self.assertTrue(m._templates_dir().endswith(os.path.join("af_engine", "templates")))
+        r = m.query_case_impl(chart="km")
+        self.assertTrue(r["ok"] and r["count"] >= 1)
+        self.assertIn("03-survival-km", [c["template"] for c in r["cases"]])
+        self.assertGreaterEqual(len(r["cases"][0]["insight"]), 20)
+        r2 = m.query_case_impl(keyword="CONSORT")
+        self.assertGreaterEqual(r2["count"], 2)
+        r3 = m.query_case_impl(keyword="__no_such_keyword__")
+        self.assertEqual(r3["count"], 0)
+        r4 = m.query_case_impl(limit=3)
+        self.assertLessEqual(r4["count"], 3)
+
+    def test_case_gallery_doc_in_sync(self):
+        """references/case-gallery.md 与 templates/ 同步（生成器 --check 退出码 0）。"""
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        doc = os.path.join(root, "references", "case-gallery.md")
+        self.assertTrue(os.path.isfile(doc))
+        with io.open(doc, encoding="utf-8") as f:
+            txt = f.read()
+        self.assertIn("共 **58** 个案例", txt)
+        r = subprocess.run([sys.executable,
+                            os.path.expanduser("~/release_tools/af_case_gallery.py"), "--check"],
+                           capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_mcp_wheel_ships_templates(self):
+        """MCP 分发形态随包携带案例库（af_engine/templates 与 trunk 数量一致+声明在 package-data）。"""
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        mirror = os.path.join(root, "mcp", "af_engine", "templates")
+        self.assertEqual(len(glob.glob(os.path.join(mirror, "*.json"))), 58)
+        with io.open(os.path.join(root, "mcp", "pyproject.toml"), encoding="utf-8") as f:
+            pp = f.read()
+        self.assertIn('"templates/*.json"', pp)
+        with io.open(os.path.join(root, "mcp", "sync_engine.sh"), encoding="utf-8") as f:
+            se = f.read()
+        self.assertIn("templates 同步不一致", se)
 
 
 class TestV80109ToMermaid(unittest.TestCase):
