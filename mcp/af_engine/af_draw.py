@@ -1246,7 +1246,10 @@ def gen_km(data, ax, theme, cjk_fp, **kwargs):
                     median_notes.append(f"{gname}: {med:g}（{clo:g}~{chi_:g}）")
                     _med_ci[0] += 1
                 else:
-                    median_notes.append(f"{gname}: {med:g}")
+                    # v8.2.3：CI 不可估（如置信带上缘随访内未跨 0.5）时显式标注原因，
+                    # 不再裸数值——评审指出「有 CI 臂与无 CI 臂混排不自明」后根修。
+                    _why = "上限不可估" if clo is not None else "不可估"
+                    median_notes.append(f"{gname}: {med:g}（95%CI {_why}）")
                 _med_ci[1] += 1
                 if median_survival is None:
                     median_survival = {}
