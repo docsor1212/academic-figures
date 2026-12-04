@@ -6,8 +6,18 @@
 # Changelog / 版本历史（完整存档）
 
 > **何时读我**：查某个版本改了什么。Ctrl-F 版本号。
-> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.2.1、v8.2.0、v8.1.9。
+> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.2.2、v8.2.1、v8.2.0。
 > **回 INDEX**：SKILL.md「版本历史」。
+
+## 8.1.9 — 2026-12-02
+
+**`--to-mermaid` 双向互操作导出（flow 语义 JSON → 标准 Mermaid flowchart）**：
+
+- 一条命令导出：`gen_figure.py -t flow -d flow.json --to-mermaid out.mmd`（`--to-mermaid -` 直接写 stdout，可省略 `-o`；也可与 `-o` 同用，同时产出 .mmd 与渲染图）。
+- **无损保留**：direction（TB/LR/RL/BT）、`layout=swimlane` 的 subgraph 泳道分组、10 种 Mermaid 原生形状（rect/round/diamond/hexagon/cylinder/terminal/predefined/io/manual-op/manual-input）、5 类边型（solid/dashed/thick/open/bidirectional）、边 `|label|`、节点 `fill:` 与边 `linkStyle stroke:` 颜色；扩展形状（document/stored-data 等）如实回落矩形。
+- **15/15 模板往返闭环**：全部内置 flow 模板经 `export_mermaid → parse_mermaid` 节点/边/边型/泳道归属逐项对账零丢失；导出的 PRISMA 与临床泳道 .mmd 再经 `--from-mermaid --gate strict` 渲染通过。
+- 域闸对齐：`--to-mermaid` 入 `--list-flags flow` 专属旗标域；非 flow 图型使用报错 exit 1；`--explain flow` 与 limits.md 注记同步。
+- 测试：新增 `TestV80109ToMermaid`（6 项）；**682 测试**。
 
 ## 8.1.8 — 2026-12-02
 

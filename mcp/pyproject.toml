@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "academic-figures-mcp"
-version = "1.1.0"
+version = "1.2.0"
 description = "academic-figures MCP server — 42 publication-grade academic chart types via FastMCP (local render, deterministic, zero-key)"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -29,4 +29,4 @@ py-modules = ["server"]
 packages = ["af_engine"]
 
 [tool.setuptools.package-data]
-af_engine = ["*.py", "*.txt", "journal/*.json", "changelog.md"]
+af_engine = ["*.py", "*.txt", "journal/*.json", "changelog.md", "templates/*.json"]
