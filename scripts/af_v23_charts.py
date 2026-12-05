@@ -787,7 +787,7 @@ def gen_paired(data, ax, theme, cjk_fp, **kwargs):
         raise ValueError("paired: 含非数值/NaN")
 
     n = len(a)
-    c_a = theme["colors"][0]; c_b = theme["colors"][1 % len(theme["colors"])]
+    c_a = "#1874CD"; c_b = "#D55E00"  # v8.2.4 AF80：前后语义色固定（与 dumbbell 同修——主题色序相反曾致成对图 before/after 语义跨主题互换）
     for i in range(n):
         ax.plot([0, 1], [a[i], b[i]], color="#B9B9B9", lw=1.1, zorder=2,
                 marker="o", markersize=4, markerfacecolor="white",

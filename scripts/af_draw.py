@@ -2177,18 +2177,28 @@ def gen_upset(data, ax, theme, cjk_fp, **kwargs):
     set_sizes = [len(member[nm]) for nm in names]
     ys = [row_of[nm] for nm in names]
     _smax = max(set_sizes)
-    ax_set.barh(ys, set_sizes, height=0.52, color=c0, alpha=0.55,
-                edgecolor="none", zorder=3)
+    # v8.2.5 AF79：集合名 y 轴标签悬挂在 ax_mat 左侧、压进本面板压住短柱基部——
+    # 先量最宽名称的排印宽度，右移条基（left=沟宽）让名称与柱/计数各有其位
+    _fig = ax_set.figure
+    _fig.canvas.draw()
+    _renderer = _fig.canvas.get_renderer()
+    _name_px = max([t.get_window_extent(renderer=_renderer).width
+                    for t in ax_mat.get_yticklabels()] or [0])
+    _panel_px = max(ax_set.get_window_extent(renderer=_renderer).width, 1.0)
+    _span = _smax * 1.45
+    _gutter = _span * min(_name_px * 1.08 + fs_s * 2.2, _panel_px * 0.6) / _panel_px
+    ax_set.barh(ys, set_sizes, height=0.52, left=[_gutter] * n, color=c0,
+                alpha=0.55, edgecolor="none", zorder=3)
     for y, v in zip(ys, set_sizes):
         if v >= _smax * 0.12:
             # 数值白字居柱内右端（柱足够长时）
-            ax_set.text(_smax * 0.04, y, str(v), va="center", ha="right",
+            ax_set.text(_gutter - _smax * 0.04, y, str(v), va="center", ha="left",
                         fontsize=fs_s, color="#FFFFFF", zorder=4)
         else:
             # D-05：短柱时白字会落到柱外白底上不可见——改深色置于柱尖外侧
-            ax_set.text(v + _smax * 0.05, y, str(v), va="center", ha="right",
+            ax_set.text(_gutter + v + _smax * 0.05, y, str(v), va="center", ha="right",
                         fontsize=fs_s, color="#333333", zorder=4)
-    ax_set.set_xlim(_smax * 1.45, 0)
+    ax_set.set_xlim(_span + _gutter, 0)
     ax_set.set_ylim(-0.7, n - 0.3)
     ax_set.set_yticks([])
     ax_set.set_xticks([])
@@ -3910,8 +3920,8 @@ def gen_dumbbell(data, ax, theme, cjk_fp, **kwargs):
     elif sort_mode == "to":
         order = sorted(range(n), key=lambda i: (-tv[i], i))
 
-    c_from = theme["colors"][0]
-    c_to = theme["colors"][1 % len(theme["colors"])]
+    c_from = "#1874CD"  # v8.2.4 AF80：前后语义色固定（主题色序 nejm=[红,蓝]/lancet=[蓝,红] 曾致成对图语义互换）——对齐 volcano 上调暖橙/下调蓝的固定语义先例
+    c_to = "#D55E00"
     fs = theme["font_size"]
     fs_s = max(5.0, fs - 1.5)
     show_values = bool(data.get("show_values", False) or kwargs.get("show_values", False))
