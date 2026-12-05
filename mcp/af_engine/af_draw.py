@@ -1246,7 +1246,10 @@ def gen_km(data, ax, theme, cjk_fp, **kwargs):
                     median_notes.append(f"{gname}: {med:g}（{clo:g}~{chi_:g}）")
                     _med_ci[0] += 1
                 else:
-                    median_notes.append(f"{gname}: {med:g}")
+                    # v8.2.3：CI 不可估（如置信带上缘随访内未跨 0.5）时显式标注原因，
+                    # 不再裸数值——评审指出「有 CI 臂与无 CI 臂混排不自明」后根修。
+                    _why = "上限不可估" if clo is not None else "不可估"
+                    median_notes.append(f"{gname}: {med:g}（95%CI {_why}）")
                 _med_ci[1] += 1
                 if median_survival is None:
                     median_survival = {}
@@ -1356,6 +1359,15 @@ def gen_km(data, ax, theme, cjk_fp, **kwargs):
     ax.set_ylim(-0.02, 1.02)
     ax.set_xlim(left=0)
     ax.xaxis.grid(True, alpha=theme["grid_alpha"], linestyle='--')
+    # v8.2.3：数据级轴标题（提供才生效，默认零变化；风险表头仍为独立文字）
+    _xl = str(data.get("x_label", "") or "")
+    _yl = str(data.get("y_label", "") or "")
+    if _yl:
+        ax.set_ylabel(_yl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_yl) else None)
+    if _xl:
+        ax.set_xlabel(_xl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_xl) else None)
 
 
 def gen_roc(data, ax, theme, cjk_fp, **kwargs):

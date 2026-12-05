@@ -1665,10 +1665,13 @@ def gen_rmst(data, ax, theme, cjk_fp, **kwargs):
     if res["difference"]:
         dd = res["difference"]
         p_disp = f"P={dd['p']:.3f}" if dd["p"] >= 0.001 else "P<0.001"
-        box.append(f"ΔRMST（{dd['arm_hi']}−{dd['arm_ref']}）= {_fmt(dd['diff'])} {time_unit}")
+        # v8.2.3：ΔRMST 臂标注由索引改为真实组名（读图自明；dd.arm_* 为组序号字符串）
+        _nm_hi = names[int(dd["arm_hi"])] if str(dd["arm_hi"]).isdigit() and int(dd["arm_hi"]) < len(names) else str(dd["arm_hi"])
+        _nm_ref = names[int(dd["arm_ref"])] if str(dd["arm_ref"]).isdigit() and int(dd["arm_ref"]) < len(names) else str(dd["arm_ref"])
+        box.append(f"ΔRMST（{_nm_hi}−{_nm_ref}）= {_fmt(dd['diff'])} {time_unit}")
         box.append(f"（95%CI {_fmt(dd['ci_low'])}~{_fmt(dd['ci_high'])}，{p_disp}）")
     if tau_auto:
-        box.append("τ 自动=最小最大随访之半（--rmst-tau 可指定）")
+        box.append("τ 自动=最小最大随访之半")
         print("rmst: τ 为自动值——ΔRMST 结论对 τ 敏感时请以 --rmst-tau 在多个随访阈值复核", file=sys.stderr)
     fp = cjk_fp if cjk_fp else None
     ax.text(0.98, 0.90, "\n".join(box), transform=ax.transAxes, ha="right", va="top",
@@ -1694,7 +1697,7 @@ def gen_rmst(data, ax, theme, cjk_fp, **kwargs):
               file=sys.stderr)
     if res["difference"]:
         dd = res["difference"]
-        print(f"  ΔRMST（{dd['arm_hi']}−{dd['arm_ref']}）={_fmt(dd['diff'])}{time_unit}"
+        print(f"  ΔRMST（{names[int(dd['arm_hi'])] if str(dd['arm_hi']).isdigit() else dd['arm_hi']}−{names[int(dd['arm_ref'])] if str(dd['arm_ref']).isdigit() else dd['arm_ref']}）={_fmt(dd['diff'])}{time_unit}"
               f"（95%CI {_fmt(dd['ci_low'])}~{_fmt(dd['ci_high'])}），Z={dd['z']:.3f}，"
               + (f"P={dd['p']:.3f}" if dd["p"] >= 0.001 else "P<0.001"), file=sys.stderr)
     print("  提示：RMST 不依赖比例风险假设；τ 为临床预设的截断时间，报告中应说明选取依据。",

@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.2.2（当前）** | 2026-12-04 | 案例解读层（对标案例知识库形态的方法论吸收）：58 套模板全量注入 `_insight` 解读（何时用/误用警示/要点）；MCP 新工具 `query_case`（按图型/关键词检索案例+解读+可运行命令，案例库随包分发 af_engine/templates）；新增 `references/case-gallery.md` 案例索引（58 案例确定性生成器）；同步引擎门禁扩至 templates 一致性；696 测试 |
+| **v8.2.3（当前）** | 2026-12-04 | 真实公开数据临床案例 20 套（模板 58→78）：KM/竞争风险 CIF/RMST/Cox 森林/亚组交互/ROC/校准/DCA/游泳图/列线图十大临床场景 ×2 变体——全部取自 R survival::pbc（Mayo PBC 试验 n=418）与 survival::colon（结肠癌辅助化疗 n=929）患者级数据，Cox/Logistic 由 statsmodels 真实拟合（数字与文献对账：PBC 治疗阴性 log-rank p=0.886、log 胆红素 HR≈2.5 等）；每案例带溯源声明与 `_insight` 解读；20/20 过 strict 渲染门禁；701 测试 |
+| v8.2.2 | 2026-12-04 | 案例解读层（对标案例知识库形态的方法论吸收）：58 套模板全量注入 `_insight` 解读（何时用/误用警示/要点）；MCP 新工具 `query_case`（按图型/关键词检索案例+解读+可运行命令，案例库随包分发 af_engine/templates）；新增 `references/case-gallery.md` 案例索引（58 案例确定性生成器）；同步引擎门禁扩至 templates 一致性；696 测试 |
 | v8.2.1 | 2026-12-02 | `volcano` 新增自定义靶基因高亮 `highlight_genes`（点名必标、加粗+深黑描边突出，未匹配项 stderr `[notice]` 提示，不静默忽略）与二维碰撞避让升级（同时避让已有标签、左上角计数框与邻近显著散点，远距自动加细灰引线，`--verify` 零重叠）；新增第 58 套模板 `23-diverging-lollipop.json`（R `datasets::mtcars` 真实公开数据正负发散棒棒糖图）；全活文档与计数锁对齐 58 模板；692 测试 |
 | v8.2.0 | 2026-12-02 | 新增第 42 图型 `lollipop` 棒棒糖图：基线细杆+端点圆的排序数值展示（横向/竖向、`sizes` 气泡大小映射、`group` 组别着色+图例、`base` 正负发散基线、`sort` value/input/abs、`show_values` 端点直标）；GO/KEGG 富集、特征重要性、差异表达发散场景；模板 56→57（22-enrichment-lollipop，clusterProfiler 富集形态）；`--suggest` 识别 values 数组；MCP CHARTS/文档/计数锁 42 图型·57 模板全链路同步；687 测试 |
 | v8.1.9 | 2026-12-02 | `--to-mermaid` 双向互操作导出：`flow` 语义 JSON 一条命令导出标准 Mermaid flowchart 语法（`--to-mermaid <FILE.mmd|->`，可省略 `-o`），保留 direction/泳道 subgraph/10 种原生形状/5 类边型/节点 fill 与边 stroke 颜色，扩展形状回落矩形并如实映射；15 套内置 flow 模板全部经 `export_mermaid → parse_mermaid` 往返闭环零丢失，导出的 PRISMA/临床泳道 .mmd 再经 `--from-mermaid` strict 渲染通过；682 测试 |
@@ -91,6 +92,15 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.2.3 — 2026-12-04
+
+**真实公开数据临床案例 20 套（模板 58→78）**：
+
+- **十大临床场景 ×2 变体**：KM 生存（PBC 死亡 / colon 三臂）、竞争风险 CIF（pbc 移植竞争 / colon 复发）、RMST（长随访平台 / 阴性试验）、Cox 多因素森林（colon / pbc 协变量）、亚组交互（侵犯范围 / 水肿分层）、ROC（730 天死亡 / 3 年复发）、校准（同源模型 8 分箱+H-L）、决策曲线（真实患病率 treat-all）、游泳图（真实逐例时长）、列线图（真实系数 0-100 经典映射）。
+- **真实性与可溯源性**：全部患者级数据取自 R survival 包公开数据集（pbc n=418 / colon n=929），KM/AJ/RMST/log-rank/ROC/校准/DCA 按定义精确计算，Cox 与 Logistic 由 statsmodels 0.15 真实拟合；关键结果与已发表结论对账（PBC 的 D-青霉胺阴性 log-rank p=0.886、log 胆红素 HR≈2.5、730 天死亡 AUC 0.866）。每案例 `_note` 带数据源与计算口径声明。
+- **strict 门禁首渲全过**：20/20 严格闸通过（首渲抓出 rmst 患者级契约/subgroup 多层结构/nomogram 经典 0-100 映射三处 schema 错配并修正）。
+- 测试：新增 `TestV80203ClinicalCases`（5 项，含 KM 单调性机械校验）；**701 测试**。
+
 ## 8.2.2 — 2026-12-04
 
 **案例解读层：每套模板从「可运行样例」升级为「带解读的案例」**：
@@ -109,14 +119,4 @@
 - **二维标签碰撞避让增强**：火山图基因标注由简单阶梯偏移升级为确定性二维占位网格避让——同时规避已放置标签、左上角计数框与邻近显著散点圆点，偏移较远或高亮靶基因自动加纤细引线；坐标轴左右与顶部自动预留呼吸带，密集基因群经 `--verify` PDF 像素级重叠检查零重叠。
 - **第 58 套场景模板（`templates/23-diverging-lollipop.json`）**：基于真实公开数据集 R `datasets::mtcars`（Henderson & Velleman 1981, *Biometrics*）12 款代表车型油耗标准化 z-score 正负发散棒棒糖图，附可直接运行的 `_command`；全活文档与计数锁同步 58 模板。
 - 测试：新增 `TestV80201VolcanoAndLollipop`（5 项）；**692 测试**。
-
-## 8.2.0 — 2026-12-02
-
-**新增第 42 号图型 `lollipop`（棒棒糖图）**：
-
-- **形态**：基线细杆 + 端点圆的排序数值展示，阅读密度优于等价条形图（Tufte 数据墨水比）；`horizontal`（默认 true 横向）/竖向两形态，`base` 支持正负发散基线（差异表达/净收益对比）。
-- **编码通道**：`sizes` 等长正值数组→端点气泡大小映射（富集 GeneCount/特征重要性）；`group` 等长字符串→着色+无框图例；`sort` value（默认降序）/input/abs；`show_values`（默认 true）端点直标数值；`x_label`/`y_label`。
-- **数据校验与诊断**：`validate_lollipop` 前置拦截缺 values/非数值/非正 sizes/非法 sort/group 长度不符（中文点名违例）；`_KNOWN_DATA_FIELDS` 补注册 `values/sizes/base/horizontal/sort/show_values` 等键，模板渲染零假警告；`--alt` 无障碍文本与 `--audit` 数字对账侧车随行。
-- **全链路同步**：`--suggest` 识别 ranked `values` 数组并推荐 lollipop；CHART_NOTES/DEMO_DATA/`--explain`/MCP CHARTS/SKILL 双语（42 种图表）/cheatsheet/quickstart/templates README 同步；计数锁升级 42 图型·57 模板；新模板 22-enrichment-lollipop（GO 通路富集形态，clusterProfiler 富集图常见编码）。
-- 测试：新增 `TestV80200Lollipop`（5 项）；**687 测试**。
 

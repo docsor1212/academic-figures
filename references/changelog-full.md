@@ -6,8 +6,18 @@
 # Changelog / 版本历史（完整存档）
 
 > **何时读我**：查某个版本改了什么。Ctrl-F 版本号。
-> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.2.2、v8.2.1、v8.2.0。
+> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.2.3、v8.2.2、v8.2.1。
 > **回 INDEX**：SKILL.md「版本历史」。
+
+## 8.2.0 — 2026-12-02
+
+**新增第 42 号图型 `lollipop`（棒棒糖图）**：
+
+- **形态**：基线细杆 + 端点圆的排序数值展示，阅读密度优于等价条形图（Tufte 数据墨水比）；`horizontal`（默认 true 横向）/竖向两形态，`base` 支持正负发散基线（差异表达/净收益对比）。
+- **编码通道**：`sizes` 等长正值数组→端点气泡大小映射（富集 GeneCount/特征重要性）；`group` 等长字符串→着色+无框图例；`sort` value（默认降序）/input/abs；`show_values`（默认 true）端点直标数值；`x_label`/`y_label`。
+- **数据校验与诊断**：`validate_lollipop` 前置拦截缺 values/非数值/非正 sizes/非法 sort/group 长度不符（中文点名违例）；`_KNOWN_DATA_FIELDS` 补注册 `values/sizes/base/horizontal/sort/show_values` 等键，模板渲染零假警告；`--alt` 无障碍文本与 `--audit` 数字对账侧车随行。
+- **全链路同步**：`--suggest` 识别 ranked `values` 数组并推荐 lollipop；CHART_NOTES/DEMO_DATA/`--explain`/MCP CHARTS/SKILL 双语（42 种图表）/cheatsheet/quickstart/templates README 同步；计数锁升级 42 图型·57 模板；新模板 22-enrichment-lollipop（GO 通路富集形态，clusterProfiler 富集图常见编码）。
+- 测试：新增 `TestV80200Lollipop`（5 项）；**687 测试**。
 
 ## 8.1.9 — 2026-12-02
 
