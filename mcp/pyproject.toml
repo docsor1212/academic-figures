@@ -29,4 +29,4 @@ py-modules = ["server"]
 packages = ["af_engine"]
 
 [tool.setuptools.package-data]
-af_engine = ["*.py", "*.txt", "journal/*.json", "changelog.md", "templates/*.json"]
+af_engine = ["*.py", "*.txt", "journal/*.json", "changelog.md", "templates/*.json", "previews/*.png"]

@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.2.5（当前）** | 2026-12-05 | 组学/流程真实公开数据案例 16 套（模板 94→110）：热图/聚类热图/PCA/火山/UpSet/双轴/折线/散点/瀑布/组合面板/研究设计/分组柱/堆积柱/横条/柱状/限制性立方样条 16 图型各 1 套——dslabs 组织表达逐基因真实 Welch t 检验、NOAA CO2 1979-2025、state.x77、iris、HairEyeColor、mtcars、airquality、pbc 真实 Cox 样条（patsy cr+PHReg+delta 法 CI）；瀑布图 group 模式免 RECIST 阈值线（跨域语义净化）；SKILL「一次出图」省 Token 价值口径显式化；707 测试 |
+| **v8.2.6（当前）** | 2026-12-05 | 第二变体批 10 套（模板 110→120）：箱线/热图相关阵/山脊（attitude 组织态度七维度）、折线（stanford2 心脏移植累计队列）、散点（Pima 血糖×BMI 按结局）、哑铃（ChickWeight Diet4 逐鸡）、雨云（npk 田间析因区组）、韦恩与 UpSet（colon 临床阈值真实患者交集）、柱状（npk 氮磷钾主效应）；MCP `query_case` 新增成品图预览 `preview` 字段（previews/ 120 张随包，检索阶段即见成品）；707→712 测试 |
+| v8.2.5 | 2026-12-05 | 组学/流程真实公开数据案例 16 套（模板 94→110）：热图/聚类热图/PCA/火山/UpSet/双轴/折线/散点/瀑布/组合面板/研究设计/分组柱/堆积柱/横条/柱状/限制性立方样条 16 图型各 1 套——dslabs 组织表达逐基因真实 Welch t 检验、NOAA CO2 1979-2025、state.x77、iris、HairEyeColor、mtcars、airquality、pbc 真实 Cox 样条（patsy cr+PHReg+delta 法 CI）；瀑布图 group 模式免 RECIST 阈值线（跨域语义净化）；SKILL「一次出图」省 Token 价值口径显式化；707 测试 |
 | v8.2.4 | 2026-12-05 | 真实公开数据统计与分布案例 16 套（模板 78→94）：箱线/小提琴/雨云/山脊/哑铃/斜率/配对/韦恩八大统计场景 ×2 变体——InsectSprays 方差分析教学集、OrchardSprays 拉丁方、ToothGrowth、ChickWeight 生长试验、Pima 糖尿病筛查、airquality 纽约大气监测、boot::nitrofen 生态毒理与真实差异表达衍生集合；每案例带溯源声明与 `_insight` 解读；16/16 过 strict 门禁（首渲抓出山脊 y 刻度键来源与韦恩元素唯一性两处设计缺陷并当版修正）；MCP `query_case` 新增期刊过滤参数；701 测试 |
 | v8.2.3 | 2026-12-04 | 真实公开数据临床案例 20 套（模板 58→78）：KM/竞争风险 CIF/RMST/Cox 森林/亚组交互/ROC/校准/DCA/游泳图/列线图十大临床场景 ×2 变体——全部取自 R survival::pbc（Mayo PBC 试验 n=418）与 survival::colon（结肠癌辅助化疗 n=929）患者级数据，Cox/Logistic 由 statsmodels 真实拟合（数字与文献对账：PBC 治疗阴性 log-rank p=0.886、log 胆红素 HR≈2.5 等）；每案例带溯源声明与 `_insight` 解读；20/20 过 strict 渲染门禁；701 测试 |
 | v8.2.2 | 2026-12-04 | 案例解读层（对标案例知识库形态的方法论吸收）：58 套模板全量注入 `_insight` 解读（何时用/误用警示/要点）；MCP 新工具 `query_case`（按图型/关键词检索案例+解读+可运行命令，案例库随包分发 af_engine/templates）；新增 `references/case-gallery.md` 案例索引（58 案例确定性生成器）；同步引擎门禁扩至 templates 一致性；696 测试 |
@@ -94,6 +95,14 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.2.6 — 2026-12-05
+
+**第二变体批 10 套（模板 110→120）**：
+
+- **十套真实数据第二变体**：箱线/相关阵热图/山脊（attitude 30 部门七维度组织态度，相关阵为真实 Pearson）、折线（stanford2 Stanford 心脏移植队列累计移植例数，Crowley & Hu 1977）、散点（Pima 血糖×BMI 按糖尿病结局）、哑铃（ChickWeight Diet4 逐鸡 0→21 日）、雨云（npk 1930s 田间析因试验六区组产量）、韦恩（colon 淋巴结≥4 与侵犯≥3 级真实患者交集）、UpSet（colon 四临床阈值交叉）、柱状（npk 氮磷钾主效应±SEM）。
+- **MCP `query_case` 新增成品图预览**：`preview` 字段返回 `af_engine/previews/<模板>.png` 相对路径（120 张随包分发，智能体检索阶段 Read 即见成品效果，免「先盲渲再挑」循环）。
+- 测试：新增 `TestV80206SecondVariants`（5 项：溯源/预览随包/103-104 集合互恰/npk 主效应方向/query_case 冒烟）；**712 测试**。
+
 ## 8.2.5 — 2026-12-05
 
 **组学/流程真实公开数据案例 16 套（模板 94→110）**：
@@ -112,13 +121,4 @@
 - **可溯源性**：全部数据取自 R 公开数据集（InsectSprays n=72、OrchardSprays n=64、ToothGrowth n=60、ChickWeight n=578、Pima.tr n=200、airquality n=116 有效天、nitrofen n=50），计算口径逐案例声明；首渲 16/16 过 strict 门禁（抓出山脊 y 刻度键来源与韦恩元素唯一性两处设计缺陷并当版修正）。
 - **MCP `query_case` 新增期刊过滤**：`journal` 参数按案例命令中的 `--journal` 值过滤（如 journal="nejm" 直达 NEJM 版式案例）。
 - 测试：**701 测试**（案例计数锁 94 + 案例索引同步锁）。
-
-## 8.2.3 — 2026-12-04
-
-**真实公开数据临床案例 20 套（模板 58→78）**：
-
-- **十大临床场景 ×2 变体**：KM 生存（PBC 死亡 / colon 三臂）、竞争风险 CIF（pbc 移植竞争 / colon 复发）、RMST（长随访平台 / 阴性试验）、Cox 多因素森林（colon / pbc 协变量）、亚组交互（侵犯范围 / 水肿分层）、ROC（730 天死亡 / 3 年复发）、校准（同源模型 8 分箱+H-L）、决策曲线（真实患病率 treat-all）、游泳图（真实逐例时长）、列线图（真实系数 0-100 经典映射）。
-- **真实性与可溯源性**：全部患者级数据取自 R survival 包公开数据集（pbc n=418 / colon n=929），KM/AJ/RMST/log-rank/ROC/校准/DCA 按定义精确计算，Cox 与 Logistic 由 statsmodels 0.15 真实拟合；关键结果与已发表结论对账（PBC 的 D-青霉胺阴性 log-rank p=0.886、log 胆红素 HR≈2.5、730 天死亡 AUC 0.866）。每案例 `_note` 带数据源与计算口径声明。
-- **strict 门禁首渲全过**：20/20 严格闸通过（首渲抓出 rmst 患者级契约/subgroup 多层结构/nomogram 经典 0-100 映射三处 schema 错配并修正）。
-- 测试：新增 `TestV80203ClinicalCases`（5 项，含 KM 单调性机械校验）；**701 测试**。
 

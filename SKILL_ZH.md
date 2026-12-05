@@ -24,7 +24,7 @@ when_to_use: >-
 ZCode 技能自动发现只读 frontmatter 白名单键（name/description/when_to_use/
 license/metadata），description 超 1024 字符被静默丢弃（v2.x 失效根因）。
 移出键（信息不丢失）：
-  version: 8.2.5
+  version: 8.2.6
   date: 2026-12-05
   author: docsor1212
   lang: zh
@@ -363,7 +363,7 @@ matplotlib/numpy/pymupdf/scipy 四依赖并镜像回退）；自动行为（降�
 代码布局：`scripts/gen_figure.py`（主生成器，41 图型）+ `gen_legend.py`（期刊图例）+
 `audit_pdf.py`（字号门禁）+ `verify_overlap_pixel.py`（重叠验证）+ `setup_env.py` +
 `journal/*.json`（9 预设：nature/nejm/lancet/jama/science/cell/cma/cn-core/ieee）；
-`templates/`（110 个，各带 `_command`+`_insight` 案例解读；索引 `references/case-gallery.md`，MCP `query_case` 可检索）、`examples/`（含
+`templates/`（120 个，各带 `_command`+`_insight` 案例解读；索引 `references/case-gallery.md`，MCP `query_case` 可检索）、`examples/`（含
 `realworld/` 真实场景）、`tests/run_tests.py`（全量回归）。其余 references：
 `clinical-lab-trends.md`（临床检验趋势图）、`reverse-engineering-colors.md`（参考图取色）、
 `v1.5-upgrade-analysis.md`（历史升级档案）。

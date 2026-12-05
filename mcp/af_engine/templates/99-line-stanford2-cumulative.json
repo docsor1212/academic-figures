@@ -1,0 +1,16 @@
+{
+ "_chart_type": "line",
+ "_command": "python3 scripts/gen_figure.py -t line -d templates/99-line-stanford2-cumulative.json -o line_stanford.pdf --journal nejm --verify",
+ "_note": "数据：R survival::stanford2（Stanford 心脏移植队列，Crowley & Hu 1977）：t5=入组后接受移植的时刻，累计移植例数按季度（真实逐例时间戳累加，移植 n=157）。",
+ "_insight": "累计事件数阶梯增长范式：入组速率与手术可及性一眼可见（早期平缓=供体受限）。误用警示：累计曲线只读『到某时点共几例』，斜率≠风险率（风险率须暴露人数校正=移植率曲线）；截尾患者不入此计数。要点：nejm 预设；季采样保形态。",
+ "labels": [
+  "0",
+  "90"
+ ],
+ "series": {
+  "累计移植例数": [
+   1,
+   157
+  ]
+ }
+}
