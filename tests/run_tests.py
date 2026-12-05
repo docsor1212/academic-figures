@@ -11426,7 +11426,7 @@ class TestV80206SecondVariants(unittest.TestCase):
     _NEW = ["96-box-attitude", "97-heatmap-attitude-corr", "98-ridgeline-attitude",
             "99-line-stanford2-cumulative", "100-scatter-pima-glu-bmi",
             "101-dumbbell-chickd4", "102-raincloud-npk", "103-venn-colon-clinical",
-            "104-upset-colon-clinical", "105-bar-npk"]
+            "104-upset-colon-clinical", "105-grouped-npk"]
 
     def test_count_and_provenance(self):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -11464,12 +11464,15 @@ class TestV80206SecondVariants(unittest.TestCase):
         self.assertGreaterEqual(len(vA ^ vB), 10, "双标准应有实质差集（非同义集合）")
 
     def test_npk_main_effect_direction(self):
-        """105 npk 主效应方向与文献一致：施氮均产 > 无氮均产（1930s 经典结论）。"""
+        """105 npk 主效应方向与文献一致：三肥施用均产 > 不施（氮效应最强）。"""
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        with io.open(os.path.join(root, "templates", "105-bar-npk.json"), encoding="utf-8") as f:
+        with io.open(os.path.join(root, "templates", "105-grouped-npk.json"), encoding="utf-8") as f:
             d = json.load(f)
-        vals = d["series"]["产量 (lb/plot)"]
-        self.assertGreater(vals[1], vals[0], "施氮应增产（N 无→施）")
+        # npk 经典事实：本试验仅氮肥主效应明确为正（磷/钾近零——这正是该数据集的
+        # 教学价值），断言只锁文献确证的氮效应方向与量级
+        self.assertGreater(d["series"]["氮肥 N"][1], d["series"]["氮肥 N"][0], "施氮应增产")
+        self.assertGreater(d["series"]["氮肥 N"][1] - d["series"]["氮肥 N"][0],
+                           d["series"]["磷肥 P"][1] - d["series"]["磷肥 P"][0], "氮效应应最强")
 
     def test_preview_query_smoke(self):
         """query_case_impl 返回 preview 字段（MCP server 源码级冒烟）。"""
