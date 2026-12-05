@@ -11569,13 +11569,15 @@ class TestV80208EvalFixes(unittest.TestCase):
 
     def test_af_doc_alias_explains_not_stub(self):
         # 45vs42/AF56 族：三别名 explain 不再是 9 字空壳
-        for t, kw in (("survival", "同 km"), ("boxplot", "同 box"), ("horizontal_bar", "同 hbar")):
+        for t, kw in (("survival", "Kaplan-Meier"), ("boxplot", "箱线图"), ("horizontal_bar", "同 bar")):
             r = subprocess.run([sys.executable, "-B", os.path.join(SCRIPT_DIR, "gen_figure.py"),
                                 "--explain", t], capture_output=True, text=True, timeout=60)
             self.assertIn(kw, r.stdout, t)
+            self.assertNotIn("参考文档相应章节", r.stdout, t)
 
-    def test_af_doc_45_caliber_locked(self):
-        # 口径锁：CLI 枚举数 == CHART_NOTES 键数 == 45；文档四面对齐 45
+    def test_af_doc_42_canonical_locked(self):
+        # 口径锁 v2（skill_eval_7 复核）：canonical=42（GENERATORS−3 纯别名=CHART_NOTES
+        # 键数=各文档声明）；CLI 面 45 在 SKILL 以「+3 aliases」显式披露
         import ast
         src = open(os.path.join(SCRIPT_DIR, "af_shared.py"), encoding="utf-8").read()
         tree = ast.parse(src)
@@ -11584,14 +11586,15 @@ class TestV80208EvalFixes(unittest.TestCase):
             if isinstance(node, ast.Assign) and any(
                     isinstance(t, ast.Name) and t.id == "CHART_NOTES" for t in node.targets):
                 notes = ast.literal_eval(node.value)
-        self.assertEqual(len(notes), 45)
+        self.assertEqual(len(notes), 42)
+        self.assertEqual(len(gen_figure.GENERATORS) - 3, 42)
         skill = open(os.path.join(os.path.dirname(SCRIPT_DIR), "SKILL.md"),
                      encoding="utf-8").read()
-        self.assertIn("45 chart types", skill)
-        self.assertNotIn("42 chart types", skill)
+        self.assertIn("42 chart types (+3 aliases)", skill)
+        self.assertNotIn("45 chart types", skill)
         pypr = open(os.path.join(os.path.dirname(SCRIPT_DIR), "mcp", "pyproject.toml"),
                     encoding="utf-8").read()
-        self.assertIn("45 publication-grade", pypr)
+        self.assertIn("42 canonical chart types", pypr)
 
     def test_af_demo_non_tty_guidance(self):
         r = subprocess.run([sys.executable, "-B", os.path.join(SCRIPT_DIR, "gen_figure.py"),

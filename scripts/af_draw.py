@@ -3654,6 +3654,19 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
         fig_w = fig.get_size_inches()[0]
         fig.set_size_inches(fig_w, max(4.0, fig_w * (span_h / span_w) * 0.92))
 
+    # af-eval-M1（马拉松 R3 P2）：prisma 自管路径画布文字——--title/--subtitle/--source
+    # transAxes 自绘（机制同 slope 副标题；gen_figure kwargs["canvas_text"] 透传）
+    _ct = kwargs.get("canvas_text") or {}
+    for _t, _y, _ha, _va, _fs, _w, _c in (
+            (_ct.get("title") or "", 1.038, "center", "bottom", fs + 1, "bold", None),
+            (_ct.get("subtitle") or "", 1.010, "center", "bottom", fs - 1, None, "#555555"),
+            (_ct.get("source") or "", -0.012, "right", "top", max(5.5, fs - 2), None, "#777777")):
+        _t = str(_t).strip()[:200]
+        if not _t:
+            continue
+        ax.text(0.5 if _va == "bottom" else 0.995, _y, _t.replace("\\n", "\n"), transform=ax.transAxes,
+                ha=_ha, va=_va, fontsize=_fs, fontweight=_w or "normal", color=_c or "#1a1a1a",
+                fontproperties=_fp(_t))
     return "diagram"
 
 

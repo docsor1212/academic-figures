@@ -1,8 +1,8 @@
 ---
 name: academic-figures
 description: >-
-  Publication-ready scientific figures from one command — 45 chart types (bar, slope,
-  volcano, ridgeline, dumbbell, grouped bar, scatter, heatmap, lollipop,
+  Publication-ready scientific figures from one command — 42 chart types (+3 aliases) (slope,
+  volcano, ridgeline, dumbbell, scatter, heatmap, lollipop,
   forest plot (incl. Cox), KM survival curve with risk table,
   competing-risk cumulative incidence (Aalen-Johansen),
   ROC, calibration curve, decision curve (DCA), nomogram, RCS spline, subgroup forest, violin, box, composite panels,
@@ -248,7 +248,7 @@ median survival 95% CI (`--no-median` opts out; never-reached honestly labeled);
 no-in-figure-legend journals: `gen_legend.py` renders the journal legend from the SAME
 data JSON. Deep dive: `references/advanced.md`.
 
-## Scenario Templates (v2.6; covering the 45 chart types incl. nomogram/rcs/subgroup/galbraith/cif/labbe/lollipop)
+## Scenario Templates (v2.6; covering the 42 chart types incl. nomogram/rcs/subgroup/galbraith/cif/labbe/lollipop)
 
 `templates/` ships 40 end-to-end templates (scenario + per-type quick templates), each with a ready-to-run `_command` + caption note. Full index: `templates/README.md`.
 
