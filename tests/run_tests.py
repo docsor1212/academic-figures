@@ -11482,6 +11482,107 @@ class TestV80206SecondVariants(unittest.TestCase):
         self.assertIn('entry["preview"]', src)
 
 
+class TestV80208EvalFixes(unittest.TestCase):
+    """v8.2.8：skill_eval_7 评测修复批次锁（AF53/M1/M2/M3/M4/af-doc/demo）。"""
+
+    def test_af53_pdf_fonttype_42(self):
+        # AF53：CJK 缺省 Type 3 → 文本层不可提取；rcParams 必须钉死 42（pdf+ps）
+        self.assertEqual(matplotlib.rcParams["pdf.fonttype"], 42)
+        self.assertEqual(matplotlib.rcParams["ps.fonttype"], 42)
+        src = open(os.path.join(SCRIPT_DIR, "gen_figure.py"), encoding="utf-8").read()
+        self.assertIn("pdf.fonttype'] = 42", src)
+
+    def test_af_eval_m2_prisma_other_closure(self):
+        # M2：追加源增池闭合（PMC7610021 真流程 2543+300→2843→34）必须放行
+        ok_flow = {"records_identified": 2543, "records_identified_other": 300,
+                   "records_screened": 2843, "records_excluded": 2809,
+                   "reports_sought": 34, "reports_assessed": 34, "studies_included": 34}
+        fatal, _ = gen_figure.validate_data(ok_flow, "prisma")
+        self.assertEqual([m for m in fatal if "prisma" in m], [])
+        # 守恒仍然拦截：screened 与池不闭合 → fatal 且点名追加源通道
+        bad = dict(ok_flow, records_screened=2800)
+        fatal2, _ = gen_figure.validate_data(bad, "prisma")
+        self.assertTrue(any("records_identified_other" in m for m in fatal2))
+
+    def test_af_eval_m1_prisma_canvas_text_and_af53_pdf_extractable(self):
+        # M1+AF53 端到端：prisma 带 CJK 标题渲 PDF → 文本层可提取（Type 42 双证明）
+        data = {"records_identified": 1240, "studies_included": 18}
+        with tempfile.TemporaryDirectory() as td:
+            dp = os.path.join(td, "d.json")
+            json.dump(data, open(dp, "w", encoding="utf-8"), ensure_ascii=False)
+            op = os.path.join(td, "p.pdf")
+            r = subprocess.run(
+                [sys.executable, "-B", os.path.join(SCRIPT_DIR, "gen_figure.py"),
+                 "-t", "prisma", "-d", dp, "-o", op, "--format", "pdf",
+                 "--title", "针灸膝骨关节炎meta分析", "--subtitle", "PRISMA 2020 流程",
+                 "--source", "数据来源：测试"],
+                capture_output=True, text=True, timeout=180, cwd=SCRIPT_DIR)
+            self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+            import fitz
+            doc = fitz.open(op)
+            txt = doc[0].get_text()
+            self.assertIn("PRISMA 2020", txt)          # M1：画布文字入文本层
+            self.assertTrue(any("\u4e00" <= c <= "\u9fff" for c in txt))  # AF53：CJK 可提取
+
+    def test_af_eval_m4_slope_subtitle_offset(self):
+        src = open(os.path.join(SCRIPT_DIR, "gen_figure.py"), encoding="utf-8").read()
+        self.assertIn('_sub_y = 1.075 if args.type == "slope"', src)
+
+    def test_af_eval_m3_forest_measure_disclosure(self):
+        src = open(os.path.join(SCRIPT_DIR, "af_draw.py"), encoding="utf-8").read()
+        self.assertIn("未指定 measure", src)
+
+    def test_af_doc_roc_explain_matches_engine(self):
+        # DEEP-R2 P2 复验判据：explain 的 schema 喂进去必须能出图
+        r = subprocess.run([sys.executable, "-B", os.path.join(SCRIPT_DIR, "gen_figure.py"),
+                            "--explain", "roc"], capture_output=True, text=True, timeout=60)
+        out = r.stdout
+        self.assertIn("curves", out)
+        self.assertNotIn("scores/labels", out)
+        data = {"curves": [{"fpr": [0, 0.2, 0.6, 1], "tpr": [0, 0.7, 0.9, 1], "label": "A"}]}
+        with tempfile.TemporaryDirectory() as td:
+            dp = os.path.join(td, "d.json")
+            json.dump(data, open(dp, "w", encoding="utf-8"), ensure_ascii=False)
+            op = os.path.join(td, "r.png")
+            r2 = subprocess.run([sys.executable, "-B", os.path.join(SCRIPT_DIR, "gen_figure.py"),
+                                 "-t", "roc", "-d", dp, "-o", op],
+                                capture_output=True, text=True, timeout=120, cwd=SCRIPT_DIR)
+            self.assertEqual(r2.returncode, 0, (r2.stderr or "")[-200:])
+
+    def test_af_doc_alias_explains_not_stub(self):
+        # 45vs42/AF56 族：三别名 explain 不再是 9 字空壳
+        for t, kw in (("survival", "同 km"), ("boxplot", "同 box"), ("horizontal_bar", "同 hbar")):
+            r = subprocess.run([sys.executable, "-B", os.path.join(SCRIPT_DIR, "gen_figure.py"),
+                                "--explain", t], capture_output=True, text=True, timeout=60)
+            self.assertIn(kw, r.stdout, t)
+
+    def test_af_doc_45_caliber_locked(self):
+        # 口径锁：CLI 枚举数 == CHART_NOTES 键数 == 45；文档四面对齐 45
+        import ast
+        src = open(os.path.join(SCRIPT_DIR, "af_shared.py"), encoding="utf-8").read()
+        tree = ast.parse(src)
+        notes = None
+        for node in tree.body:
+            if isinstance(node, ast.Assign) and any(
+                    isinstance(t, ast.Name) and t.id == "CHART_NOTES" for t in node.targets):
+                notes = ast.literal_eval(node.value)
+        self.assertEqual(len(notes), 45)
+        skill = open(os.path.join(os.path.dirname(SCRIPT_DIR), "SKILL.md"),
+                     encoding="utf-8").read()
+        self.assertIn("45 chart types", skill)
+        self.assertNotIn("42 chart types", skill)
+        pypr = open(os.path.join(os.path.dirname(SCRIPT_DIR), "mcp", "pyproject.toml"),
+                    encoding="utf-8").read()
+        self.assertIn("45 publication-grade", pypr)
+
+    def test_af_demo_non_tty_guidance(self):
+        r = subprocess.run([sys.executable, "-B", os.path.join(SCRIPT_DIR, "gen_figure.py"),
+                            "--demo"], stdin=subprocess.DEVNULL,
+                           capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("交互终端", r.stderr)
+
+
 if __name__ == "__main__":
     # v7.7.2 AF2（测试线差量方案）：--verbose 里程碑输出——全量 548 项 ~460s
     # 无阶段感（PP1 同源，横向共性①的 AF 侧落地）；默认行为不变（CI 兼容）。
