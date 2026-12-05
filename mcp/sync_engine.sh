@@ -18,6 +18,11 @@ cp "$ROOT/references/changelog.md" "$DST/changelog.md"
 # v8.2.2：案例库随 MCP 分发（query_case 数据源）——templates 与 trunk 逐字节一致才许发
 mkdir -p "$DST/templates"
 cp "$ROOT"/templates/*.json "$DST/templates/"
+# v8.2.4：清理镜像中已从 trunk 删除的模板（防改名/删除后镜像残留）
+for f in "$DST"/templates/*.json; do
+  b=$(basename "$f")
+  [ -f "$ROOT/templates/$b" ] || rm -f "$f"
+done
 touch "$DST/__init__.py"
 
 FAIL=0

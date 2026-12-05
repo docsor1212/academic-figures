@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.2.3（当前）** | 2026-12-04 | 真实公开数据临床案例 20 套（模板 58→78）：KM/竞争风险 CIF/RMST/Cox 森林/亚组交互/ROC/校准/DCA/游泳图/列线图十大临床场景 ×2 变体——全部取自 R survival::pbc（Mayo PBC 试验 n=418）与 survival::colon（结肠癌辅助化疗 n=929）患者级数据，Cox/Logistic 由 statsmodels 真实拟合（数字与文献对账：PBC 治疗阴性 log-rank p=0.886、log 胆红素 HR≈2.5 等）；每案例带溯源声明与 `_insight` 解读；20/20 过 strict 渲染门禁；701 测试 |
+| **v8.2.4（当前）** | 2026-12-05 | 真实公开数据统计与分布案例 16 套（模板 78→94）：箱线/小提琴/雨云/山脊/哑铃/斜率/配对/韦恩八大统计场景 ×2 变体——InsectSprays 方差分析教学集、OrchardSprays 拉丁方、ToothGrowth、ChickWeight 生长试验、Pima 糖尿病筛查、airquality 纽约大气监测、boot::nitrofen 生态毒理与真实差异表达衍生集合；每案例带溯源声明与 `_insight` 解读；16/16 过 strict 门禁（首渲抓出山脊 y 刻度键来源与韦恩元素唯一性两处设计缺陷并当版修正）；MCP `query_case` 新增期刊过滤参数；701 测试 |
+| v8.2.3 | 2026-12-04 | 真实公开数据临床案例 20 套（模板 58→78）：KM/竞争风险 CIF/RMST/Cox 森林/亚组交互/ROC/校准/DCA/游泳图/列线图十大临床场景 ×2 变体——全部取自 R survival::pbc（Mayo PBC 试验 n=418）与 survival::colon（结肠癌辅助化疗 n=929）患者级数据，Cox/Logistic 由 statsmodels 真实拟合（数字与文献对账：PBC 治疗阴性 log-rank p=0.886、log 胆红素 HR≈2.5 等）；每案例带溯源声明与 `_insight` 解读；20/20 过 strict 渲染门禁；701 测试 |
 | v8.2.2 | 2026-12-04 | 案例解读层（对标案例知识库形态的方法论吸收）：58 套模板全量注入 `_insight` 解读（何时用/误用警示/要点）；MCP 新工具 `query_case`（按图型/关键词检索案例+解读+可运行命令，案例库随包分发 af_engine/templates）；新增 `references/case-gallery.md` 案例索引（58 案例确定性生成器）；同步引擎门禁扩至 templates 一致性；696 测试 |
 | v8.2.1 | 2026-12-02 | `volcano` 新增自定义靶基因高亮 `highlight_genes`（点名必标、加粗+深黑描边突出，未匹配项 stderr `[notice]` 提示，不静默忽略）与二维碰撞避让升级（同时避让已有标签、左上角计数框与邻近显著散点，远距自动加细灰引线，`--verify` 零重叠）；新增第 58 套模板 `23-diverging-lollipop.json`（R `datasets::mtcars` 真实公开数据正负发散棒棒糖图）；全活文档与计数锁对齐 58 模板；692 测试 |
 | v8.2.0 | 2026-12-02 | 新增第 42 图型 `lollipop` 棒棒糖图：基线细杆+端点圆的排序数值展示（横向/竖向、`sizes` 气泡大小映射、`group` 组别着色+图例、`base` 正负发散基线、`sort` value/input/abs、`show_values` 端点直标）；GO/KEGG 富集、特征重要性、差异表达发散场景；模板 56→57（22-enrichment-lollipop，clusterProfiler 富集形态）；`--suggest` 识别 values 数组；MCP CHARTS/文档/计数锁 42 图型·57 模板全链路同步；687 测试 |
@@ -92,6 +93,15 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.2.4 — 2026-12-05
+
+**真实公开数据统计与分布案例 16 套（模板 78→94）**：
+
+- **八大统计场景 ×2 变体**：箱线（InsectSprays 方差分析教学集 / OrchardSprays 拉丁方）、小提琴（ToothGrowth 六组 / Pima 糖尿病分组 BMI）、雨云（ChickWeight 三时点 / Pima 血糖）、山脊（ChickWeight 六日龄密度梯度 / airquality 五月臭氧季节分布）、哑铃（ChickWeight Diet1/Diet2 逐例生长）、斜率（同源两饲粮）、配对（Diet1 逐鸡 / nitrofen 跨代配对）、韦恩（真实差异表达双标准交集 / 纽约大气三指标超标日历日交集）。
+- **可溯源性**：全部数据取自 R 公开数据集（InsectSprays n=72、OrchardSprays n=64、ToothGrowth n=60、ChickWeight n=578、Pima.tr n=200、airquality n=116 有效天、nitrofen n=50），计算口径逐案例声明；首渲 16/16 过 strict 门禁（抓出山脊 y 刻度键来源与韦恩元素唯一性两处设计缺陷并当版修正）。
+- **MCP `query_case` 新增期刊过滤**：`journal` 参数按案例命令中的 `--journal` 值过滤（如 journal="nejm" 直达 NEJM 版式案例）。
+- 测试：**701 测试**（案例计数锁 94 + 案例索引同步锁）。
+
 ## 8.2.3 — 2026-12-04
 
 **真实公开数据临床案例 20 套（模板 58→78）**：
@@ -110,13 +120,4 @@
 - **`references/case-gallery.md` 案例索引**：58 案例确定性生成（生成器幂等+`--check` 同步锁），SKILL 双语路由直达；人读/agent 检索双通道齐备。
 - **一致性扫描器实锤修复**：案例索引把模板命令带入扫描面后，抓出 `paired` 的 `--stats auto` 文档承诺与引擎分派闸不符（实际会 `[ignored]` 空转出无统计图）——`CHART_NOTES`/模板命令/说明三处删除虚假承诺，差值配对检验如实改为「在统计部分报告」；`volcano` 解读文本中的旗标字样改中性表述。
 - 测试：新增 `TestV80202CaseLayer`（4 项）；**696 测试**。
-
-## 8.2.1 — 2026-12-02
-
-**`volcano` 自定义靶基因高亮与二维标签避让 + 发散棒棒糖图模板 #58**：
-
-- **自定义靶基因高亮（`highlight_genes`）**：火山图支持传入目标基因名列表（如 `["IL6", "STAT1", "NFKBIA", "FOXP3"]`），无论是否排在 Top-N 内均强制标出名称并加粗，配深黑描边突出圆环；未在 `names` 中匹配到的基因经 stderr `[notice]` 明确告知；缺少 `names` 或格式非法时前置报错。`_KNOWN_DATA_FIELDS` 同步注册，零假警告。
-- **二维标签碰撞避让增强**：火山图基因标注由简单阶梯偏移升级为确定性二维占位网格避让——同时规避已放置标签、左上角计数框与邻近显著散点圆点，偏移较远或高亮靶基因自动加纤细引线；坐标轴左右与顶部自动预留呼吸带，密集基因群经 `--verify` PDF 像素级重叠检查零重叠。
-- **第 58 套场景模板（`templates/23-diverging-lollipop.json`）**：基于真实公开数据集 R `datasets::mtcars`（Henderson & Velleman 1981, *Biometrics*）12 款代表车型油耗标准化 z-score 正负发散棒棒糖图，附可直接运行的 `_command`；全活文档与计数锁同步 58 模板。
-- 测试：新增 `TestV80201VolcanoAndLollipop`（5 项）；**692 测试**。
 
