@@ -1711,7 +1711,8 @@ def validate_data(data, chart_type):
     elif chart_type == "prisma":
         req_ints = ["records_identified", "studies_included"]
         opt_ints = ["duplicates_removed", "records_screened", "records_excluded",
-                    "reports_sought", "reports_not_retrieved", "reports_assessed"]
+                    "reports_sought", "reports_not_retrieved", "reports_assessed",
+                    "records_identified_other"]
         vals = {}
         for k in req_ints + opt_ints:
             v = data.get(k)
@@ -1727,10 +1728,13 @@ def validate_data(data, chart_type):
         # Derive the pipeline the same way gen_prisma will, so gates hold
         # even for omitted intermediate fields (a review's numbers must ADD UP).
         ident = vals.get("records_identified")
+        other = vals.get("records_identified_other")  # af-eval-M2：追加源增池（PRISMA 2020「其他方法」）
         dup = vals.get("duplicates_removed", 0)
+        # 增池口径：records_screened 的守恒基线 = 数据库/登记库识别 + 其他来源 − 去重
+        ident_pool = (ident + other) if (ident is not None and other is not None) else ident
         screened = vals.get("records_screened")
-        if screened is None and ident is not None:
-            screened = ident - dup
+        if screened is None and ident_pool is not None:
+            screened = ident_pool - dup
         excluded = vals.get("records_excluded", 0)
         sought = vals.get("reports_sought")
         if sought is None and screened is not None:
@@ -1739,10 +1743,11 @@ def validate_data(data, chart_type):
         assessed = vals.get("reports_assessed")
         if assessed is None and sought is not None:
             assessed = sought - not_ret
-        if ident is not None and vals.get("records_screened") is not None \
-                and vals["records_screened"] != ident - dup:
+        if ident_pool is not None and vals.get("records_screened") is not None \
+                and vals["records_screened"] != ident_pool - dup:
             fatal.append(f"prisma 数字自洽校验失败: records_screened ({vals['records_screened']}) != "
-                         f"records_identified - duplicates_removed ({ident - dup})")
+                         f"records_identified{' + records_identified_other' if other is not None else ''}"
+                         f" - duplicates_removed ({ident_pool - dup})——有追加源请给 records_identified_other，数值须闭合")
         if vals.get("reports_sought") is not None and screened is not None \
                 and vals["reports_sought"] != screened - excluded:
             fatal.append(f"prisma 数字自洽校验失败: reports_sought ({vals['reports_sought']}) != "
