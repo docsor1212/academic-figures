@@ -51,7 +51,7 @@ Generate figures from JSON/CSV/Excel data. Local execution, no data leaves the m
 > to 2000. FAQ for every error: `references/faq.md` (exit codes, formats, flag scoping).
 > **Problem-first gate**: if the user provides data but no scientific question, ask back (or route through `--suggest`) BEFORE rendering — a figure without a question is noise, not evidence.
 
-> 💰 Token-saving: JSON in → publication figure out; 62 real-public-data cases of 120 templates (`query_case`) first try.
+> 💰 Token-saving: JSON in → publication figure out; 62 real-data cases (`query_case`) first try.
 
 **One command, verified output:**
 ```bash
