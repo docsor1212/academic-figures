@@ -13,12 +13,12 @@
    "sha256": "7d4a8019fe8597c1b0dc6f35ce823522d8818f45d42c434e87520a4b71f4865d"
   },
   "references/changelog-full.md": {
-   "bytes": 177793,
-   "sha256": "16aa1369c63169fac897bc1ef9576b8942e0d1e49d040ef4ed814cd1bc74e597"
+   "bytes": 180041,
+   "sha256": "a5f3c43bff05fe823a435f46eae13e5ae89b38cb94ff59a37d13066f27fbb6b4"
   },
   "references/changelog.md": {
-   "bytes": 31372,
-   "sha256": "1c99c5ca1c53e22ad48690ce488495c6c7fa7f20e32cde2b34f3a79c7a73141b"
+   "bytes": 29123,
+   "sha256": "6e324502bad7f9cd5cae9d3d807a3a6c59459947ae849faa10f8d081d4d4de8d"
   },
   "references/cheatsheet.md": {
    "bytes": 6961,
