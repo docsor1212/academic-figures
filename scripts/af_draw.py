@@ -4624,13 +4624,19 @@ def gen_rcs(data, ax, theme, cjk_fp, **kwargs):
     ax.set_xlim(min(xs) - _xr, max(xs) + _xr)
     lo_all, hi_all = min(lo_s + [hline_at]), max(hi_s + [hline_at])
     _yr = (hi_all - lo_all) * 0.06 or 0.1
-    ax.set_ylim(lo_all - _yr, hi_all + _yr * 1.4)
     if log_y:
+        # v8.2.4 AF81b：对数轴 ylim 下限必须为正——线性式「下限−pad」会出负值
+        # （如 ci_lo=0.187、跨距大时 bottom=−0.73），log 轴遇非正域整轴视图崩坏
+        # （曲线呈贴顶平线；demo 数据恰巧 pad 后仍为正，v5.4 起未暴露）
+        _pos = [x for x in lo_s + e_s + [hline_at, hi_all] if x > 0]
+        _floor = (min(_pos) if _pos else 0.1) * 0.7
+        ax.set_ylim(max(lo_all - _yr, _floor), hi_all + _yr * 1.4)
         ax.set_yscale("log")
-        # 对数轴平实刻度（共享 helper，v5.5 起 subgroup 同用）
-        from matplotlib.ticker import ScalarFormatter, NullFormatter
+        # 对数轴平实刻度（AF81 纠正后的真·y 轴 helper）
         _plain_log_ticks_x(ax)
-        ax.yaxis.set_minor_formatter(NullFormatter())
+    else:
+        ax.set_ylim(lo_all - _yr, hi_all + _yr * 1.4)
+    _y0, _y1 = ax.get_ylim()
     # 参照线：水平（无效应）+ 竖直（参照值）
     ax.axhline(hline_at, color="#999999", lw=1.1, ls=(0, (5, 4)), zorder=2)
     handles = [plt.Line2D([], [], color=c_main, lw=1.8),
@@ -4644,9 +4650,13 @@ def gen_rcs(data, ax, theme, cjk_fp, **kwargs):
         handles.append(plt.Line2D([], [], color="#BBBBBB", lw=1.0, ls=(0, (3, 3))))
         lbls.append("参照值" if cjk_fp else "Reference")
     if bool(data.get("hist", True)):
+        # rug：对数轴用乘性带（负 y 在 log 轴不可见——AF81b 同源问题）
+        if log_y:
+            _rug_lo, _rug_hi = _y0 * 1.25, _y0 * 1.7
+        else:
+            _rug_lo, _rug_hi = _y0 + (_y1 - _y0) * 0.04, _y0 + (_y1 - _y0) * 0.12
         for v in xs:
-            ax.plot([v, v], [lo_all - _yr * 0.75, lo_all - _yr * 0.35],
-                    color="#AAAAAA", lw=0.9, zorder=2)
+            ax.plot([v, v], [_rug_lo, _rug_hi], color="#AAAAAA", lw=0.9, zorder=2)
     xl = str(data.get("x_label") or ("" if not cjk_fp else ""))
     yl = str(data.get("y_label") or ("比值（对数轴）" if cjk_fp and log_y else ""))
     if xl:
@@ -4719,12 +4729,19 @@ def validate_rcs(data):
 # ═══ v5.5：subgroup 亚组分析森林图（临床回归线，第 35 图型）═══
 
 def _plain_log_ticks_x(ax):
-    """_plain_log_ticks 的 y 轴变体（rcs 用）。"""
-    from matplotlib.ticker import LogLocator
-    _plain_log_ticks(ax)
+    """_plain_log_ticks 的 y 轴变体（rcs 用）。
+
+    v8.2.4 AF81 根修：历史版误委托 x 轴 helper——把 LogLocator/标量格式化装到
+    线性 x 轴上（x 刻度只剩 0.1 一类怪位），y 轴反而没拿到 ScalarFormatter
+    （刻度显示 10⁻¹ 科学记法）。纠正为真·y 轴配置。"""
+    from matplotlib.ticker import LogLocator, ScalarFormatter, NullFormatter
     ax.yaxis.set_major_locator(LogLocator(base=10.0,
                                           subs=(1.0, 1.5, 2.0, 3.0, 5.0, 7.0),
                                           numticks=100))
+    _sf = ScalarFormatter()
+    _sf.set_powerlimits((-3, 4))
+    ax.yaxis.set_major_formatter(_sf)
+    ax.yaxis.set_minor_formatter(NullFormatter())
 
 
 def _bold_fontprops(cjk_fp, fs):
