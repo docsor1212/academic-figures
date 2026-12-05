@@ -24,6 +24,11 @@ import argparse, json, csv, subprocess, sys, os, time, threading
 
 import matplotlib
 matplotlib.use('Agg')
+# AF53（11-15 台账 P1 + skill_eval_7 马拉松复核在案）：matplotlib 对 CJK 缺省嵌 Type 3，
+# PDF 文本层不可提取——查重/读屏/审稿复制数值全失效，自家 audit_pdf 字号闸也因读到
+# 0 个 CJK 字形而空转。Type 42=TrueType 嵌入使文本层跨平台可提取；ps 同口径（EPS 同族）。
+matplotlib.rcParams['pdf.fonttype'] = 42
+matplotlib.rcParams['ps.fonttype'] = 42
 import matplotlib.pyplot as plt
 import matplotlib.font_manager as fm
 from matplotlib.transforms import BboxBase
