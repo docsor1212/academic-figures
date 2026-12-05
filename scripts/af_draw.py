@@ -2186,19 +2186,28 @@ def gen_upset(data, ax, theme, cjk_fp, **kwargs):
                     for t in ax_mat.get_yticklabels()] or [0])
     _panel_px = max(ax_set.get_window_extent(renderer=_renderer).width, 1.0)
     _span = _smax * 1.45
-    _gutter = _span * min(_name_px * 1.08 + fs_s * 2.2, _panel_px * 0.6) / _panel_px
+    # 沟宽换算：名称占面板比例 f → 条基左移量 = span·f/(1-f)（f/(panel) 首版欠额，
+    # 名称仍压柱；除以剩余空间份额才真正让位）
+    _f = min(_name_px * 1.08 + fs_s * 2.2, 0.72 * _panel_px) / _panel_px
+    _gutter = _span * _f / max(1.0 - _f, 0.05)
     ax_set.barh(ys, set_sizes, height=0.52, left=[_gutter] * n, color=c0,
                 alpha=0.55, edgecolor="none", zorder=3)
     for y, v in zip(ys, set_sizes):
-        if v >= _smax * 0.12:
-            # 数值白字居柱内右端（柱足够长时）
-            ax_set.text(_gutter - _smax * 0.04, y, str(v), va="center", ha="left",
+        # D-05 v2（AF80b）：内外分支按文本实际数据宽逐柱判定——固定 12% 阈值放行过
+        # 短柱（如 27/636）会让白字溢出柱外落白底半隐
+        _txt_data_w = (len(str(v)) * fs_s * 0.62 / _panel_px) * (_span + _gutter)
+        if v > _txt_data_w * 1.6 + _smax * 0.08:
+            # 数值白字居柱内右端（柱足够长时；锚在柱内 display 左侧、正文向柱内延伸）
+            ax_set.text(_gutter + _smax * 0.04, y, str(v), va="center", ha="right",
                         fontsize=fs_s, color="#FFFFFF", zorder=4)
         else:
-            # D-05：短柱时白字会落到柱外白底上不可见——改深色置于柱尖外侧
+            # 短柱：深色置于柱尖外侧
             ax_set.text(_gutter + v + _smax * 0.05, y, str(v), va="center", ha="right",
                         fontsize=fs_s, color="#333333", zorder=4)
     ax_set.set_xlim(_span + _gutter, 0)
+    # v8.2.4 AF80b：ax_set 在 ax_mat 之后绘制，白底会盖掉悬挂进本面板的集合名左段
+    # （7.2in 期刊版面下名称外悬更大，12in 探针不复现）——背景透明让跨轴文字可见
+    ax_set.set_facecolor("none")
     ax_set.set_ylim(-0.7, n - 0.3)
     ax_set.set_yticks([])
     ax_set.set_xticks([])
