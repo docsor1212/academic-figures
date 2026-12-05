@@ -608,5 +608,7 @@
   "No",
   "No",
   "Yes"
- ]
+ ],
+ "x_label": "体重指数 BMI (kg/m²)",
+ "y_label": "血浆葡萄糖 (mg/dL)"
 }

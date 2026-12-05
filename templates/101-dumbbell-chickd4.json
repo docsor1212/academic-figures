@@ -38,5 +38,6 @@
  ],
  "from_label": "出生日体重 (g)",
  "to_label": "21 日龄体重 (g)",
- "show_gap": true
+ "show_gap": true,
+ "x_label": "体重 (g)"
 }
