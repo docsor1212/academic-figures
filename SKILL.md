@@ -35,7 +35,7 @@ ZCode skill auto-discovery reads ONLY the frontmatter whitelist keys
 (name / description / when_to_use / license / metadata); a description over
 1024 chars is silently dropped (root cause of the v2.x discovery failure).
 Keys moved out of frontmatter (info preserved):
-  version: 8.2.6
+  version: 8.2.7
   date: 2026-12-05
   author: docsor1212
   metadata: {clawdbot: {emoji: "📊", category: visualization}}
@@ -51,7 +51,7 @@ Generate figures from JSON/CSV/Excel data. Local execution, no data leaves the m
 > to 2000. FAQ for every error: `references/faq.md` (exit codes, formats, flag scoping).
 > **Problem-first gate**: if the user provides data but no scientific question, ask back (or route through `--suggest`) BEFORE rendering — a figure without a question is noise, not evidence.
 
-> 💰 Token-saving: JSON in → publication figure out; 110 real-data cases (`query_case`first try.
+> 💰 Token-saving: JSON in → publication figure out; 62 real-public-data cases of 120 templates (`query_case`) first try.
 
 **One command, verified output:**
 ```bash

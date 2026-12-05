@@ -24,7 +24,7 @@ when_to_use: >-
 ZCode 技能自动发现只读 frontmatter 白名单键（name/description/when_to_use/
 license/metadata），description 超 1024 字符被静默丢弃（v2.x 失效根因）。
 移出键（信息不丢失）：
-  version: 8.2.6
+  version: 8.2.7
   date: 2026-12-05
   author: docsor1212
   lang: zh
@@ -39,7 +39,7 @@ license/metadata），description 超 1024 字符被静默丢弃（v2.x 失效�
 
 > ⚡ **三条最常用边界**：投稿 PDF 加 `--verify`（仅 PDF 生效）；`--journal` 会锁定图宽（`--width` 被忽略，`--height` 有效）；cluster_heatmap >3000 行自动降采样到 2000 行。
 
-> 💰 省 Token：语义 JSON 一次直出发表级成图（期刊预设+统计标注+像素门禁内置），110 套真实数据案例（`query_case` 可检索）首发命中。
+> 💰 省 Token：语义 JSON 一次直出发表级成图（期刊预设+统计标注+像素门禁内置），120 套案例中 62 套真实公开数据案例（`query_case` 可检索）首发命中。
 
 **一条命令，输出即验证：**
 ```bash

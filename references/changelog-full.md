@@ -6,8 +6,17 @@
 # Changelog / 版本历史（完整存档）
 
 > **何时读我**：查某个版本改了什么。Ctrl-F 版本号。
-> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.2.6、v8.2.5、v8.2.4。
+> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.2.7、v8.2.6、v8.2.5。
 > **回 INDEX**：SKILL.md「版本历史」。
+
+## 8.2.4 — 2026-12-05
+
+**真实公开数据统计与分布案例 16 套（模板 78→94）**：
+
+- **八大统计场景 ×2 变体**：箱线（InsectSprays 方差分析教学集 / OrchardSprays 拉丁方）、小提琴（ToothGrowth 六组 / Pima 糖尿病分组 BMI）、雨云（ChickWeight 三时点 / Pima 血糖）、山脊（ChickWeight 六日龄密度梯度 / airquality 五月臭氧季节分布）、哑铃（ChickWeight Diet1/Diet2 逐例生长）、斜率（同源两饲粮）、配对（Diet1 逐鸡 / nitrofen 跨代配对）、韦恩（真实差异表达双标准交集 / 纽约大气三指标超标日历日交集）。
+- **可溯源性**：全部数据取自 R 公开数据集（InsectSprays n=72、OrchardSprays n=64、ToothGrowth n=60、ChickWeight n=578、Pima.tr n=200、airquality n=116 有效天、nitrofen n=50），计算口径逐案例声明；首渲 16/16 过 strict 门禁（抓出山脊 y 刻度键来源与韦恩元素唯一性两处设计缺陷并当版修正）。
+- **MCP `query_case` 新增期刊过滤**：`journal` 参数按案例命令中的 `--journal` 值过滤（如 journal="nejm" 直达 NEJM 版式案例）。
+- 测试：**701 测试**（案例计数锁 94 + 案例索引同步锁）。
 
 ## 8.2.3 — 2026-12-04
 
