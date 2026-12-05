@@ -2391,12 +2391,15 @@ def gen_waterfall(data, ax, theme, cjk_fp, **kwargs):
                     ha="center", va="bottom" if v >= 0 else "top",
                     fontsize=fs_s, color="#333333")
 
-    # 零基线 + PR/PD 阈值虚线（右端小标注）
+    # 零基线 + PR/PD 阈值虚线（右端小标注）——仅分桶模式（group 未给）：
+    # 显式 group 是调用方自定语义（如跨域生长数据），百分比阈值线是不适用噪声
+    #（v8.2.5 AF82）
     ax.axhline(0, color="#4A4A4A", lw=1.0, zorder=2)
-    for cut, txt in ((pr_cut, f"{pr_cut:g}%"), (pd_cut, f"{pd_cut:g}%")):
-        ax.axhline(cut, color="#999999", ls="--", lw=0.9, zorder=1)
-        ax.text(n - 0.35, cut, txt, ha="left", va="center", fontsize=fs_s,
-                color="#777777")
+    if group is None:
+        for cut, txt in ((pr_cut, f"{pr_cut:g}%"), (pd_cut, f"{pd_cut:g}%")):
+            ax.axhline(cut, color="#999999", ls="--", lw=0.9, zorder=1)
+            ax.text(n - 0.35, cut, txt, ha="left", va="center", fontsize=fs_s,
+                    color="#777777")
 
     ax.set_xticks(x)
     # 标签自适应：>14 例竖排（发表惯例）；>60 例按 stride 抽稀+字号收缩
@@ -2422,7 +2425,14 @@ def gen_waterfall(data, ax, theme, cjk_fp, **kwargs):
                       boxstyle="round,pad=0.25"),
             zorder=5,
             fontproperties=cjk_fp if cjk_fp and has_cjk("缓解") else None)
-    print(f"waterfall: {n} 例（sort={sort_mode}，缓解≤{pr_cut:g}%，进展≥{pd_cut:g}%）"
+    # v8.2.5 AF82b：group 模式 stderr 报类别计数，不再引用未绘制的 RECIST 阈值
+    if group is not None:
+        from collections import Counter as _Ct
+        _cat = "、".join(f"{k} {v}" for k, v in _Ct(sgroup).most_common())
+        _head = f"类别计数：{_cat}"
+    else:
+        _head = f"缓解≤{pr_cut:g}%，进展≥{pd_cut:g}%"
+    print(f"waterfall: {n} 例（sort={sort_mode}，{_head}）"
           + (f"；x 标签每 {_stride} 例显示 1 个" if _stride > 1 else "")
           + f"；{fact}", file=sys.stderr)
     apply_base_style(ax, theme)
