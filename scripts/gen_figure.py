@@ -3300,8 +3300,11 @@ def main():
                          fontproperties=cjk_fp if cjk_fp and has_cjk(title_text) else None)
         if getattr(args, "subtitle", None):
             # v4.0 标题层级：副标题主标题正下方第二行（小号灰色，非加粗）
+            # af-eval-M4（skill_eval_7 马拉松 R3）：slope 的时点角标（left_label/right_label）
+            # 固定画在 y=1.03 顶带——副标题 1.012 与之碰撞，抬到 1.075 让位（其余图型不变）
+            _sub_y = 1.075 if args.type == "slope" else 1.012
             _sub = str(args.subtitle).strip()[:200]
-            ax.text(0.5, 1.012, _sub, transform=ax.transAxes, ha="center", va="bottom",
+            ax.text(0.5, _sub_y, _sub, transform=ax.transAxes, ha="center", va="bottom",
                     fontsize=theme["font_size"] - 1, color="#555555",
                     fontproperties=cjk_fp if cjk_fp and has_cjk(_sub) else None)
         if getattr(args, "source", None):
