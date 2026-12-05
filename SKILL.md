@@ -35,8 +35,8 @@ ZCode skill auto-discovery reads ONLY the frontmatter whitelist keys
 (name / description / when_to_use / license / metadata); a description over
 1024 chars is silently dropped (root cause of the v2.x discovery failure).
 Keys moved out of frontmatter (info preserved):
-  version: 8.2.3
-  date: 2026-12-04
+  version: 8.2.4
+  date: 2026-12-05
   author: docsor1212
   metadata: {clawdbot: {emoji: "📊", category: visualization}}
   requires: {python: ">=3.8", pip: [matplotlib, numpy, pymupdf, scipy, openpyxl]}
@@ -399,7 +399,7 @@ announced on stderr with an `[auto]` prefix. Debug switches and demo temp-dir de
 
 Code layout: `scripts/gen_figure.py` (main, 42 types) + `gen_legend.py` (journal legends) +
 `audit_pdf.py` (font gate) + `verify_overlap_pixel.py` (overlap verifier) + `setup_env.py` +
-`journal/*.json` (9 presets, named above); `templates/` (78, each with `_command`+`_insight` case guidance; index: `references/case-gallery.md`, MCP `query_case`), `examples/`
+`journal/*.json` (9 presets, named above); `templates/` (94, each with `_command`+`_insight` case guidance; index: `references/case-gallery.md`, MCP `query_case`), `examples/`
 (incl. `realworld/`), `tests/run_tests.py` (full suite). Remaining references:
 `clinical-lab-trends.md`, `reverse-engineering-colors.md`, `v1.5-upgrade-analysis.md` (archive).
 

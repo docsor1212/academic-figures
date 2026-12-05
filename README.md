@@ -54,7 +54,7 @@ python3 scripts/gen_figure.py -t km -d survival.json -o km.png --cjk
 - Full docs: `SKILL.md` (EN) · 中文版：SkillHub 包的 SKILL.md 即中文版（中文分发不携带独立 SKILL_ZH.md 文件）
 - Getting started: `references/quickstart.md` · One-page cheatsheet:
   `references/cheatsheet.md` · Limits & flag interactions: `references/limits.md`
-- Scenario templates: `templates/` (78, each with a ready-to-run command)
+- Scenario templates: `templates/` (94, each with a ready-to-run command)
 - Regression suite: `tests/run_tests.py` (701 tests)
 
 ## Install
