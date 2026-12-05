@@ -1,42 +1,26 @@
 {
  "_command": "python3 scripts/gen_figure.py -t slope -d templates/71-slope-chickd2.json -o slope_chickd2.pdf --journal lancet --verify",
  "_insight": "跨组斜率对照范式：与 70 号并排读『饲粮 2 的位次逆转是否更频繁』。误用警示：斜率陡峭度受起点影响（低起点更陡）——解读看相对位次。要点：lancet 预设。",
- "left_label": "出生日 (g)",
+ "left_label": "10 日龄 (g)",
  "right_label": "21 日龄 (g)",
  "items": {
-  "Chick 21": [
-   40.0,
-   331.0
-  ],
-  "Chick 22": [
-   41.0,
-   167.0
-  ],
-  "Chick 23": [
-   43.0,
-   175.0
-  ],
   "Chick 24": [
-   42.0,
+   68.0,
    74.0
   ],
-  "Chick 25": [
-   40.0,
-   265.0
+  "Chick 22": [
+   95.0,
+   167.0
   ],
   "Chick 26": [
-   42.0,
+   114.0,
    251.0
   ],
-  "Chick 27": [
-   39.0,
-   192.0
-  ],
-  "Chick 28": [
-   39.0,
-   233.0
+  "Chick 21": [
+   163.0,
+   331.0
   ]
  },
  "_chart_type": "slope",
- "_note": "数据：R datasets::ChickWeight（Diet 2 组逐鸡 0→21 日斜率图，n=10）。与 70 号同源不同组。 直标模式下取编号序前 8 只保证标签可读（完整 12 只见 69 号哑铃图）。"
+ "_note": "数据：R datasets::ChickWeight（Diet 2 组逐鸡体重）。展示 4 只 10 日龄体重间距充分的个体（68/95/114/163g，覆盖全距；完整配对见同源哑铃图 69 号）；真实配对值精确嵌入。"
 }

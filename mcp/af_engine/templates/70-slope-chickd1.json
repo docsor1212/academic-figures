@@ -1,42 +1,26 @@
 {
  "_command": "python3 scripts/gen_figure.py -t slope -d templates/70-slope-chickd1.json -o slope_chick.pdf --journal nejm --verify",
  "_insight": "斜率图两时点对比范式：线陡=长得快、交叉=位次逆转。误用警示：仅限两个时点；个体多时强调整体趋势而非逐线名。要点：两端直标数值+最大变化者高亮；nejm 预设。",
- "left_label": "出生日 (g)",
+ "left_label": "10 日龄 (g)",
  "right_label": "21 日龄 (g)",
  "items": {
-  "Chick 1": [
-   42.0,
-   205.0
+  "Chick 13": [
+   67.0,
+   96.0
   ],
-  "Chick 2": [
-   40.0,
-   215.0
-  ],
-  "Chick 3": [
-   43.0,
-   202.0
-  ],
-  "Chick 4": [
-   42.0,
-   157.0
+  "Chick 10": [
+   81.0,
+   124.0
   ],
   "Chick 5": [
-   41.0,
+   106.0,
    223.0
   ],
-  "Chick 6": [
-   41.0,
-   157.0
-  ],
-  "Chick 7": [
-   41.0,
-   305.0
-  ],
-  "Chick 9": [
-   42.0,
-   98.0
+  "Chick 11": [
+   139.0,
+   175.0
   ]
  },
  "_chart_type": "slope",
- "_note": "数据：R datasets::ChickWeight（Diet 1 组逐鸡 0→21 日体重斜率图，n=16）。真实配对值精确嵌入。 直标模式下取编号序前 8 只保证标签可读（完整 11 只见 68 号哑铃图）。"
+ "_note": "数据：R datasets::ChickWeight（Diet 1 组逐鸡体重）。展示 4 只 10 日龄体重间距充分的个体（67/81/106/139g，覆盖全距；完整配对见同源哑铃图 68 号）；真实配对值精确嵌入。"
 }
