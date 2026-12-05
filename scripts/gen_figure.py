@@ -3265,7 +3265,8 @@ def main():
     is_self_managed = extra in ("composite", "diagram", "flow", "upset")
 
     # v4.7 D-12：--title 对自管图型不生效——按 [ignored] 透明告知承诺显式提示
-    if is_self_managed and getattr(args, "title", None):
+    # （af-eval-M1 起 prisma 画布文字已自绘生效，从本告知中排除）
+    if is_self_managed and args.type != "prisma" and getattr(args, "title", None):
         print(f"[ignored] --title 对 {args.type} 不生效（自管图型；标题放 JSON 的 "
               "title 字段）", file=sys.stderr)
 
@@ -3273,6 +3274,17 @@ def main():
     if args.type not in ('dual_axis',) and not is_self_managed:
         apply_base_style(ax, theme)
 
+    # v4.1 自动数据摘要副标题（af-eval-M1 上提：自管图型 prisma 的画布文字路径也要吃 --summary）
+    if getattr(args, "summary", False) and not getattr(args, "subtitle", None):
+        # 只陈述计数事实（零推断，accuracy 优先）。
+        # 单列观测计 wide 系列"系列名: 列表"的全部数值个数；km 统计例数与事件数。
+        try:
+            _sum_txt = _auto_summary(data, args.type)
+        except Exception:
+            _sum_txt = None
+        if _sum_txt:
+            print(f"summary: {_sum_txt}", file=sys.stderr)
+        args.subtitle = _sum_txt
     # Labels (skip for self-managed types like composite/diagram)
     if not is_self_managed:
         if args.title:
@@ -3281,16 +3293,6 @@ def main():
             ax.set_title(title_text, fontsize=theme["font_size"] + 1, fontweight='bold',
                          pad=_t_pad, loc=None if _SKETCH_MODE[0] else "center",
                          fontproperties=cjk_fp if cjk_fp and has_cjk(title_text) else None)
-        if getattr(args, "summary", False) and not getattr(args, "subtitle", None):
-            # v4.1 自动数据摘要副标题：只陈述计数事实（零推断，accuracy 优先）。
-            # 单列观测计 wide 系列"系列名: 列表"的全部数值个数；km 统计例数与事件数。
-            try:
-                _sum_txt = _auto_summary(data, args.type)
-            except Exception:
-                _sum_txt = None
-            if _sum_txt:
-                print(f"summary: {_sum_txt}", file=sys.stderr)
-            args.subtitle = _sum_txt
         if getattr(args, "subtitle", None):
             # v4.0 标题层级：副标题主标题正下方第二行（小号灰色，非加粗）
             _sub = str(args.subtitle).strip()[:200]
@@ -3309,6 +3311,25 @@ def main():
                 fig.text(0.995, 0.005, _src, ha="right", va="bottom",
                          fontsize=max(5.5, theme["font_size"] - 2), color="#777777",
                          fontproperties=cjk_fp if cjk_fp and has_cjk(_src) else None)
+    elif args.type == "prisma":
+        # af-eval-M1（skill_eval_7 马拉松 R3 P2）：prisma 返回 "diagram" 走自管路径，
+        # 通用画布文字被整体跳过 → --title/--subtitle/--source 静默无效（画布空增高不画字）。
+        # 与 slope 族副标题同机制：transAxes 定位 + 文本默认不裁剪，零几何改动。
+        if getattr(args, "title", None):
+            _pt = str(args.title).replace('\\n', '\n').strip()[:200]
+            ax.text(0.5, 1.038, _pt, transform=ax.transAxes, ha="center", va="bottom",
+                    fontsize=theme["font_size"] + 1, fontweight="bold",
+                    fontproperties=cjk_fp if cjk_fp and has_cjk(_pt) else None)
+        if getattr(args, "subtitle", None):
+            _ps = str(args.subtitle).strip()[:200]
+            ax.text(0.5, 1.010, _ps, transform=ax.transAxes, ha="center", va="bottom",
+                    fontsize=theme["font_size"] - 1, color="#555555",
+                    fontproperties=cjk_fp if cjk_fp and has_cjk(_ps) else None)
+        if getattr(args, "source", None):
+            _pso = str(args.source).strip()[:200]
+            ax.text(0.995, -0.012, _pso, transform=ax.transAxes, ha="right", va="top",
+                    fontsize=max(5.5, theme["font_size"] - 2), color="#777777",
+                    fontproperties=cjk_fp if cjk_fp and has_cjk(_pso) else None)
         if args.xlabel:
             ax.set_xlabel(args.xlabel, fontsize=theme["font_size"],
                           fontproperties=cjk_fp if cjk_fp and has_cjk(args.xlabel) else None)
