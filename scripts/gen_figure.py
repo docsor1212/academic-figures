@@ -301,6 +301,13 @@ def cmd_theme_swatch(theme_key, out):
 
 def cmd_demo(args):
     """Interactive demo: menu of chart types, renders with sample data, prints the command used."""
+    # af-demo（skill_eval_7 DEEP-R2 观察）：非 TTY 下 input() 立即 EOFError→裸 traceback
+    # 或打印完整菜单后 rc=2——改为显式人话报错并指路替代入口
+    if not sys.stdin.isatty():
+        print("ERROR: --demo 是交互向导，需要交互终端（TTY）；非交互场景请用 "
+              "--list-types 查图型 + templates/ 模板直渲（每模板头部带可复制命令）",
+              file=sys.stderr)
+        return False
     print("Academic Figures 交互演示 (v2.0+)\n选择图表类型:")
     types = [k for k in DEMO_DATA.keys() if k in GENERATORS]
     for i, t in enumerate(types, 1):
