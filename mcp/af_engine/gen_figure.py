@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v8.2.7: Publication-quality academic figure generator.
+academic-figures v8.2.8: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -24,6 +24,11 @@ import argparse, json, csv, subprocess, sys, os, time, threading
 
 import matplotlib
 matplotlib.use('Agg')
+# AF53（11-15 台账 P1 + skill_eval_7 马拉松复核在案）：matplotlib 对 CJK 缺省嵌 Type 3，
+# PDF 文本层不可提取——查重/读屏/审稿复制数值全失效，自家 audit_pdf 字号闸也因读到
+# 0 个 CJK 字形而空转。Type 42=TrueType 嵌入使文本层跨平台可提取；ps 同口径（EPS 同族）。
+matplotlib.rcParams['pdf.fonttype'] = 42
+matplotlib.rcParams['ps.fonttype'] = 42
 import matplotlib.pyplot as plt
 import matplotlib.font_manager as fm
 from matplotlib.transforms import BboxBase
@@ -296,6 +301,13 @@ def cmd_theme_swatch(theme_key, out):
 
 def cmd_demo(args):
     """Interactive demo: menu of chart types, renders with sample data, prints the command used."""
+    # af-demo（skill_eval_7 DEEP-R2 观察）：非 TTY 下 input() 立即 EOFError→裸 traceback
+    # 或打印完整菜单后 rc=2——改为显式人话报错并指路替代入口
+    if not sys.stdin.isatty():
+        print("ERROR: --demo 是交互向导，需要交互终端（TTY）；非交互场景请用 "
+              "--list-types 查图型 + templates/ 模板直渲（每模板头部带可复制命令）",
+              file=sys.stderr)
+        return False
     print("Academic Figures 交互演示 (v2.0+)\n选择图表类型:")
     types = [k for k in DEMO_DATA.keys() if k in GENERATORS]
     for i, t in enumerate(types, 1):
@@ -1706,7 +1718,8 @@ def validate_data(data, chart_type):
     elif chart_type == "prisma":
         req_ints = ["records_identified", "studies_included"]
         opt_ints = ["duplicates_removed", "records_screened", "records_excluded",
-                    "reports_sought", "reports_not_retrieved", "reports_assessed"]
+                    "reports_sought", "reports_not_retrieved", "reports_assessed",
+                    "records_identified_other"]
         vals = {}
         for k in req_ints + opt_ints:
             v = data.get(k)
@@ -1722,10 +1735,13 @@ def validate_data(data, chart_type):
         # Derive the pipeline the same way gen_prisma will, so gates hold
         # even for omitted intermediate fields (a review's numbers must ADD UP).
         ident = vals.get("records_identified")
+        other = vals.get("records_identified_other")  # af-eval-M2：追加源增池（PRISMA 2020「其他方法」）
         dup = vals.get("duplicates_removed", 0)
+        # 增池口径：records_screened 的守恒基线 = 数据库/登记库识别 + 其他来源 − 去重
+        ident_pool = (ident + other) if (ident is not None and other is not None) else ident
         screened = vals.get("records_screened")
-        if screened is None and ident is not None:
-            screened = ident - dup
+        if screened is None and ident_pool is not None:
+            screened = ident_pool - dup
         excluded = vals.get("records_excluded", 0)
         sought = vals.get("reports_sought")
         if sought is None and screened is not None:
@@ -1734,10 +1750,11 @@ def validate_data(data, chart_type):
         assessed = vals.get("reports_assessed")
         if assessed is None and sought is not None:
             assessed = sought - not_ret
-        if ident is not None and vals.get("records_screened") is not None \
-                and vals["records_screened"] != ident - dup:
+        if ident_pool is not None and vals.get("records_screened") is not None \
+                and vals["records_screened"] != ident_pool - dup:
             fatal.append(f"prisma 数字自洽校验失败: records_screened ({vals['records_screened']}) != "
-                         f"records_identified - duplicates_removed ({ident - dup})")
+                         f"records_identified{' + records_identified_other' if other is not None else ''}"
+                         f" - duplicates_removed ({ident_pool - dup})——有追加源请给 records_identified_other，数值须闭合")
         if vals.get("reports_sought") is not None and screened is not None \
                 and vals["reports_sought"] != screened - excluded:
             fatal.append(f"prisma 数字自洽校验失败: reports_sought ({vals['reports_sought']}) != "
@@ -3260,7 +3277,8 @@ def main():
     is_self_managed = extra in ("composite", "diagram", "flow", "upset")
 
     # v4.7 D-12：--title 对自管图型不生效——按 [ignored] 透明告知承诺显式提示
-    if is_self_managed and getattr(args, "title", None):
+    # （af-eval-M1 起 prisma 画布文字已自绘生效，从本告知中排除）
+    if is_self_managed and args.type != "prisma" and getattr(args, "title", None):
         print(f"[ignored] --title 对 {args.type} 不生效（自管图型；标题放 JSON 的 "
               "title 字段）", file=sys.stderr)
 
@@ -3268,6 +3286,17 @@ def main():
     if args.type not in ('dual_axis',) and not is_self_managed:
         apply_base_style(ax, theme)
 
+    # v4.1 自动数据摘要副标题（af-eval-M1 上提：自管图型 prisma 的画布文字路径也要吃 --summary）
+    if getattr(args, "summary", False) and not getattr(args, "subtitle", None):
+        # 只陈述计数事实（零推断，accuracy 优先）。
+        # 单列观测计 wide 系列"系列名: 列表"的全部数值个数；km 统计例数与事件数。
+        try:
+            _sum_txt = _auto_summary(data, args.type)
+        except Exception:
+            _sum_txt = None
+        if _sum_txt:
+            print(f"summary: {_sum_txt}", file=sys.stderr)
+        args.subtitle = _sum_txt
     # Labels (skip for self-managed types like composite/diagram)
     if not is_self_managed:
         if args.title:
@@ -3276,20 +3305,13 @@ def main():
             ax.set_title(title_text, fontsize=theme["font_size"] + 1, fontweight='bold',
                          pad=_t_pad, loc=None if _SKETCH_MODE[0] else "center",
                          fontproperties=cjk_fp if cjk_fp and has_cjk(title_text) else None)
-        if getattr(args, "summary", False) and not getattr(args, "subtitle", None):
-            # v4.1 自动数据摘要副标题：只陈述计数事实（零推断，accuracy 优先）。
-            # 单列观测计 wide 系列"系列名: 列表"的全部数值个数；km 统计例数与事件数。
-            try:
-                _sum_txt = _auto_summary(data, args.type)
-            except Exception:
-                _sum_txt = None
-            if _sum_txt:
-                print(f"summary: {_sum_txt}", file=sys.stderr)
-            args.subtitle = _sum_txt
         if getattr(args, "subtitle", None):
             # v4.0 标题层级：副标题主标题正下方第二行（小号灰色，非加粗）
+            # af-eval-M4（skill_eval_7 马拉松 R3）：slope 的时点角标（left_label/right_label）
+            # 固定画在 y=1.03 顶带——副标题 1.012 与之碰撞，抬到 1.075 让位（其余图型不变）
+            _sub_y = 1.075 if args.type == "slope" else 1.012
             _sub = str(args.subtitle).strip()[:200]
-            ax.text(0.5, 1.012, _sub, transform=ax.transAxes, ha="center", va="bottom",
+            ax.text(0.5, _sub_y, _sub, transform=ax.transAxes, ha="center", va="bottom",
                     fontsize=theme["font_size"] - 1, color="#555555",
                     fontproperties=cjk_fp if cjk_fp and has_cjk(_sub) else None)
         if getattr(args, "source", None):
@@ -3304,6 +3326,25 @@ def main():
                 fig.text(0.995, 0.005, _src, ha="right", va="bottom",
                          fontsize=max(5.5, theme["font_size"] - 2), color="#777777",
                          fontproperties=cjk_fp if cjk_fp and has_cjk(_src) else None)
+    elif args.type == "prisma":
+        # af-eval-M1（skill_eval_7 马拉松 R3 P2）：prisma 返回 "diagram" 走自管路径，
+        # 通用画布文字被整体跳过 → --title/--subtitle/--source 静默无效（画布空增高不画字）。
+        # 与 slope 族副标题同机制：transAxes 定位 + 文本默认不裁剪，零几何改动。
+        if getattr(args, "title", None):
+            _pt = str(args.title).replace('\\n', '\n').strip()[:200]
+            ax.text(0.5, 1.038, _pt, transform=ax.transAxes, ha="center", va="bottom",
+                    fontsize=theme["font_size"] + 1, fontweight="bold",
+                    fontproperties=cjk_fp if cjk_fp and has_cjk(_pt) else None)
+        if getattr(args, "subtitle", None):
+            _ps = str(args.subtitle).strip()[:200]
+            ax.text(0.5, 1.010, _ps, transform=ax.transAxes, ha="center", va="bottom",
+                    fontsize=theme["font_size"] - 1, color="#555555",
+                    fontproperties=cjk_fp if cjk_fp and has_cjk(_ps) else None)
+        if getattr(args, "source", None):
+            _pso = str(args.source).strip()[:200]
+            ax.text(0.995, -0.012, _pso, transform=ax.transAxes, ha="right", va="top",
+                    fontsize=max(5.5, theme["font_size"] - 2), color="#777777",
+                    fontproperties=cjk_fp if cjk_fp and has_cjk(_pso) else None)
         if args.xlabel:
             ax.set_xlabel(args.xlabel, fontsize=theme["font_size"],
                           fontproperties=cjk_fp if cjk_fp and has_cjk(args.xlabel) else None)

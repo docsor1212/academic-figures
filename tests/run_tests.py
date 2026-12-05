@@ -2581,8 +2581,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.2.7", self.zh)
-        self.assertIn("version: 8.2.7", self.en)
+        self.assertIn("version: 8.2.8", self.zh)
+        self.assertIn("version: 8.2.8", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2679,8 +2679,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.2.7", self.zh)
-        self.assertIn("version: 8.2.7", self.en)
+        self.assertIn("version: 8.2.8", self.zh)
+        self.assertIn("version: 8.2.8", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2713,8 +2713,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.2.7", self.zh)
-        self.assertIn("version: 8.2.7", self.en)
+        self.assertIn("version: 8.2.8", self.zh)
+        self.assertIn("version: 8.2.8", self.en)
 
 
 
@@ -2781,7 +2781,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.2.7", zh)
+        self.assertIn("version: 8.2.8", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2954,7 +2954,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.2.7", t, name)
+            self.assertIn("version: 8.2.8", t, name)
 
 
 
@@ -3045,7 +3045,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.2.7", t, name)
+            self.assertIn("version: 8.2.8", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3166,7 +3166,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.2.7", t, name)
+            self.assertIn("version: 8.2.8", t, name)
 
 
 
@@ -3235,7 +3235,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.2.7", t, name)
+            self.assertIn("version: 8.2.8", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -9472,6 +9472,7 @@ class TestV80009(unittest.TestCase):
         self.assertEqual(af_flow._wrap_mid("nospaces"), "nospaces")
         self.assertEqual(af_flow._wrap_mid("a b"), "a\nb")
 
+    @unittest.skipIf(MIRROR_MODE, _MIRROR_SKIP)
     def test_swimlane_promoted_stable(self):
         """转正标记：CHART_NOTES/SKILL×2/limits/data-formats 无实验性泳道
         标注；subgraph 映射文档与实现一致（分组框）。"""
@@ -10787,6 +10788,7 @@ class TestV80108MermaidAndDocLocks(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr[-400:])
             self.assertTrue(os.path.exists(op) and os.path.getsize(op) > 5000)
 
+    @unittest.skipIf(MIRROR_MODE, _MIRROR_SKIP)
     def test_all_live_docs_template_count_matches_disk(self):
         """全活文档模板计数机械锁：SKILL 双语/README/templates README/references 均须等于磁盘模板数。"""
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -10904,6 +10906,7 @@ class TestV80107FlowContract(unittest.TestCase):
             self.assertIn("未定义的节点", r.stderr)
             self.assertFalse(os.path.exists(op))
 
+    @unittest.skipIf(MIRROR_MODE, _MIRROR_SKIP)
     def test_skill_template_count_matches_disk(self):
         """SKILL.md / SKILL_ZH.md 声明的 templates/ 数量必须等于磁盘 templates/*.json 实际数量。"""
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

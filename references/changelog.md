@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.2.7（当前）** | 2026-12-05 | 案例库总集成收口（模板 120 终态）：MCP `query_case` 成品图预览随包发版（af_engine/previews 120 张，1.3.0）；SKILL 双语「一次出图」价值口径与真实案例数（62/120）全链对齐；trunk 清理（v2.6 时代双语备份文件移除）；712 测试 |
+| **v8.2.8（当前）** | 2026-12-05 | skill_eval_7 实测反馈修复批次：PDF/EPS 中文 TrueType 嵌入（文本层可提取）；PRISMA 补画画布文字与 records_identified_other 追加源增池通道；slope 副标题避让；forest measure 缺省披露；--explain roc schema 对齐引擎；boxplot/survival/horizontal_bar 三别名补 explain；图型口径 45 种全线对齐；--demo 非 TTY 显式报错；721 测试 |
+| v8.2.7 | 2026-12-05 | 案例库总集成收口（模板 120 终态）：MCP `query_case` 成品图预览随包发版（af_engine/previews 120 张，1.3.0）；SKILL 双语「一次出图」价值口径与真实案例数（62/120）全链对齐；trunk 清理（v2.6 时代双语备份文件移除）；712 测试 |
 | v8.2.6 | 2026-12-05 | 第二变体批 10 套（模板 110→120）：箱线/热图相关阵/山脊（attitude 组织态度七维度）、折线（stanford2 心脏移植累计队列）、散点（Pima 血糖×BMI 按结局）、哑铃（ChickWeight Diet4 逐鸡）、雨云（npk 田间析因区组）、韦恩与 UpSet（colon 临床阈值真实患者交集）、柱状（npk 氮磷钾主效应）；MCP `query_case` 新增成品图预览 `preview` 字段（previews/ 120 张随包，检索阶段即见成品）；707→712 测试 |
 | v8.2.5 | 2026-12-05 | 组学/流程真实公开数据案例 16 套（模板 94→110）：热图/聚类热图/PCA/火山/UpSet/双轴/折线/散点/瀑布/组合面板/研究设计/分组柱/堆积柱/横条/柱状/限制性立方样条 16 图型各 1 套——dslabs 组织表达逐基因真实 Welch t 检验、NOAA CO2 1979-2025、state.x77、iris、HairEyeColor、mtcars、airquality、pbc 真实 Cox 样条（patsy cr+PHReg+delta 法 CI）；瀑布图 group 模式免 RECIST 阈值线（跨域语义净化）；SKILL「一次出图」省 Token 价值口径显式化；707 测试 |
 | v8.2.4 | 2026-12-05 | 真实公开数据统计与分布案例 16 套（模板 78→94）：箱线/小提琴/雨云/山脊/哑铃/斜率/配对/韦恩八大统计场景 ×2 变体——InsectSprays 方差分析教学集、OrchardSprays 拉丁方、ToothGrowth、ChickWeight 生长试验、Pima 糖尿病筛查、airquality 纽约大气监测、boot::nitrofen 生态毒理与真实差异表达衍生集合；每案例带溯源声明与 `_insight` 解读；16/16 过 strict 门禁（首渲抓出山脊 y 刻度键来源与韦恩元素唯一性两处设计缺陷并当版修正）；MCP `query_case` 新增期刊过滤参数；701 测试 |
@@ -95,6 +96,23 @@
 | v3.9.0 | 2026-09-30 | `--order` |
 
 ## 最近版本详情 Recent Details
+
+## 8.2.8 — 2026-12-05
+
+skill_eval_7 实测反馈修复批次 9 项（每项一 commit + 回归锁 TestV80208 九锁）：
+
+1. **AF53 PDF/EPS 中文 TrueType 嵌入**：`pdf.fonttype/ps.fonttype=42`——此前 CJK 嵌 Type 3，PDF 文本层不可提取（查重/读屏/复制数值失效，audit 字号闸对中文图空转）；端到端锁：CJK 标题 PDF 文本层可提取。
+2. **PRISMA 画布文字**：`--title/--subtitle/--source` 此前对 prisma 静默无效（自管路径跳过通用画布文字），补 transAxes 自绘分支；`--summary` 自动摘要副标题同步生效。
+3. **PRISMA 追加源增池**：新增 `records_identified_other`——「数据库 n + 其他来源 m → 合池初筛」真实综述流程数字自洽闭合（守恒基线=ident+other−dup），识别框三行布局；无此键行为逐位不变。
+4. **slope 副标题避让**：1.012→1.075 让位时点角标带。
+5. **forest measure 披露**：未声明时 stderr 点名「默认按 OR 口径」，防 HR/MD 静默错标。
+6. **--explain roc schema 对齐引擎**：curves=[{fpr,tpr,label}] 或 fpr+tpr，按文档构造喂回实测出图。
+7. **三别名 explain 补全**：boxplot/survival/horizontal_bar 由 9 字空壳改指向 canonical schema。
+8. **图型口径 45 种全线对齐**：CHART_NOTES 42→45=CLI 枚举=SKILL/overview/MCP 文案（差集锁）。
+9. **--demo 非 TTY** 显式报错指路替代入口；limits.md 登记 --gate strict 数值口径。
+
+721 测试。
+
 
 ## 8.2.7 — 2026-12-05
 

@@ -892,6 +892,12 @@ def gen_forest(data, ax, theme, cjk_fp, **kwargs):
     weights = data.get("weights", None)  # Study weights for bubble size
     overall = data.get("overall", None)
     measure = data.get("measure", "OR")  # Effect measure label: OR, RR, HR, MD, SMD
+    if "measure" not in data:
+        # af-eval-M3（skill_eval_7 马拉松 R3）：HR 数据未声明 measure 时轴标/无效线
+        # 全按 OR 口径——评审实证「xlabel 默认 OR 需显式改 HR」。行为不变（OR 是
+        # 比率类惯例缺省），但必须在 stderr 点名，防 HR/MD 数据被静默错标。
+        print("forest: 未指定 measure，轴标与 CI 判读默认按 OR 口径——HR/RR/MD/SMD "
+              "数据请显式声明 measure 字段", file=sys.stderr)
     # v2.6.0 审核修复：缺省无效线按效应尺度自动取值——比率尺度（OR/RR/HR）无效线
     # 是 1.0，差值尺度（MD/SMD）是 0.0；旧默认恒取 0 会把自然尺度 OR/HR 的
     # "CI 是否跨过 1"画错位置，误导显著性判读。显式 ref_line 永远优先。
@@ -3328,9 +3334,12 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
         return v if isinstance(v, int) and not isinstance(v, bool) else 0
 
     identified = _n("records_identified")
+    # af-eval-M2（skill_eval_7 马拉松 R3）：追加源增池（PRISMA 2020「其他方法」通道）——
+    # 识别池 = 数据库/登记库 + 其他来源；初筛守恒按池校验（与 gen_figure 校验器同口径）。
+    other = _n("records_identified_other")
     dup = _n("duplicates_removed")
     screened = data.get("records_screened")
-    screened = (identified - dup) if not isinstance(screened, int) else screened
+    screened = (identified + other - dup) if not isinstance(screened, int) else screened
     excluded = _n("records_excluded")
     sought = data.get("reports_sought")
     sought = (screened - excluded) if not isinstance(sought, int) else sought
@@ -3406,7 +3415,10 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
             grew = False
             for _name in order:
                 _label = L["included_box"] if _name == "included" else L[_name]
-                _t = ax.text(0.5, 0.5, _label + "\n" + "n = 000",
+                _probe = _label + "\n" + "n = 000"
+                if _name == "identified" and other:
+                    _probe += "\n" + "＋其他来源 n = 000"  # af-eval-M2：追加源行计入盒高自愈
+                _t = ax.text(0.5, 0.5, _probe,
                              fontsize=fs - 1, fontweight="bold",
                              fontproperties=_fp(_label))
                 _need = _t.get_window_extent(renderer=_rend).transformed(_inv).height + 0.30
@@ -3545,18 +3557,30 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
                 rotation=90, fontsize=fs, color="#555555", fontweight="bold",
                 fontproperties=_fp(L[label]))
 
-    def _main_box(name, label, count, color=None):
+    def _main_box(name, label, count, color=None, extra_line=None):
         c = color or spine_color
         _bh = BH_BY[name]
         ax.add_patch(FancyBboxPatch((SX, ys[name]), SW, _bh, boxstyle="round,pad=0.08",
                                     facecolor=c, edgecolor="white", linewidth=1.2,
                                     alpha=0.95, zorder=3))
-        ax.text(SX + SW / 2, ys[name] + _bh * 0.68, label, ha="center", va="center",
-                fontsize=fs - 1, color="white", fontweight="bold",
-                fontproperties=_fp(label))
-        ax.text(SX + SW / 2, ys[name] + _bh * 0.22, f"n = {count}", ha="center",
-                va="center", fontsize=fs - 1.5, color="white",
-                fontproperties=_fp(str(count)))
+        if extra_line:
+            # af-eval-M2：三行布局（标签/主计数/追加源行）——盒高自愈探针已计入第三行
+            ax.text(SX + SW / 2, ys[name] + _bh * 0.72, label, ha="center", va="center",
+                    fontsize=fs - 1, color="white", fontweight="bold",
+                    fontproperties=_fp(label))
+            ax.text(SX + SW / 2, ys[name] + _bh * 0.42, f"n = {count}", ha="center",
+                    va="center", fontsize=fs - 1.5, color="white",
+                    fontproperties=_fp(str(count)))
+            ax.text(SX + SW / 2, ys[name] + _bh * 0.15, extra_line, ha="center",
+                    va="center", fontsize=fs - 2, color="white",
+                    fontproperties=_fp(extra_line))
+        else:
+            ax.text(SX + SW / 2, ys[name] + _bh * 0.68, label, ha="center", va="center",
+                    fontsize=fs - 1, color="white", fontweight="bold",
+                    fontproperties=_fp(label))
+            ax.text(SX + SW / 2, ys[name] + _bh * 0.22, f"n = {count}", ha="center",
+                    va="center", fontsize=fs - 1.5, color="white",
+                    fontproperties=_fp(str(count)))
 
     def _side_box(y0, h, lines, counts=None):
         ax.add_patch(FancyBboxPatch((XX, y0), BW, h, boxstyle="round,pad=0.08",
@@ -3588,7 +3612,8 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
                                      mutation_scale=14, zorder=2))
 
     # spine boxes + arrows
-    _main_box("identified", L["identified"], identified)
+    _main_box("identified", L["identified"], identified,
+              extra_line=(f"＋其他来源 n = {other}" if other else None))
     _main_box("screened", L["screened"], screened)
     _main_box("sought", L["sought"], sought)
     _main_box("assessed", L["assessed"], assessed)
