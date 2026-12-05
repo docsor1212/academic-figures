@@ -242,12 +242,12 @@ def hero_panel_mode(data, panels):
 
 CHART_NOTES = {
     "bar": "bar/hbar: JSON 或 CSV 均可；CSV 首列为 X 标签；labels+datasets/series+可选 significance 显著性列。inline 简写：-d \"A=10,B=8\" 免文件（单系列）。误差棒：JSON errors 字段，或 CSV 后缀列（weight_sd/weight_se 等 v6.0+ 自动配对）。x_label/y_label 数据级轴标题可选（v8.2.5，bar 族横竖两态同契约）。单系列竖向 bar 默认竞技场风格（冠军=最高柱；负面指标 --arena off）；基准榜单场景推荐 --style sketch 手绘风。--hatch 斜纹适合打印/黑白场景。",
-    "grouped_bar": "同 bar（labels 类别+datasets/series 多系列自动分组，可选 errors 误差棒/significance 列）；--show-ratio 显示比值标注。",
-    "hbar": "同 bar（horizontal）；labels+datasets/series（可选 errors 误差棒）。标签过长时 horizontal 模式更合适。",
+    "grouped_bar": "同 bar（labels 类别+datasets/series 多系列自动分组，可选 errors 误差棒/significance 列）；--show-ratio 显示比值标注；y_label 轴标题可选。",
+    "hbar": "同 bar（horizontal）；labels+datasets/series（可选 errors 误差棒），x_label（数值轴）等轴标题可选。标签过长时 horizontal 模式更合适。",
     "stacked_bar": "stacked_bar: 构成比堆叠；JSON percentage=true 归一化为 100%，show_total 显示合计柱，x_label/y_label 轴标题可选；CSV 每列为一个 series。",
     "heatmap": "heatmap: JSON matrix 必填+row_labels/col_labels（行列标签）+cbar_label（色标标题）；--cmap/--vmin/--vmax/--annot/--cell-edge/--discrete；大矩阵建议 PNG/SVG。",
     "scatter": "scatter: JSON 或 CSV；groups 字段区分颜色；--no-trend 关闭趋势线；x_label/y_label 数据级轴标题可选（v8.2.5）。",
-    "line": "line: JSON series 或多列 CSV；x 轴标签 JSON labels 或 CSV 首列；series 可带 errors 误差带。",
+    "line": "line: JSON series 或多列 CSV；x 轴标签 JSON labels 或 CSV 首列；series 可带 errors 误差带；y_label/x_label 轴标题可选。",
     "dual_axis": "dual_axis: 需要 JSON 含 left/right 两个 series 定义；CSV 不支持双轴。",
     "box": "box: 箱线图；CSV 每列一分布，或 JSON datasets/series={组名: 数值数组}+labels 组名列表；x_label/y_label 数据级轴标题可选（v8.2.4）。",
     "forest": "forest: meta 分析森林图；JSON estimates/ci_low/ci_high 必填，可选 weights/overall/heterogeneity/events。",

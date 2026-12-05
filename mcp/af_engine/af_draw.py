@@ -815,6 +815,16 @@ def gen_line(data, ax, theme, cjk_fp, **kwargs):
         ax.set_xticklabels(labels, fontsize=theme["font_size"] - 1,
                            rotation=rot, ha='right' if rot else 'center',
                            fontproperties=cjk_fp if use_cjk else None)
+    # v8.2.5 AF84b：数据级轴标题（提供才生效；line 数值/类目两态同契约）
+    _xl = str(data.get("x_label", "") or "")
+    _yl = str(data.get("y_label", "") or "")
+    if _xl:
+        ax.set_xlabel(_xl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_xl) else None)
+    if _yl:
+        ax.set_ylabel(_yl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_yl) else None)
+
 
 
 def gen_box(data, ax, theme, cjk_fp, **kwargs):
