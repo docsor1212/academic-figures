@@ -212,5 +212,6 @@
   ]
  },
  "_chart_type": "raincloud",
- "_note": "数据：R MASS::Pima.tr（n=200）。按糖尿病结局分组的血浆葡萄糖原始值精确嵌入。"
+ "_note": "数据：R MASS::Pima.tr（n=200）。按糖尿病结局分组的血浆葡萄糖原始值精确嵌入。",
+ "y_label": "空腹血糖 (mg/dL)"
 }

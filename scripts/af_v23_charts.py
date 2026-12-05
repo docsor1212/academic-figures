@@ -1490,8 +1490,17 @@ def gen_venn(data, ax, theme, cjk_fp, **kwargs):
                                          edgecolor="#333333", linewidth=1.4,
                                          alpha=0.42, zorder=2))
             lx, ly = label_pos[i]
-            ax.annotate(k, (cx + lx * 1.15, cy + ly * 1.15), fontsize=fs,
-                        fontweight="bold", ha="center", va="center",
+            # v8.2.4 AF78：名称锚点改到圈外缘并沿向外方向延伸（ha 随偏移方向）——
+            # 原居中锚点让长标签向圆心侧滑进区域计数（"血糖升高 (Glu≥140)" 与 10 实撞，
+            # 0.136 轴距对文本宽度脆弱）
+            if lx > 0.05:
+                _nx, _ha = cx + r + 0.015, "left"
+            elif lx < -0.05:
+                _nx, _ha = cx - r - 0.015, "right"
+            else:
+                _nx, _ha = cx + lx * 1.15, "center"
+            ax.annotate(k, (_nx, cy + ly), fontsize=fs,
+                        fontweight="bold", ha=_ha, va="center",
                         fontproperties=_fp(cjk_fp, k), color="#333333", zorder=5)
         for region, cnt in regions.items():
             lx, ly = label_xy[region]
@@ -1500,7 +1509,12 @@ def gen_venn(data, ax, theme, cjk_fp, **kwargs):
                         zorder=6)
     total = sum(regions.values())
     # v4.6：n 消歧义——单写数字易误读为样本量，明示"并集元素总数"
-    if not data.get("title"):
+    _ttl = str(data.get("title", "") or "")
+    if _ttl:
+        # v8.2.4 AF78：自定义标题此前被静默丢弃（只在无 title 时渲染自动标题）——补渲染
+        ax.set_title(_ttl, fontsize=fs + 0.5, fontweight="bold",
+                     fontproperties=_fp(cjk_fp, _ttl))
+    else:
         _has_cjk_txt = any(any("\u4e00" <= ch <= "\u9fff" for ch in str(s)) for s in (sets or {}).keys())
         _vn = f"共 {total} 项（并集元素数）" if _has_cjk_txt else f"n = {total} (union of set elements)"
         ax.set_title(_vn)

@@ -3,7 +3,7 @@
  "_command": "python3 scripts/gen_figure.py -t venn -d templates/74-venn-pima-metabolic.json -o venn_pima.pdf --journal nejm --verify",
  "_note": "数据：R MASS::Pima.tr（美国亚利桑那 Pima 印第安女性糖尿病筛查队列，n=200）。两集合=肥胖（BMI≥30，n=132）与血糖升高（血浆葡萄糖≥140 mg/dL，n=60）的真实个体编号交集（元素=队列内编号）。",
  "_insight": "代谢异常指标交叉范式：肥胖与高血糖两危险因素的真实共现结构。误用警示：指标阈值（30/140）是常用临床切点而非本队列推导——换队列须重估；区域数字=真实个体数（非占比）。要点：nejm 预设；2 集合精确面积。",
- "title": "Pima 队列代谢异常指标交叉 (n=200)",
+ "title": "Pima 队列代谢异常交叉：共 142 项（并集元素数）",
  "sets": {
   "肥胖 (BMI≥30)": [
    1,

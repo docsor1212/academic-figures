@@ -94,5 +94,6 @@
   ]
  },
  "_chart_type": "box",
- "_note": "数据：R datasets::OrchardSprays（拉丁方设计 8 种处理对蜜蛾的减少量，n=64）。按处理分组的原始减少量精确嵌入。"
+ "_note": "数据：R datasets::OrchardSprays（拉丁方设计 8 种处理对蜜蛾的减少量，n=64）。按处理分组的原始减少量精确嵌入。",
+ "y_label": "减少量 (decrease)"
 }

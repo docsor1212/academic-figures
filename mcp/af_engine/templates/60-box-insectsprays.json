@@ -96,5 +96,6 @@
   ]
  },
  "_chart_type": "box",
- "_note": "数据：R datasets::InsectSprays（6 种喷剂×12 次重复的昆虫计数，n=72，方差分析教学经典）。分组原始计数由患者级/实验级数据精确嵌入。"
+ "_note": "数据：R datasets::InsectSprays（6 种喷剂×12 次重复的昆虫计数，n=72，方差分析教学经典）。分组原始计数由患者级/实验级数据精确嵌入。",
+ "y_label": "虫数 (count)"
 }

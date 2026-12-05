@@ -59,5 +59,6 @@
  "to_label": "21 日龄体重 (g)",
  "show_gap": true,
  "_chart_type": "dumbbell",
- "_note": "数据：R datasets::ChickWeight（Diet 1 组幼鸡，出生日 vs 21 日龄体重，n=16 只两时点齐全者）。逐例真实配对值精确嵌入。"
+ "_note": "数据：R datasets::ChickWeight（Diet 1 组幼鸡，出生日 vs 21 日龄体重，n=16 只两时点齐全者）。逐例真实配对值精确嵌入。",
+ "x_label": "体重 (g)"
 }

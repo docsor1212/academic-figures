@@ -212,5 +212,6 @@
   ]
  },
  "_chart_type": "violin",
- "_note": "数据：R MASS::Pima.tr（美国亚利桑那 Pima 印第安女性糖尿病筛查队列，n=200）。按糖尿病结局分组的 BMI 原始值精确嵌入。"
+ "_note": "数据：R MASS::Pima.tr（美国亚利桑那 Pima 印第安女性糖尿病筛查队列，n=200）。按糖尿病结局分组的 BMI 原始值精确嵌入。",
+ "y_label": "BMI (kg/m²)"
 }

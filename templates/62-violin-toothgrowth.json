@@ -84,5 +84,6 @@
   ]
  },
  "_chart_type": "violin",
- "_note": "数据：R datasets::ToothGrowth（豚鼠维生素 C 剂量-牙胚长度，n=60，给药方式 OJ/VC × 剂量三档 6 组）。原始逐例长度精确嵌入。"
+ "_note": "数据：R datasets::ToothGrowth（豚鼠维生素 C 剂量-牙胚长度，n=60，给药方式 OJ/VC × 剂量三档 6 组）。原始逐例长度精确嵌入。",
+ "y_label": "牙胚长度 (mm)"
 }

@@ -159,5 +159,6 @@
   ]
  },
  "_chart_type": "raincloud",
- "_note": "数据：R datasets::ChickWeight（幼鸡体重增长试验，取 0/10/21 日龄三期，n=144 个测量点）。原始体重精确嵌入。"
+ "_note": "数据：R datasets::ChickWeight（幼鸡体重增长试验，取 0/10/21 日龄三期，n=144 个测量点）。原始体重精确嵌入。",
+ "y_label": "体重 (g)"
 }

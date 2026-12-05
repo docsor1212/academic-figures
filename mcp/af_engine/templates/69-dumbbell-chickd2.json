@@ -41,5 +41,6 @@
  "to_label": "21 日龄体重 (g)",
  "show_gap": true,
  "_chart_type": "dumbbell",
- "_note": "数据：R datasets::ChickWeight（Diet 2 组幼鸡 0→21 日，n=10 只两时点齐全者）。与 68 号同源不同饲粮组，供跨组对比。"
+ "_note": "数据：R datasets::ChickWeight（Diet 2 组幼鸡 0→21 日，n=10 只两时点齐全者）。与 68 号同源不同饲粮组，供跨组对比。",
+ "x_label": "体重 (g)"
 }

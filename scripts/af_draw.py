@@ -834,6 +834,16 @@ def gen_box(data, ax, theme, cjk_fp, **kwargs):
     ax.set_xticklabels(list(series.keys()), fontsize=theme["font_size"] - 1,
                        fontproperties=cjk_fp if use_cjk else None)
 
+    # v8.2.4 AF77：数据级轴标题（提供才生效，与 gen_km v8.2.3 同款契约）
+    _xl = str(data.get("x_label", "") or "")
+    _yl = str(data.get("y_label", "") or "")
+    if _xl:
+        ax.set_xlabel(_xl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_xl) else None)
+    if _yl:
+        ax.set_ylabel(_yl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_yl) else None)
+
     if kwargs.get("stats_multi"):
         annotate_multi_stats(ax, series, positions, theme, "box")
     elif kwargs.get("stats_auto"):
@@ -1032,6 +1042,16 @@ def gen_violin(data, ax, theme, cjk_fp, **kwargs):
     use_cjk = cjk_fp and any(has_cjk(l) for l in series.keys())
     ax.set_xticklabels(list(series.keys()), fontsize=theme["font_size"] - 1,
                        fontproperties=cjk_fp if use_cjk else None)
+
+    # v8.2.4 AF77：数据级轴标题（提供才生效，与 gen_km v8.2.3 同款契约）
+    _xl = str(data.get("x_label", "") or "")
+    _yl = str(data.get("y_label", "") or "")
+    if _xl:
+        ax.set_xlabel(_xl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_xl) else None)
+    if _yl:
+        ax.set_ylabel(_yl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_yl) else None)
 
     if kwargs.get("stats_multi"):
         annotate_multi_stats(ax, series, positions, theme, "violin")
@@ -2005,6 +2025,15 @@ def gen_raincloud(data, ax, theme, cjk_fp, **kwargs):
                        fontproperties=cjk_fp if cjk_fp and has_cjk("".join(map(str, show_labels))) else None)
     ax._af_category_axis = True  # 组名是数据：豁免刻度抽稀（同 waterfall）
     ax.set_xlim(-0.7, len(names) - 0.3 + 0.1 + jitter_w)
+    # v8.2.4 AF77：数据级轴标题（提供才生效，与 gen_km v8.2.3 同款契约）
+    _xl = str(data.get("x_label", "") or "")
+    _yl = str(data.get("y_label", "") or "")
+    if _xl:
+        ax.set_xlabel(_xl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_xl) else None)
+    if _yl:
+        ax.set_ylabel(_yl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_yl) else None)
     apply_base_style(ax, theme)
     print(f"raincloud: {len(names)} 组 / 共 {sum(len(v) for v in series.values())} 个原始点"
           f"（云=KDE 密度，箱=五数概括，雨=原始点）", file=sys.stderr)
