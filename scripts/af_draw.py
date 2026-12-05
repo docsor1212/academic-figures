@@ -892,6 +892,12 @@ def gen_forest(data, ax, theme, cjk_fp, **kwargs):
     weights = data.get("weights", None)  # Study weights for bubble size
     overall = data.get("overall", None)
     measure = data.get("measure", "OR")  # Effect measure label: OR, RR, HR, MD, SMD
+    if "measure" not in data:
+        # af-eval-M3（skill_eval_7 马拉松 R3）：HR 数据未声明 measure 时轴标/无效线
+        # 全按 OR 口径——评审实证「xlabel 默认 OR 需显式改 HR」。行为不变（OR 是
+        # 比率类惯例缺省），但必须在 stderr 点名，防 HR/MD 数据被静默错标。
+        print("forest: 未指定 measure，轴标与 CI 判读默认按 OR 口径——HR/RR/MD/SMD "
+              "数据请显式声明 measure 字段", file=sys.stderr)
     # v2.6.0 审核修复：缺省无效线按效应尺度自动取值——比率尺度（OR/RR/HR）无效线
     # 是 1.0，差值尺度（MD/SMD）是 0.0；旧默认恒取 0 会把自然尺度 OR/HR 的
     # "CI 是否跨过 1"画错位置，误导显著性判读。显式 ref_line 永远优先。
