@@ -1600,11 +1600,10 @@ def gen_slope(data, ax, theme, cjk_fp, **kwargs):
         ax.plot([x0, x1], [lv[i], rv[i]], color=c, lw=lw, zorder=z,
                 marker="o", markersize=4, markerfacecolor=c)
 
-    def _spread(vals):
+    def _spread(vals, gap):
         order = sorted(range(len(vals)), key=lambda k: vals[k])
         out = [0.0] * len(vals)
-        lo, hi = min(vals), max(vals)
-        gap = max((hi - lo) * 0.07, 1e-9)
+        out[order[0]] = vals[order[0]]  # v8.2.4 AF76：最小值项必须落真实值（原缺陷：停在 0.0，数值最小项两端标签掉到 y=0 底边与圆点脱节）
         for a in range(1, len(order)):
             p, q = order[a - 1], order[a]
             out[q] = max(out[p] + gap, vals[q]) if vals[q] >= vals[p] else vals[q]
@@ -1615,7 +1614,11 @@ def gen_slope(data, ax, theme, cjk_fp, **kwargs):
                 out[p] = out[q] - gap
         return out
 
-    ly, ry = _spread(lv), _spread(rv)
+    # v8.2.4 AF76：gap 取左右两侧合并全跨度的 7%（原缺陷：按单侧跨度算——出生重
+    # 几乎同值（跨度 1g）时 gap≈0.07，同值端标签全叠）
+    _vlo, _vhi = min(list(lv) + list(rv)), max(list(lv) + list(rv))
+    _gap = max((_vhi - _vlo) * 0.07, 1e-9)
+    ly, ry = _spread(lv, _gap), _spread(rv, _gap)
     # v7.9.1 AF37：把 _spread 溢出的标签纳入 ylim（左端全同值时 spread 会把最下项
     # 推到 ylim 外=标签掉出图框；扩框优于钳制——钳制会把多个标签挤到同一点互叠）
     _all = list(lv) + list(rv) + list(ly) + list(ry)
@@ -1634,6 +1637,12 @@ def gen_slope(data, ax, theme, cjk_fp, **kwargs):
 
     ll = str(data.get("left_label", "") or "")
     rl = str(data.get("right_label", "") or "")
+    ttl = str(data.get("title", "") or "")  # v8.2.4 AF76：可选副标题（子集说明等，如"增量最大的 4 只（全组 16 只）"）——
+    # 放图内顶部居中（y=0.97）：与两端 y=1.03 的时点角标同区会撞车，故下沉进框
+    if ttl:
+        ax.text(0.5, 0.97, ttl, transform=ax.get_xaxis_transform(), ha="center",
+                va="top", fontsize=theme["font_size"] - 0.5, color="#555555",
+                fontproperties=cjk_fp if cjk_fp and has_cjk(ttl) else None)
     ax.set_xlim(-0.6, 1.6)
     ax.set_xticks([x0, x1])
     ax.set_xticklabels([ll or "Before", rl or "After"],
