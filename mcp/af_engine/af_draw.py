@@ -2151,10 +2151,8 @@ def gen_upset(data, ax, theme, cjk_fp, **kwargs):
     # v4.7 D-04：交集柱必须与点阵同列（gs[0,1]），否则柱与隶属点阵错位 1/4 图宽，
     # 破坏 UpSet 的定义性读图关系（经典 UpSet 左上留空：suptitle 居中覆盖）。
     _lft, _wsp = _upset_name_band(names, theme, fig)
-    # v8.2.5 AF87：条面板加宽（原 0.95:3.05 使 set-size 条只占 ~11% 画宽、
-    # 左半近空且长柱计数贴轴题）——改 1.9:2.1，名带仍由 _upset_name_band 动态留白
     gs = _gridspec.GridSpec(2, 2, figure=fig, height_ratios=[2.7, 1.5],
-                            width_ratios=[1.9, 2.1], hspace=0.06,
+                            width_ratios=[0.95, 3.05], hspace=0.06,
                             wspace=_wsp, left=_lft,
                             right=0.97, top=0.88, bottom=0.07)
     ax_isz = fig.add_subplot(gs[0, 1])
@@ -2211,19 +2209,21 @@ def gen_upset(data, ax, theme, cjk_fp, **kwargs):
     set_sizes = [len(member[nm]) for nm in names]
     ys = [row_of[nm] for nm in names]
     _smax = max(set_sizes)
-    # v8.2.5 AF79：集合名 y 轴标签悬挂在 ax_mat 左侧、压进本面板压住短柱基部——
-    # 先量最宽名称的排印宽度，右移条基（left=沟宽）让名称与柱/计数各有其位
+    # v8.2.5 AF79v3：渲染时实测集合名悬挂最左缘（期刊窄版面下名带估算欠额会侵
+    # 入本面板——84 号实锤「kid27ney」），条基=名称最左缘−pad 精确让位；span 收窄
+    # 1.45→1.12 让条占满余下面板（原版条面板近空的另一因）
     _fig = ax_set.figure
     _fig.canvas.draw()
-    _renderer = _fig.canvas.get_renderer()
-    _name_px = max([t.get_window_extent(renderer=_renderer).width
-                    for t in ax_mat.get_yticklabels()] or [0])
-    _panel_px = max(ax_set.get_window_extent(renderer=_renderer).width, 1.0)
-    _span = _smax * 1.45
-    # 沟宽换算：名称占面板比例 f → 条基左移量 = span·f/(1-f)（f/(panel) 首版欠额，
-    # 名称仍压柱；除以剩余空间份额才真正让位）
-    _f = min(_name_px * 1.08 + fs_s * 2.2, 0.72 * _panel_px) / _panel_px
-    _gutter = _span * _f / max(1.0 - _f, 0.05)
+    _ren = _fig.canvas.get_renderer()
+    _bb = ax_set.get_window_extent(renderer=_ren)
+    _name_x0 = min([t.get_window_extent(renderer=_ren).x0
+                    for t in ax_mat.get_yticklabels() if t.get_text()] or [_bb.x1])
+    _span = _smax * 1.12
+    _pad_px = fs_s * 1.6
+    _base_px = max(_bb.x0, min(_name_x0 - _pad_px, _bb.x1))
+    # 闭合解：条基 data 值自身占 xlim 份额——gutter = span·(x1−base)/(base−x0)
+    _gutter = _span * (_bb.x1 - _base_px) / max(_base_px - _bb.x0, 1.0)
+    _panel_px = max(_bb.width, 1.0)
     ax_set.barh(ys, set_sizes, height=0.52, left=[_gutter] * n, color=c0,
                 alpha=0.55, edgecolor="none", zorder=3)
     for y, v in zip(ys, set_sizes):

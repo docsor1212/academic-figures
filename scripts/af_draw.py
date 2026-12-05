@@ -2221,7 +2221,8 @@ def gen_upset(data, ax, theme, cjk_fp, **kwargs):
     _span = _smax * 1.12
     _pad_px = fs_s * 1.6
     _base_px = max(_bb.x0, min(_name_x0 - _pad_px, _bb.x1))
-    _gutter = (_bb.x1 - _base_px) / max(_bb.width, 1.0) * _span
+    # 闭合解：条基 data 值自身占 xlim 份额——gutter = span·(x1−base)/(base−x0)
+    _gutter = _span * (_bb.x1 - _base_px) / max(_base_px - _bb.x0, 1.0)
     _panel_px = max(_bb.width, 1.0)
     ax_set.barh(ys, set_sizes, height=0.52, left=[_gutter] * n, color=c0,
                 alpha=0.55, edgecolor="none", zorder=3)
