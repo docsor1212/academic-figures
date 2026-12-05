@@ -4048,6 +4048,8 @@ class TestV40700(unittest.TestCase):
     def test_upset_realworld_commands_run(self):
         """examples/realworld 三条 _command 逐字可执行（审查 D-18⑤，防 --top 类回归）。"""
         base = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
+        if not os.path.isdir(os.path.join(base, "examples", "realworld")):
+            self.skipTest("examples/realworld 非包态分发" + SK)
         for name in ("realworld_rct_response.json", "realworld_omics_volcano.json",
                      "realworld_survival_km.json", "realworld_oncology_waterfall.json"):
             fp = os.path.join(base, "examples", "realworld", name)
@@ -4068,7 +4070,8 @@ class TestV40700(unittest.TestCase):
         for rel in ("references/color-guide.md", "references/combo-guide.md"):
             self.assertTrue(os.path.isfile(os.path.join(base, rel)), f"{rel} 缺失")
         rw = os.path.join(base, "examples", "realworld")
-        self.assertTrue(os.path.isdir(rw), "examples/realworld/ 缺失")
+        if not os.path.isdir(rw):
+            self.skipTest("examples/realworld 非包态分发" + SK)
         rws = sorted(os.listdir(rw))
         self.assertEqual(len([x for x in rws if x.endswith(".json")]), 18,
                          f"realworld 示例应 18 个: {rws}")
@@ -4206,6 +4209,8 @@ class TestV40800(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             src = os.path.join(SCRIPT_DIR, "..", "examples", "realworld",
                                "realworld_oncology_waterfall.json")
+            if not os.path.exists(src):
+                self.skipTest("examples/realworld 非包态分发" + SK)
             out = os.path.join(td, "w.png")
             r = subprocess.run(
                 [sys.executable, GEN, "-t", "waterfall", "-d", src, "-o", out,
@@ -5659,6 +5664,9 @@ class TestV50700(unittest.TestCase):
     def test_cif_template_and_realworld_commands_run(self):
         """模板与 realworld 示例 _command 逐字可执行（-o 重定向临时目录防泄漏）。"""
         with tempfile.TemporaryDirectory() as td:
+            if not os.path.exists(os.path.join(
+                    SCRIPT_DIR, "..", "examples", "realworld", "hematology_mgus_cif.json")):
+                self.skipTest("examples/realworld 非包态分发" + SK)
             for rel in ("templates/cif.json",
                         "examples/realworld/hematology_mgus_cif.json"):
                 src = os.path.join(SCRIPT_DIR, "..", rel)
