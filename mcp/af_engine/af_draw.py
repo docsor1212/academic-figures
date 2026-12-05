@@ -559,6 +559,16 @@ def gen_bar(data, ax, theme, cjk_fp, **kwargs):
                            rotation=rotation, ha='right' if rotation else 'center',
                            fontproperties=cjk_fp if cjk_fp and any(has_cjk(l) for l in labels) else None)
 
+    # v8.2.5 AF84：数据级轴标题（提供才生效；bar 族横竖两态同契约）
+    _xl = str(data.get("x_label", "") or "")
+    _yl = str(data.get("y_label", "") or "")
+    if _xl:
+        ax.set_xlabel(_xl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_xl) else None)
+    if _yl:
+        ax.set_ylabel(_yl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_yl) else None)
+
 
 def gen_heatmap(data, ax, theme, cjk_fp, **kwargs):
     """Heatmap with text annotations."""
@@ -731,6 +741,16 @@ def gen_scatter(data, ax, theme, cjk_fp, **kwargs):
                        marker='o', zorder=4)
 
     ax.xaxis.grid(True, alpha=theme["grid_alpha"], linestyle='--')
+
+    # v8.2.5 AF84：数据级轴标题（提供才生效；bar 族横竖两态同契约）
+    _xl = str(data.get("x_label", "") or "")
+    _yl = str(data.get("y_label", "") or "")
+    if _xl:
+        ax.set_xlabel(_xl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_xl) else None)
+    if _yl:
+        ax.set_ylabel(_yl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_yl) else None)
 
 
 def gen_line(data, ax, theme, cjk_fp, **kwargs):
@@ -1063,8 +1083,10 @@ def gen_violin(data, ax, theme, cjk_fp, **kwargs):
 
 def _km_note_box(ax, text, cjk_fp=None):
     """KM 右上角注释框（log-rank/中位生存）：实测宽度自适应字号，
-    保证不越出坐标区、不压 y 轴刻度；不透明底+高 zorder 防曲线横穿文字。"""
-    fs = 8.0
+    保证不越出坐标区、不压 y 轴刻度。v8.2.5 AF88：底框改半透明（α=0.82——
+    不透明白底在组合面板小图里盖住大段曲线，89 号实锤），窄面板起始字号下调。"""
+    _ax_w_in = ax.get_position().width * ax.figure.get_figwidth()
+    fs = 7.0 if _ax_w_in < 3.5 else 8.0
     t = None
     for _ in range(7):
         if t is not None:
@@ -1072,7 +1094,7 @@ def _km_note_box(ax, text, cjk_fp=None):
         t = ax.text(0.97, 0.96, text, transform=ax.transAxes, ha="right", va="top",
                     fontsize=fs, fontstyle="italic", color="#333333", zorder=6,
                     fontproperties=cjk_fp if (cjk_fp and has_cjk(text)) else None,
-                    bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=1.0,
+                    bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.82,
                               edgecolor="lightgray"))
         fig = ax.figure
         fig.canvas.draw()
@@ -1541,7 +1563,7 @@ def gen_stacked_bar(data, ax, theme, cjk_fp, **kwargs):
         totals = sum(np.array(s, dtype=float) for s in series.values())
         for j, (v, total) in enumerate(zip(vals, totals)):
             if total > 0 and v / total > 0.05:  # only label segments > 5%
-                ax.text(x[j], bottoms[j] + v / 2, f'{v:.1f}' if not percentage else f'{v/total*100:.1f}%',
+                ax.text(x[j], bottoms[j] + v / 2, (f'{v:g}' if float(v).is_integer() else f'{v:.1f}') if not percentage else f'{v/total*100:.1f}%',
                         ha='center', va='center', fontsize=7, color='white', fontweight='bold',
                         zorder=3)
 
@@ -1557,6 +1579,16 @@ def gen_stacked_bar(data, ax, theme, cjk_fp, **kwargs):
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontsize=theme["font_size"] - 1,
                        fontproperties=cjk_fp if cjk_fp and any(has_cjk(l) for l in labels) else None)
+
+    # v8.2.5 AF84：数据级轴标题（提供才生效；bar 族横竖两态同契约）
+    _xl = str(data.get("x_label", "") or "")
+    _yl = str(data.get("y_label", "") or "")
+    if _xl:
+        ax.set_xlabel(_xl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_xl) else None)
+    if _yl:
+        ax.set_ylabel(_yl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_yl) else None)
 
     if percentage:
         ax.set_ylim(0, max(bottoms) * 1.1)
@@ -2119,8 +2151,10 @@ def gen_upset(data, ax, theme, cjk_fp, **kwargs):
     # v4.7 D-04：交集柱必须与点阵同列（gs[0,1]），否则柱与隶属点阵错位 1/4 图宽，
     # 破坏 UpSet 的定义性读图关系（经典 UpSet 左上留空：suptitle 居中覆盖）。
     _lft, _wsp = _upset_name_band(names, theme, fig)
+    # v8.2.5 AF87：条面板加宽（原 0.95:3.05 使 set-size 条只占 ~11% 画宽、
+    # 左半近空且长柱计数贴轴题）——改 1.9:2.1，名带仍由 _upset_name_band 动态留白
     gs = _gridspec.GridSpec(2, 2, figure=fig, height_ratios=[2.7, 1.5],
-                            width_ratios=[0.95, 3.05], hspace=0.06,
+                            width_ratios=[1.9, 2.1], hspace=0.06,
                             wspace=_wsp, left=_lft,
                             right=0.97, top=0.88, bottom=0.07)
     ax_isz = fig.add_subplot(gs[0, 1])
@@ -2429,7 +2463,10 @@ def gen_waterfall(data, ax, theme, cjk_fp, **kwargs):
     if group is not None:
         from collections import Counter as _Ct
         _cat = "、".join(f"{k} {v}" for k, v in _Ct(sgroup).most_common())
-        print(f"waterfall: {n} 例（sort={sort_mode}，类别计数：{_cat}）"
+        _head = f"类别计数：{_cat}"
+    else:
+        _head = f"缓解≤{pr_cut:g}%，进展≥{pd_cut:g}%"
+    print(f"waterfall: {n} 例（sort={sort_mode}，{_head}）"
           + (f"；x 标签每 {_stride} 例显示 1 个" if _stride > 1 else "")
           + f"；{fact}", file=sys.stderr)
     apply_base_style(ax, theme)
@@ -4670,7 +4707,10 @@ def gen_rcs(data, ax, theme, cjk_fp, **kwargs):
         ax.set_xlabel(xl, fontsize=fs, fontproperties=cjk_fp if cjk_fp and has_cjk(xl) else None)
     if yl:
         ax.set_ylabel(yl, fontsize=fs, fontproperties=cjk_fp if cjk_fp and has_cjk(yl) else None)
-    ax.legend(handles, lbls, loc="upper right", frameon=False, fontsize=fs_s,
+    # v8.2.5 AF86：图例白底框+loc=best（上升曲线右端与 upper right 图例必撞——
+    # 95 号实撞：参照值行穿过 HR 曲线与 CI 带）
+    ax.legend(handles, lbls, loc="best", fontsize=fs_s, frameon=True,
+              framealpha=0.85, facecolor="white", edgecolor="#DDDDDD",
               prop=cjk_fp if cjk_fp and has_cjk("".join(lbls)) else None)
     print(f"rcs: {len(vals)} 个网格点，value {min(xs):g}~{max(xs):g}"
           + (f"，ref={ref:g}" if ref is not None else "")

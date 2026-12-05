@@ -36,5 +36,6 @@
   ]
  },
  "percentage": false,
- "show_total": true
+ "show_total": true,
+ "y_label": "人数"
 }
