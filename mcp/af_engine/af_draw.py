@@ -834,6 +834,16 @@ def gen_box(data, ax, theme, cjk_fp, **kwargs):
     ax.set_xticklabels(list(series.keys()), fontsize=theme["font_size"] - 1,
                        fontproperties=cjk_fp if use_cjk else None)
 
+    # v8.2.4 AF77：数据级轴标题（提供才生效，与 gen_km v8.2.3 同款契约）
+    _xl = str(data.get("x_label", "") or "")
+    _yl = str(data.get("y_label", "") or "")
+    if _xl:
+        ax.set_xlabel(_xl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_xl) else None)
+    if _yl:
+        ax.set_ylabel(_yl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_yl) else None)
+
     if kwargs.get("stats_multi"):
         annotate_multi_stats(ax, series, positions, theme, "box")
     elif kwargs.get("stats_auto"):
@@ -1032,6 +1042,16 @@ def gen_violin(data, ax, theme, cjk_fp, **kwargs):
     use_cjk = cjk_fp and any(has_cjk(l) for l in series.keys())
     ax.set_xticklabels(list(series.keys()), fontsize=theme["font_size"] - 1,
                        fontproperties=cjk_fp if use_cjk else None)
+
+    # v8.2.4 AF77：数据级轴标题（提供才生效，与 gen_km v8.2.3 同款契约）
+    _xl = str(data.get("x_label", "") or "")
+    _yl = str(data.get("y_label", "") or "")
+    if _xl:
+        ax.set_xlabel(_xl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_xl) else None)
+    if _yl:
+        ax.set_ylabel(_yl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_yl) else None)
 
     if kwargs.get("stats_multi"):
         annotate_multi_stats(ax, series, positions, theme, "violin")
@@ -1600,11 +1620,10 @@ def gen_slope(data, ax, theme, cjk_fp, **kwargs):
         ax.plot([x0, x1], [lv[i], rv[i]], color=c, lw=lw, zorder=z,
                 marker="o", markersize=4, markerfacecolor=c)
 
-    def _spread(vals):
+    def _spread(vals, gap):
         order = sorted(range(len(vals)), key=lambda k: vals[k])
         out = [0.0] * len(vals)
-        lo, hi = min(vals), max(vals)
-        gap = max((hi - lo) * 0.07, 1e-9)
+        out[order[0]] = vals[order[0]]  # v8.2.4 AF76：最小值项必须落真实值（原缺陷：停在 0.0，数值最小项两端标签掉到 y=0 底边与圆点脱节）
         for a in range(1, len(order)):
             p, q = order[a - 1], order[a]
             out[q] = max(out[p] + gap, vals[q]) if vals[q] >= vals[p] else vals[q]
@@ -1615,7 +1634,11 @@ def gen_slope(data, ax, theme, cjk_fp, **kwargs):
                 out[p] = out[q] - gap
         return out
 
-    ly, ry = _spread(lv), _spread(rv)
+    # v8.2.4 AF76：gap 取左右两侧合并全跨度的 7%（原缺陷：按单侧跨度算——出生重
+    # 几乎同值（跨度 1g）时 gap≈0.07，同值端标签全叠）
+    _vlo, _vhi = min(list(lv) + list(rv)), max(list(lv) + list(rv))
+    _gap = max((_vhi - _vlo) * 0.07, 1e-9)
+    ly, ry = _spread(lv, _gap), _spread(rv, _gap)
     # v7.9.1 AF37：把 _spread 溢出的标签纳入 ylim（左端全同值时 spread 会把最下项
     # 推到 ylim 外=标签掉出图框；扩框优于钳制——钳制会把多个标签挤到同一点互叠）
     _all = list(lv) + list(rv) + list(ly) + list(ry)
@@ -1634,6 +1657,12 @@ def gen_slope(data, ax, theme, cjk_fp, **kwargs):
 
     ll = str(data.get("left_label", "") or "")
     rl = str(data.get("right_label", "") or "")
+    ttl = str(data.get("title", "") or "")  # v8.2.4 AF76：可选副标题（子集说明等，如"增量最大的 4 只（全组 16 只）"）——
+    # 放图内顶部居中（y=0.97）：与两端 y=1.03 的时点角标同区会撞车，故下沉进框
+    if ttl:
+        ax.text(0.5, 0.97, ttl, transform=ax.get_xaxis_transform(), ha="center",
+                va="top", fontsize=theme["font_size"] - 0.5, color="#555555",
+                fontproperties=cjk_fp if cjk_fp and has_cjk(ttl) else None)
     ax.set_xlim(-0.6, 1.6)
     ax.set_xticks([x0, x1])
     ax.set_xticklabels([ll or "Before", rl or "After"],
@@ -1996,6 +2025,15 @@ def gen_raincloud(data, ax, theme, cjk_fp, **kwargs):
                        fontproperties=cjk_fp if cjk_fp and has_cjk("".join(map(str, show_labels))) else None)
     ax._af_category_axis = True  # 组名是数据：豁免刻度抽稀（同 waterfall）
     ax.set_xlim(-0.7, len(names) - 0.3 + 0.1 + jitter_w)
+    # v8.2.4 AF77：数据级轴标题（提供才生效，与 gen_km v8.2.3 同款契约）
+    _xl = str(data.get("x_label", "") or "")
+    _yl = str(data.get("y_label", "") or "")
+    if _xl:
+        ax.set_xlabel(_xl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_xl) else None)
+    if _yl:
+        ax.set_ylabel(_yl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_yl) else None)
     apply_base_style(ax, theme)
     print(f"raincloud: {len(names)} 组 / 共 {sum(len(v) for v in series.values())} 个原始点"
           f"（云=KDE 密度，箱=五数概括，雨=原始点）", file=sys.stderr)
@@ -2139,18 +2177,37 @@ def gen_upset(data, ax, theme, cjk_fp, **kwargs):
     set_sizes = [len(member[nm]) for nm in names]
     ys = [row_of[nm] for nm in names]
     _smax = max(set_sizes)
-    ax_set.barh(ys, set_sizes, height=0.52, color=c0, alpha=0.55,
-                edgecolor="none", zorder=3)
+    # v8.2.5 AF79：集合名 y 轴标签悬挂在 ax_mat 左侧、压进本面板压住短柱基部——
+    # 先量最宽名称的排印宽度，右移条基（left=沟宽）让名称与柱/计数各有其位
+    _fig = ax_set.figure
+    _fig.canvas.draw()
+    _renderer = _fig.canvas.get_renderer()
+    _name_px = max([t.get_window_extent(renderer=_renderer).width
+                    for t in ax_mat.get_yticklabels()] or [0])
+    _panel_px = max(ax_set.get_window_extent(renderer=_renderer).width, 1.0)
+    _span = _smax * 1.45
+    # 沟宽换算：名称占面板比例 f → 条基左移量 = span·f/(1-f)（f/(panel) 首版欠额，
+    # 名称仍压柱；除以剩余空间份额才真正让位）
+    _f = min(_name_px * 1.08 + fs_s * 2.2, 0.72 * _panel_px) / _panel_px
+    _gutter = _span * _f / max(1.0 - _f, 0.05)
+    ax_set.barh(ys, set_sizes, height=0.52, left=[_gutter] * n, color=c0,
+                alpha=0.55, edgecolor="none", zorder=3)
     for y, v in zip(ys, set_sizes):
-        if v >= _smax * 0.12:
-            # 数值白字居柱内右端（柱足够长时）
-            ax_set.text(_smax * 0.04, y, str(v), va="center", ha="right",
+        # D-05 v2（AF80b）：内外分支按文本实际数据宽逐柱判定——固定 12% 阈值放行过
+        # 短柱（如 27/636）会让白字溢出柱外落白底半隐
+        _txt_data_w = (len(str(v)) * fs_s * 0.62 / _panel_px) * (_span + _gutter)
+        if v > _txt_data_w * 1.6 + _smax * 0.08:
+            # 数值白字居柱内右端（柱足够长时；锚在柱内 display 左侧、正文向柱内延伸）
+            ax_set.text(_gutter + _smax * 0.04, y, str(v), va="center", ha="right",
                         fontsize=fs_s, color="#FFFFFF", zorder=4)
         else:
-            # D-05：短柱时白字会落到柱外白底上不可见——改深色置于柱尖外侧
-            ax_set.text(v + _smax * 0.05, y, str(v), va="center", ha="right",
+            # 短柱：深色置于柱尖外侧
+            ax_set.text(_gutter + v + _smax * 0.05, y, str(v), va="center", ha="right",
                         fontsize=fs_s, color="#333333", zorder=4)
-    ax_set.set_xlim(_smax * 1.45, 0)
+    ax_set.set_xlim(_span + _gutter, 0)
+    # v8.2.4 AF80b：ax_set 在 ax_mat 之后绘制，白底会盖掉悬挂进本面板的集合名左段
+    # （7.2in 期刊版面下名称外悬更大，12in 探针不复现）——背景透明让跨轴文字可见
+    ax_set.set_facecolor("none")
     ax_set.set_ylim(-0.7, n - 0.3)
     ax_set.set_yticks([])
     ax_set.set_xticks([])
@@ -3872,8 +3929,8 @@ def gen_dumbbell(data, ax, theme, cjk_fp, **kwargs):
     elif sort_mode == "to":
         order = sorted(range(n), key=lambda i: (-tv[i], i))
 
-    c_from = theme["colors"][0]
-    c_to = theme["colors"][1 % len(theme["colors"])]
+    c_from = "#1874CD"  # v8.2.4 AF80：前后语义色固定（主题色序 nejm=[红,蓝]/lancet=[蓝,红] 曾致成对图语义互换）——对齐 volcano 上调暖橙/下调蓝的固定语义先例
+    c_to = "#D55E00"
     fs = theme["font_size"]
     fs_s = max(5.0, fs - 1.5)
     show_values = bool(data.get("show_values", False) or kwargs.get("show_values", False))
@@ -4567,13 +4624,19 @@ def gen_rcs(data, ax, theme, cjk_fp, **kwargs):
     ax.set_xlim(min(xs) - _xr, max(xs) + _xr)
     lo_all, hi_all = min(lo_s + [hline_at]), max(hi_s + [hline_at])
     _yr = (hi_all - lo_all) * 0.06 or 0.1
-    ax.set_ylim(lo_all - _yr, hi_all + _yr * 1.4)
     if log_y:
+        # v8.2.4 AF81b：对数轴 ylim 下限必须为正——线性式「下限−pad」会出负值
+        # （如 ci_lo=0.187、跨距大时 bottom=−0.73），log 轴遇非正域整轴视图崩坏
+        # （曲线呈贴顶平线；demo 数据恰巧 pad 后仍为正，v5.4 起未暴露）
+        _pos = [x for x in lo_s + e_s + [hline_at, hi_all] if x > 0]
+        _floor = (min(_pos) if _pos else 0.1) * 0.7
+        ax.set_ylim(max(lo_all - _yr, _floor), hi_all + _yr * 1.4)
         ax.set_yscale("log")
-        # 对数轴平实刻度（共享 helper，v5.5 起 subgroup 同用）
-        from matplotlib.ticker import ScalarFormatter, NullFormatter
+        # 对数轴平实刻度（AF81 纠正后的真·y 轴 helper）
         _plain_log_ticks_x(ax)
-        ax.yaxis.set_minor_formatter(NullFormatter())
+    else:
+        ax.set_ylim(lo_all - _yr, hi_all + _yr * 1.4)
+    _y0, _y1 = ax.get_ylim()
     # 参照线：水平（无效应）+ 竖直（参照值）
     ax.axhline(hline_at, color="#999999", lw=1.1, ls=(0, (5, 4)), zorder=2)
     handles = [plt.Line2D([], [], color=c_main, lw=1.8),
@@ -4587,9 +4650,13 @@ def gen_rcs(data, ax, theme, cjk_fp, **kwargs):
         handles.append(plt.Line2D([], [], color="#BBBBBB", lw=1.0, ls=(0, (3, 3))))
         lbls.append("参照值" if cjk_fp else "Reference")
     if bool(data.get("hist", True)):
+        # rug：对数轴用乘性带（负 y 在 log 轴不可见——AF81b 同源问题）
+        if log_y:
+            _rug_lo, _rug_hi = _y0 * 1.25, _y0 * 1.7
+        else:
+            _rug_lo, _rug_hi = _y0 + (_y1 - _y0) * 0.04, _y0 + (_y1 - _y0) * 0.12
         for v in xs:
-            ax.plot([v, v], [lo_all - _yr * 0.75, lo_all - _yr * 0.35],
-                    color="#AAAAAA", lw=0.9, zorder=2)
+            ax.plot([v, v], [_rug_lo, _rug_hi], color="#AAAAAA", lw=0.9, zorder=2)
     xl = str(data.get("x_label") or ("" if not cjk_fp else ""))
     yl = str(data.get("y_label") or ("比值（对数轴）" if cjk_fp and log_y else ""))
     if xl:
@@ -4662,12 +4729,19 @@ def validate_rcs(data):
 # ═══ v5.5：subgroup 亚组分析森林图（临床回归线，第 35 图型）═══
 
 def _plain_log_ticks_x(ax):
-    """_plain_log_ticks 的 y 轴变体（rcs 用）。"""
-    from matplotlib.ticker import LogLocator
-    _plain_log_ticks(ax)
+    """_plain_log_ticks 的 y 轴变体（rcs 用）。
+
+    v8.2.4 AF81 根修：历史版误委托 x 轴 helper——把 LogLocator/标量格式化装到
+    线性 x 轴上（x 刻度只剩 0.1 一类怪位），y 轴反而没拿到 ScalarFormatter
+    （刻度显示 10⁻¹ 科学记法）。纠正为真·y 轴配置。"""
+    from matplotlib.ticker import LogLocator, ScalarFormatter, NullFormatter
     ax.yaxis.set_major_locator(LogLocator(base=10.0,
                                           subs=(1.0, 1.5, 2.0, 3.0, 5.0, 7.0),
                                           numticks=100))
+    _sf = ScalarFormatter()
+    _sf.set_powerlimits((-3, 4))
+    ax.yaxis.set_major_formatter(_sf)
+    ax.yaxis.set_minor_formatter(NullFormatter())
 
 
 def _bold_fontprops(cjk_fp, fs):

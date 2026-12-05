@@ -249,11 +249,11 @@ CHART_NOTES = {
     "scatter": "scatter: JSON 或 CSV；groups 字段区分颜色；--no-trend 关闭趋势线。",
     "line": "line: JSON series 或多列 CSV；x 轴标签 JSON labels 或 CSV 首列；series 可带 errors 误差带。",
     "dual_axis": "dual_axis: 需要 JSON 含 left/right 两个 series 定义；CSV 不支持双轴。",
-    "box": "box: 箱线图；CSV 每列一分布，或 JSON datasets/series={组名: 数值数组}+labels 组名列表。",
+    "box": "box: 箱线图；CSV 每列一分布，或 JSON datasets/series={组名: 数值数组}+labels 组名列表；x_label/y_label 数据级轴标题可选（v8.2.4）。",
     "forest": "forest: meta 分析森林图；JSON estimates/ci_low/ci_high 必填，可选 weights/overall/heterogeneity/events。",
     "km": "km: Kaplan-Meier；groups={组名:[[时间,事件0/1],...]} 患者级原始数据（≥2 组自动 log-rank+风险表+中位生存）或 {组名:[[时间,生存率],...]} 预计算曲线（此形态跳过自动统计并提示）；可选 log_rank={\"p\":...}/risk_table/median_survival 直接提供。",
     "roc": "roc: ROC 曲线；JSON 需 scores/labels（可多曲线），diagonal=对角参照线，AUC 自动标注。",
-    "violin": "violin: 小提琴图；JSON datasets/series={组名: 数值数组}+labels 组名列表，或 CSV 每列一分布。",
+    "violin": "violin: 小提琴图；JSON datasets/series={组名: 数值数组}+labels 组名列表，或 CSV 每列一分布；x_label/y_label 数据级轴标题可选（v8.2.4）。",
     "composite": "composite: 多面板组合图；JSON panels 数组（每面板 type+data，可选 layout/span/pos/hero_panel 主面板索引/panel_labels），参考文档 §组合图。",
     "diagram": "diagram: 架构/流程图（CONSORT 式）；JSON blocks [{id,label,x,y,w,h,color,sublabel}]+arrows、background=light。",
     "flow": "flow: 语义流程图（v8.0 第 41 号图型；v8.0.6 形状/边型/泳道/mermaid 导入；v8.1.9 --to-mermaid 双向导出）——只给语义不给坐标：nodes=[{id,label,sublabel,color,shape}]+edges=[{from,to,label,dashed,thick,bidirectional,open,color}]、layout=chain|layered|snake(+columns)|swimlane(+lanes 多角色，v8.0.9 转正；TB 纵列+LR 横行带 v8.1.0)、direction=TB|LR、font_size 数据级字号、groups/annotations 可选；--from-mermaid 导入 / --to-mermaid 导出标准 mermaid 源；14 种语义形状（diamond 决策/cylinder 数据库/io 输入输出/hexagon 准备/terminal 起止/predefined 子流程/document/stored-data 等）；角色化配色（明度阶梯+终点唯一强调）；引擎自动布局+磁吸逐段箭头+回边 lane 绕行+标签避让+文本自适应+画布裁剪；legend=true|false 边样式图例（缺省混合样式自动，v8.1.0）；--flow-hops on 交叉处画跳线弧号（默认 off，v8.1.5）；--gate strict=三层 bbox 断言+面积占比闸（违规 exit 2）。",
@@ -272,7 +272,7 @@ CHART_NOTES = {
     "pca": "pca: PCA 得分图；JSON matrix（行=样本 列=特征），可选 groups（分组椭圆±2SD）与 "
            "feature_names（载荷箭头 top5）；默认标准化（相关矩阵），列上限 200。",
     "paired": "paired: 配对前后图；JSON before/after 或 series 恰好两项（等长）；"
-              "每受试者一条配对线，差值的配对检验（配对 t / Wilcoxon）请在统计部分报告。",
+              "每受试者一条配对线，差值的配对检验（配对 t / Wilcoxon）请在统计部分报告；y_label 数据级覆盖可选（默认「测量值」；x 轴=条件名不设 xlabel）。",
     "venn": "venn: 韦恩图（2~4 集合；4 集合为椭圆布局 v2.8）；JSON sets 为元素列表（自动求交并）或全部区域计数；"
             "默认等圆示意、区域数字精确；--area 按计数比例绘制（Euler，2 集合解析解/"
             "3 集合最优拟合）。",
@@ -283,8 +283,8 @@ CHART_NOTES = {
              "（默认 12，取 1~50）、sort=size|degree、min_size 过滤小交集；标题放 JSON "
              "title 字段；未展示交集只计入 stderr 事实行。",
     "raincloud": "raincloud: 雨云图（v4.9，第 27 号图型；分布三合一：KDE 半小提琴云+箱线五数概括+"
-                 "抖动原始点雨）；schema 同 violin；--stats 通用；jitter(0~0.3)/cloud_scale(0~2.0，0=藏云)；零方差/单点组云退化并告知。",
-    "slope": "slope: 斜率图（两时点/两组对比）；JSON items={名称:[前值,后值]}+left_label/right_label；--show-gap 标差值。",
+                 "抖动原始点雨）；schema 同 violin；x_label/y_label 数据级轴标题可选（v8.2.4）；--stats 通用；jitter(0~0.3)/cloud_scale(0~2.0，0=藏云)；零方差/单点组云退化并告知。",
+    "slope": "slope: 斜率图（两时点/两组对比）；JSON items={名称:[前值,后值]}+left_label/right_label；title 可选（子集展示时必须写明抽样口径，如『增量最大的 4 只（全组 16 只）』）；--show-gap 标差值。",
     "volcano": "volcano: 火山图；JSON log2fc+pvalue 两数组必填（names/fc_cut/p_cut/top/highlight_genes 可选）；highlight_genes 指定必标靶基因（加粗+描边突出，与 Top-N 合并并自动二维碰撞避让，v8.2.1）；阈值线与基因标注自动；轴标默认组学口径（log2 fold change / -log10 p-value），其他数据域可用 --xlabel/--ylabel 覆盖。",
     "rmst": "rmst: RMST 限制平均生存时间；JSON groups={臂名: [[时间,事件 0/1]...]} 恰好两臂（契约同 km）+time_unit 时间单位；--rmst-tau 指定 τ（缺省=最小最大随访之半，与 stderr 披露一致）；自动输出每臂 RMST(95%CI)+ΔRMST。",
     "labbe": "labbe: L'Abbé 图（Meta 四件套）；JSON studies=[{name,events_t,n_t,events_c,n_c}...]（2x2 四格，非 trials）；est_measure=RR/OR；气泡面积∝研究权重；合并线=DL 随机效应。",
@@ -336,11 +336,11 @@ DEMO_DATA = {
     "forest": {"labels": ["Smith 2023", "Tanaka 2023", "Brown 2022", "王明 2024"], "estimates": [0.72, 0.80, 0.75, 0.65], "ci_low": [0.55, 0.62, 0.56, 0.48], "ci_high": [0.94, 1.03, 1.00, 0.84], "overall": {"estimate": 0.73, "ci_low": 0.6, "ci_high": 0.88}},
     "km": {"groups": {"治疗组": [[0, 1], [6, 0.8], [12, 0.7], [18, 0.6], [24, 0.55]], "对照组": [[0, 1], [6, 0.9], [12, 0.75], [18, 0.6], [24, 0.45]]}, "log_rank": {"p": 0.03}, "x_label": "随访时间（月）", "y_label": "生存概率"},
     "roc": {"curves": [{"fpr": [0.0, 0.1, 0.2, 0.4, 0.6, 1.0], "tpr": [0.0, 0.6, 0.8, 0.9, 0.95, 1.0], "label": "模型A", "auc": 0.92}, {"fpr": [0.0, 0.2, 0.4, 0.6, 0.8, 1.0], "tpr": [0.0, 0.4, 0.6, 0.75, 0.85, 1.0], "label": "模型B", "auc": 0.85}], "x_label": "假阳性率", "y_label": "真阳性率"},
-    "violin": {"datasets": {"组A": [1.2, 2.3, 2.1, 3.0, 2.8, 3.5], "组B": [2.0, 2.4, 3.1, 3.8, 4.2, 4.0], "组C": [3.0, 3.2, 3.8, 4.5, 4.8, 5.2]}},
-    "box": {"datasets": {"组A": [1.2, 2.3, 2.1, 3.0, 2.8, 3.5], "组B": [2.0, 2.4, 3.1, 3.8, 4.2, 4.0]}},
-    "slope": {"left_label": "基线", "right_label": "12 周", "items": {"药物A": [72, 85], "药物B": [65, 61], "对照": [70, 71]}},
+    "violin": {"datasets": {"组A": [1.2, 2.3, 2.1, 3.0, 2.8, 3.5], "组B": [2.0, 2.4, 3.1, 3.8, 4.2, 4.0], "组C": [3.0, 3.2, 3.8, 4.5, 4.8, 5.2]}, "y_label": "测量值"},
+    "box": {"datasets": {"组A": [1.2, 2.3, 2.1, 3.0, 2.8, 3.5], "组B": [2.0, 2.4, 3.1, 3.8, 4.2, 4.0]}, "y_label": "测量值"},
+    "slope": {"left_label": "基线", "right_label": "12 周", "title": "两药与对照组 12 周对比", "items": {"药物A": [72, 85], "药物B": [65, 61], "对照": [70, 71]}},
     "volcano": {"log2fc": [-2.3, -1.4, -1.1, -0.4, 0.2, 0.6, 1.2, 1.6, 2.4], "pvalue": [3e-4, 0.012, 0.04, 0.5, 0.8, 0.3, 0.02, 3e-5, 8e-7], "names": ["SLC6A4", "MAOA", "FKBP5", "NR3C1", "CRH", "AVP", "BDNF", "COMT", "HTR1A"]},
-    "raincloud": {"labels": ["活动期", "低活动", "对照"], "datasets": {"活动期": [12.1, 14.2, 15.8, 13.4, 16.1, 12.9, 14.8, 13.9], "低活动": [6.2, 7.1, 5.8, 6.9, 7.5, 6.4, 5.5, 7.0], "对照": [3.1, 2.8, 3.5, 3.0, 2.6, 3.3, 3.2, 2.9]}},
+    "raincloud": {"labels": ["活动期", "低活动", "对照"], "y_label": "测量值", "datasets": {"活动期": [12.1, 14.2, 15.8, 13.4, 16.1, 12.9, 14.8, 13.9], "低活动": [6.2, 7.1, 5.8, 6.9, 7.5, 6.4, 5.5, 7.0], "对照": [3.1, 2.8, 3.5, 3.0, 2.6, 3.3, 3.2, 2.9]}},
     "upset": {"title": "五组学平台差异基因交集", "sets": {
         "转录组": ["TP53", "KRAS", "EGFR", "BRCA1", "MYC", "PTEN", "NRAS", "PIK3CA", "ALK"], "蛋白组": ["TP53", "EGFR", "MYC", "AKT1", "KRAS", "ERBB2", "PTEN"],
         "甲基化": ["TP53", "BRCA1", "CDKN2A", "MGMT", "PTEN", "RB1"], "eQTL": ["KRAS", "PIK3CA", "PTEN", "AKT1", "MAP2K1", "EGFR"], "GWAS": ["TP53", "BRCA1", "ERBB2", "ATM", "CHEK2", "PALB2"]}},
@@ -368,7 +368,7 @@ DEMO_DATA = {
         {"name": "PD-L1 表达", "p_interaction": 0.03, "levels": [
             {"name": "TPS≥50%", "n": 84, "est": 0.55, "ci_low": 0.39, "ci_high": 0.78, "p": 0.001}, {"name": "TPS<50%", "n": 134, "est": 0.86, "ci_low": 0.67, "ci_high": 1.10, "p": 0.23}]}],
         "overall": {"n": 218, "est": 0.75, "ci_low": 0.61, "ci_high": 0.92, "p": 0.007}, "est_label": "HR", "x_label": "PFS HR（免疫治疗 vs 化疗）"},  # subgroup 已带 x_label
-    "ridgeline": {"labels": ["基线", "4周", "8周", "12周"], "overlap": 0.55,
+    "ridgeline": {"labels": ["基线", "4周", "8周", "12周"], "overlap": 0.55, "x_label": "测量值", "y_label": "组别",
                   "datasets": {"基线": [42, 48, 52, 55, 58, 60, 63, 65, 68, 72, 78, 85, 42, 50, 56, 61, 66, 70, 74, 80], "4周": [28, 33, 38, 41, 45, 48, 52, 55, 58, 62, 68, 30, 36, 43, 49, 54, 60, 65], "8周": [18, 22, 26, 30, 33, 37, 41, 45, 49, 54, 20, 25, 31, 39, 47, 52], "12周": [12, 15, 19, 23, 27, 31, 36, 41, 46, 14, 18, 24, 33, 43]}},
     "waterfall": {"change": [-72.4, -65.1, -58.9, -52.0, -41.8, -32.1, -24.5, -15.2, -8.9, -3.4, 0.8, 12.6, 25.3, 41.7, 52.0],
                    "names": [f"P{i:03d}" for i in range(1, 16)],

@@ -787,7 +787,7 @@ def gen_paired(data, ax, theme, cjk_fp, **kwargs):
         raise ValueError("paired: 含非数值/NaN")
 
     n = len(a)
-    c_a = theme["colors"][0]; c_b = theme["colors"][1 % len(theme["colors"])]
+    c_a = "#1874CD"; c_b = "#D55E00"  # v8.2.4 AF80：前后语义色固定（与 dumbbell 同修——主题色序相反曾致成对图 before/after 语义跨主题互换）
     for i in range(n):
         ax.plot([0, 1], [a[i], b[i]], color="#B9B9B9", lw=1.1, zorder=2,
                 marker="o", markersize=4, markerfacecolor="white",
@@ -826,7 +826,10 @@ def gen_paired(data, ax, theme, cjk_fp, **kwargs):
                     fontsize=max(7, theme["font_size"]), color="#333333", zorder=6)
             ax.set_ylim(top=yi + span * 0.7)
             _warn(f"paired: {name_b} vs {name_a}：{method}，p={p:.4g} → {stars}")
-    ax.set_ylabel("测量值")
+    # v8.2.4 AF83：数据级 y_label 覆盖（默认「测量值」；x 轴是条件名不设 xlabel）
+    _yl = str(data.get("y_label", "") or "测量值")
+    ax.set_ylabel(_yl, fontsize=theme["font_size"],
+                  fontproperties=_fp(cjk_fp, _yl))
     ax.legend(fontsize=theme["font_size"] - 1, loc="best", framealpha=0.9,
               prop=_fp(cjk_fp, name_a + name_b))
     return None
@@ -1490,8 +1493,17 @@ def gen_venn(data, ax, theme, cjk_fp, **kwargs):
                                          edgecolor="#333333", linewidth=1.4,
                                          alpha=0.42, zorder=2))
             lx, ly = label_pos[i]
-            ax.annotate(k, (cx + lx * 1.15, cy + ly * 1.15), fontsize=fs,
-                        fontweight="bold", ha="center", va="center",
+            # v8.2.4 AF78：名称锚点改到圈外缘并沿向外方向延伸（ha 随偏移方向）——
+            # 原居中锚点让长标签向圆心侧滑进区域计数（"血糖升高 (Glu≥140)" 与 10 实撞，
+            # 0.136 轴距对文本宽度脆弱）
+            if lx > 0.05:
+                _nx, _ha = cx + r + 0.015, "left"
+            elif lx < -0.05:
+                _nx, _ha = cx - r - 0.015, "right"
+            else:
+                _nx, _ha = cx + lx * 1.15, "center"
+            ax.annotate(k, (_nx, cy + ly), fontsize=fs,
+                        fontweight="bold", ha=_ha, va="center",
                         fontproperties=_fp(cjk_fp, k), color="#333333", zorder=5)
         for region, cnt in regions.items():
             lx, ly = label_xy[region]
@@ -1500,7 +1512,12 @@ def gen_venn(data, ax, theme, cjk_fp, **kwargs):
                         zorder=6)
     total = sum(regions.values())
     # v4.6：n 消歧义——单写数字易误读为样本量，明示"并集元素总数"
-    if not data.get("title"):
+    _ttl = str(data.get("title", "") or "")
+    if _ttl:
+        # v8.2.4 AF78：自定义标题此前被静默丢弃（只在无 title 时渲染自动标题）——补渲染
+        ax.set_title(_ttl, fontsize=fs + 0.5, fontweight="bold",
+                     fontproperties=_fp(cjk_fp, _ttl))
+    else:
         _has_cjk_txt = any(any("\u4e00" <= ch <= "\u9fff" for ch in str(s)) for s in (sets or {}).keys())
         _vn = f"共 {total} 项（并集元素数）" if _has_cjk_txt else f"n = {total} (union of set elements)"
         ax.set_title(_vn)

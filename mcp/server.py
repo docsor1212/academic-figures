@@ -176,7 +176,7 @@ def _templates_dir():
     return None
 
 
-def query_case_impl(chart: str = "", keyword: str = "", limit: int = 8) -> dict:
+def query_case_impl(chart: str = "", keyword: str = "", limit: int = 8, journal: str = "") -> dict:
     """v8.2.2：科研绘图案例检索（PlotCase 式「参考案例+解读」能力，案例=随包场景模板）。
 
     chart=图型名过滤（留空=全部）；keyword=在标题/_note/_insight 中做子串匹配（大小写不敏感）；
@@ -188,6 +188,7 @@ def query_case_impl(chart: str = "", keyword: str = "", limit: int = 8) -> dict:
     limit = max(1, min(int(limit or 8), 58))
     chart_key = (chart or "").strip().lower()
     kw = (keyword or "").strip().lower()
+    jr = (journal or "").strip().lower()  # v8.2.4：按期刊过滤（匹配案例命令中的 --journal 值）
     cases = []
     for fn in sorted(os.listdir(tdir)):
         if not fn.endswith(".json"):
@@ -201,7 +202,10 @@ def query_case_impl(chart: str = "", keyword: str = "", limit: int = 8) -> dict:
         if chart_key and chart_key not in (ctype, fn.lower()):
             continue
         blob = " ".join(str(d.get(k, "")) for k in ("title", "_note", "_insight")).lower()
+        cmd_l = str(d.get("_command", "")).lower()
         if kw and kw not in blob and kw not in fn.lower():
+            continue
+        if jr and f"--journal {jr}" not in cmd_l:
             continue
         cases.append({
             "template": fn[:-5],
@@ -365,11 +369,12 @@ if _MCP_OK:
         return query_capability_impl(chart)
 
     @mcp.tool
-    def query_case(chart: str = "", keyword: str = "", limit: int = 8) -> dict:
+    def query_case(chart: str = "", keyword: str = "", limit: int = 8, journal: str = "") -> dict:
         """科研绘图案例检索（省时省 Token：直接参考高质量案例+解读，替代盲试）。
         chart=图型名过滤（如 "km"/"flow"）；keyword=场景关键词（如 "生存"/"富集"/"CONSORT"，
-        匹配标题/说明/解读）；返回每案例的可运行命令+解读（何时用/误用警示/要点）。"""
-        return query_case_impl(chart, keyword, limit)
+        匹配标题/说明/解读）；journal=期刊预设名过滤（如 "nejm"/"lancet"，匹配案例命令）；
+        返回每案例的可运行命令+解读（何时用/误用警示/要点）。"""
+        return query_case_impl(chart, keyword, limit, journal)
 
     @mcp.resource("capability://matrix")
     def capability_matrix() -> dict:
