@@ -826,7 +826,10 @@ def gen_paired(data, ax, theme, cjk_fp, **kwargs):
                     fontsize=max(7, theme["font_size"]), color="#333333", zorder=6)
             ax.set_ylim(top=yi + span * 0.7)
             _warn(f"paired: {name_b} vs {name_a}：{method}，p={p:.4g} → {stars}")
-    ax.set_ylabel("测量值")
+    # v8.2.4 AF83：数据级 y_label 覆盖（默认「测量值」；x 轴是条件名不设 xlabel）
+    _yl = str(data.get("y_label", "") or "测量值")
+    ax.set_ylabel(_yl, fontsize=theme["font_size"],
+                  fontproperties=_fp(cjk_fp, _yl))
     ax.legend(fontsize=theme["font_size"] - 1, loc="best", framealpha=0.9,
               prop=_fp(cjk_fp, name_a + name_b))
     return None
