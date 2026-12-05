@@ -9,16 +9,16 @@
    "sha256": "dd24dcfc68baa50af877212e42eff1c4b42845a20eb82a0e57220a556041a101"
   },
   "references/case-gallery.md": {
-   "bytes": 47793,
-   "sha256": "24bf0ac9643fe32a29103b658f5211262cb19f611b2859c2276e5a00be03cca5"
+   "bytes": 52634,
+   "sha256": "7d4a8019fe8597c1b0dc6f35ce823522d8818f45d42c434e87520a4b71f4865d"
   },
   "references/changelog-full.md": {
-   "bytes": 175269,
-   "sha256": "34243f9355649c1ace4350cbbb460307bd48f112a177efa56eb2c00f7300b46a"
+   "bytes": 176560,
+   "sha256": "e1d3dc42fece2c27caa9b702efa53e88d3983fbac5f94ae83b023e588130f8f1"
   },
   "references/changelog.md": {
-   "bytes": 29412,
-   "sha256": "e21de6df4dd5d76b3f850a01b709bea692619ea2a05deaed1c0ae49d50fca34e"
+   "bytes": 29665,
+   "sha256": "c80d06729ea0c3f418ec8b8553150807c80c8d0eaef200fcd450750c8563e895"
   },
   "references/cheatsheet.md": {
    "bytes": 6961,
