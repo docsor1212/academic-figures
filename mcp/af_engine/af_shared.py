@@ -272,7 +272,7 @@ CHART_NOTES = {
     "pca": "pca: PCA 得分图；JSON matrix（行=样本 列=特征），可选 groups（分组椭圆±2SD）与 "
            "feature_names（载荷箭头 top5）；默认标准化（相关矩阵），列上限 200。",
     "paired": "paired: 配对前后图；JSON before/after 或 series 恰好两项（等长）；"
-              "每受试者一条配对线，差值的配对检验（配对 t / Wilcoxon）请在统计部分报告。",
+              "每受试者一条配对线，差值的配对检验（配对 t / Wilcoxon）请在统计部分报告；y_label 数据级覆盖可选（默认「测量值」；x 轴=条件名不设 xlabel）。",
     "venn": "venn: 韦恩图（2~4 集合；4 集合为椭圆布局 v2.8）；JSON sets 为元素列表（自动求交并）或全部区域计数；"
             "默认等圆示意、区域数字精确；--area 按计数比例绘制（Euler，2 集合解析解/"
             "3 集合最优拟合）。",
