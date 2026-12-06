@@ -192,7 +192,7 @@ _INLINE_DATA_RE = re.compile(r"^\s*[^=,]+=[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?(\s*,\s
 
 
 def parse_inline_data(path):
-    """v7.7.2 AF1：--data inline 简写 "A=10,B=8,C=5" → 单系列 bar 数据 dict。
+    """v7.7.2 AF1：--data inline 简写 "A=10,B=8,C=5" → 单系列） bar 数据 dict。
 
     规则收紧=整体匹配「名称=数值(,名称=数值)*」才当 inline（数值=严格十进制/
     科学计数，正则字符类不含点号乱序），不匹配返回 None（调用方走原文件路径，
@@ -241,20 +241,20 @@ def hero_panel_mode(data, panels):
 
 
 CHART_NOTES = {
-    "bar": "bar/hbar: JSON 或 CSV 均可；CSV 首列为 X 标签；labels+datasets/series+可选 significance 显著性列。inline 简写：-d \"A=10,B=8\" 免文件（单系列）。误差棒：JSON errors 字段，或 CSV 后缀列（weight_sd/weight_se 等 v6.0+ 自动配对）。单系列竖向 bar 默认竞技场风格（冠军=最高柱；负面指标 --arena off）；基准榜单场景推荐 --style sketch 手绘风。--hatch 斜纹适合打印/黑白场景。",
-    "grouped_bar": "同 bar（labels 类别+datasets/series 多系列自动分组，可选 errors 误差棒/significance 列）；--show-ratio 显示比值标注。",
-    "hbar": "同 bar（horizontal）；labels+datasets/series（可选 errors 误差棒）。标签过长时 horizontal 模式更合适。",
-    "stacked_bar": "stacked_bar: 构成比堆叠；JSON percentage=true 归一化为 100%，show_total 显示合计柱；CSV 每列为一个 series。",
+    "bar": "bar/hbar: JSON 或 CSV 均可；CSV 首列为 X 标签；labels+datasets/series+可选 significance 显著性列。inline 简写：-d \"A=10,B=8\" 免文件（单系列）。误差棒：JSON errors 字段，或 CSV 后缀列（weight_sd/weight_se 等 v6.0+ 自动配对）。x_label/y_label 数据级轴标题可选（v8.2.5，bar 族横竖两态同契约）。单系列竖向 bar 默认竞技场风格（冠军=最高柱；负面指标 --arena off）；基准榜单场景推荐 --style sketch 手绘风。--hatch 斜纹适合打印/黑白场景。",
+    "grouped_bar": "同 bar（labels 类别+datasets/series 多系列自动分组，可选 errors 误差棒/significance 列）；--show-ratio 显示比值标注；y_label 轴标题可选。",
+    "hbar": "同 bar（horizontal）；labels+datasets/series（可选 errors 误差棒），x_label（数值轴）等轴标题可选。标签过长时 horizontal 模式更合适。",
+    "stacked_bar": "stacked_bar: 构成比堆叠；JSON percentage=true 归一化为 100%，show_total 显示合计柱，x_label/y_label 轴标题可选；CSV 每列为一个 series。",
     "heatmap": "heatmap: JSON matrix 必填+row_labels/col_labels（行列标签）+cbar_label（色标标题）；--cmap/--vmin/--vmax/--annot/--cell-edge/--discrete；大矩阵建议 PNG/SVG。",
-    "scatter": "scatter: JSON 或 CSV；groups 字段区分颜色；--no-trend 关闭趋势线。",
-    "line": "line: JSON series 或多列 CSV；x 轴标签 JSON labels 或 CSV 首列；series 可带 errors 误差带。",
+    "scatter": "scatter: JSON 或 CSV；groups 字段区分颜色；--no-trend 关闭趋势线；x_label/y_label 数据级轴标题可选（v8.2.5）。",
+    "line": "line: JSON series 或多列 CSV；x 轴标签 JSON labels 或 CSV 首列；series 可带 errors 误差带；y_label/x_label 轴标题可选。",
     "dual_axis": "dual_axis: 需要 JSON 含 left/right 两个 series 定义；CSV 不支持双轴。",
     "box": "box: 箱线图；CSV 每列一分布，或 JSON datasets/series={组名: 数值数组}+labels 组名列表；x_label/y_label 数据级轴标题可选（v8.2.4）。",
     "forest": "forest: meta 分析森林图；JSON estimates/ci_low/ci_high 必填，可选 weights/overall/heterogeneity/events。",
     "km": "km: Kaplan-Meier；groups={组名:[[时间,事件0/1],...]} 患者级原始数据（≥2 组自动 log-rank+风险表+中位生存）或 {组名:[[时间,生存率],...]} 预计算曲线（此形态跳过自动统计并提示）；可选 log_rank={\"p\":...}/risk_table/median_survival 直接提供。",
     "roc": "roc: ROC 曲线；JSON 需 scores/labels（可多曲线），diagonal=对角参照线，AUC 自动标注。",
     "violin": "violin: 小提琴图；JSON datasets/series={组名: 数值数组}+labels 组名列表，或 CSV 每列一分布；x_label/y_label 数据级轴标题可选（v8.2.4）。",
-    "composite": "composite: 多面板组合图；JSON panels 数组（每面板 type+data，可选 layout/span/pos/hero_panel 主面板索引/panel_labels），参考文档 §组合图。",
+    "composite": "composite: 多面板组合图；JSON panels 数组（每面板 type+data，可选 layout/span/pos/hero_panel 主面板索引/panel_labels/suptitle 总标题），参考文档 §组合图。",
     "diagram": "diagram: 架构/流程图（CONSORT 式）；JSON blocks [{id,label,x,y,w,h,color,sublabel}]+arrows、background=light。",
     "flow": "flow: 语义流程图（v8.0 第 41 号图型；v8.0.6 形状/边型/泳道/mermaid 导入；v8.1.9 --to-mermaid 双向导出）——只给语义不给坐标：nodes=[{id,label,sublabel,color,shape}]+edges=[{from,to,label,dashed,thick,bidirectional,open,color}]、layout=chain|layered|snake(+columns)|swimlane(+lanes 多角色，v8.0.9 转正；TB 纵列+LR 横行带 v8.1.0)、direction=TB|LR、font_size 数据级字号、groups/annotations 可选；--from-mermaid 导入 / --to-mermaid 导出标准 mermaid 源；14 种语义形状（diamond 决策/cylinder 数据库/io 输入输出/hexagon 准备/terminal 起止/predefined 子流程/document/stored-data 等）；角色化配色（明度阶梯+终点唯一强调）；引擎自动布局+磁吸逐段箭头+回边 lane 绕行+标签避让+文本自适应+画布裁剪；legend=true|false 边样式图例（缺省混合样式自动，v8.1.0）；--flow-hops on 交叉处画跳线弧号（默认 off，v8.1.5）；--gate strict=三层 bbox 断言+面积占比闸（违规 exit 2）。",
     "lollipop": "lollipop: 棒棒糖图（v8.2.0 第 42 号图型）——基线细杆+端点圆的排序数值展示（阅读密度优于等价条形图）；"
@@ -269,8 +269,8 @@ CHART_NOTES = {
               "自动 DL 随机效应合并线+95% 伪置信漏斗；--egger 加不对称回归线（<5 研究警告）。",
     "bland_altman": "bland_altman: 一致性分析；JSON methods 恰好两项系列或 a/b 数组；"
                     "自动均值差线与 ±1.96SD 一致性界线。",
-    "pca": "pca: PCA 得分图；JSON matrix（行=样本 列=特征），可选 groups（分组椭圆±2SD）与 "
-           "feature_names（载荷箭头 top5）；默认标准化（相关矩阵），列上限 200。",
+    "pca": "pca: PCA 得分图；JSON matrix（行=样本 列=特征），可选 groups（分组椭圆±2SD）、"
+           "row_labels（逐样本名）与 feature_names（载荷箭头 top5）；默认标准化（相关矩阵），列上限 200。",
     "paired": "paired: 配对前后图；JSON before/after 或 series 恰好两项（等长）；"
               "每受试者一条配对线，差值的配对检验（配对 t / Wilcoxon）请在统计部分报告；y_label 数据级覆盖可选（默认「测量值」；x 轴=条件名不设 xlabel）。",
     "venn": "venn: 韦恩图（2~4 集合；4 集合为椭圆布局 v2.8）；JSON sets 为元素列表（自动求交并）或全部区域计数；"
@@ -317,7 +317,7 @@ CHART_NOTES = {
                "ongoing 端部箭头（持续中）、ref_lines 地标虚线；sort=duration|input。",
     "waterfall": "waterfall: 肿瘤缓解瀑布图（v4.8，第 26 号图型；每例自基线最佳变化%）；"
                  "JSON change 必填（缩小为负）、names/group 可选（RECIST 类别着色+图例）、"
-                 "pr_cut=-30/pd_cut=20 阈值虚线、sort=desc|input；--show-values 柱端数值；"
+                 "pr_cut=-30/pd_cut=20 阈值虚线（仅无 group 分桶模式绘制）、sort=desc|input、y_label 可选；--show-values 柱端数值；"
                  "着色未给 group 时按阈值分桶（缓解蓝/稳定灰/进展橙）。",
     "galbraith": "galbraith: Galbraith 径向图（Meta 异质性，漏斗图姊妹图）；JSON 同 funnel（studies name/effect/se，效应取 log 值）；est_label=OR/HR/RR 默认画效应量弧线，MD/SMD 自动关；stderr 报固定效应 b/DL 合并/I²/离群名单。",
     "rob": "rob: 偏倚风险交通灯图（v6.1，第 39 号图型；robvis 同款）；JSON 需 studies=[{name, judgements:{域: 判定}}]（2~50 项，判定 Low/Some concerns/High/No information 中英均可），domains 可选（缺省取自首研究键序），weights 可选各域摘要权重；Overall 列只入网格不入摘要；stderr 报各域加权占比。真实示例 examples/realworld/evidence_rob2_metformin.json。",

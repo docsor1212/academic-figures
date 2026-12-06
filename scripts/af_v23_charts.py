@@ -720,22 +720,29 @@ def gen_pca(data, ax, theme, cjk_fp, **kwargs):
                     ha="center", va="center"))
                 _anchors.append((scores[i, 0], scores[i, 1]))
 
-    # 载荷箭头 top5（|PC1|+|PC2|）
-    loadings = Vt[:2, :].T
-    imp = np.abs(loadings).sum(axis=1)
+    # 载荷箭头 top5（|PC1|+|PC2|）——v8.2.5 AF85：改得分-相关缩放（相关圆双标图惯例）
+    # corr(feature,PCk)=v_kj·s_k/√(n−1)：方向随各 PC 方差拉伸；原版用原始 Vt 方向角，
+    # 强主导 PC1 数据（iris PC1=73%）把近水平相关向量画歪约 45°。各向同性缩放保角度。
+    n_s = max(Xc.shape[0] - 1, 1)
+    corr_load = np.column_stack((Vt[0, :] * S[0], Vt[1, :] * S[1])) / np.sqrt(n_s)
+    imp = np.abs(corr_load).sum(axis=1)
     top_idx = np.argsort(imp)[::-1][:5]
-    scale_l = np.abs(scores[:, :2]).max() * 0.42 / max(imp[top_idx].max(), 1e-12)
     import matplotlib.patches as _mpatches
     _sx = float(np.ptp(scores[:, 0])) or 1.0
     _sy = float(np.ptp(scores[:, 1])) or 1.0
     _ac = theme["colors"][-1]  # v7.9.1 AF33：载荷箭头色入主题（原硬编码琥珀不随 --theme）
-    for idx in top_idx:
-        lx, ly = loadings[idx, 0] * scale_l, loadings[idx, 1] * scale_l
+    scale_l = 0.42 * max(_sx, _sy) / max(np.abs(corr_load[top_idx]).max(), 1e-12)
+    for _li, idx in enumerate(top_idx):
+        lx, ly = corr_load[idx, 0] * scale_l, corr_load[idx, 1] * scale_l
         ax.add_patch(_mpatches.FancyArrowPatch(
-            (0, 0), (lx, ly), arrowstyle="->", mutation_scale=14,
+            (0, 0), (lx, ly), arrowstyle="->", mutation_scale=16,
             color=_ac, lw=1.3, zorder=5, shrinkA=0, shrinkB=0))
+        # 近共线向量（PL/PW 类）标签沿箭头方向逐个错位，锚定箭头端点
+        _off = 0.014 + 0.020 * _li
+        _norm = _m.hypot(lx, ly) or 1.0
         label_texts.append(ax.text(
-            lx + _sx * 0.012, ly + _sy * 0.012, feature_names[idx],
+            lx + lx / _norm * _sx * _off, ly + ly / _norm * _sy * _off,
+            feature_names[idx],
             fontsize=max(6, theme["font_size"] - 2), color=_ac,
             fontproperties=_fp(cjk_fp, feature_names[idx]), zorder=7,
             ha="left", va="bottom"))

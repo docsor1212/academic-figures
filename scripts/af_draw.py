@@ -559,6 +559,16 @@ def gen_bar(data, ax, theme, cjk_fp, **kwargs):
                            rotation=rotation, ha='right' if rotation else 'center',
                            fontproperties=cjk_fp if cjk_fp and any(has_cjk(l) for l in labels) else None)
 
+    # v8.2.5 AF84：数据级轴标题（提供才生效；bar 族横竖两态同契约）
+    _xl = str(data.get("x_label", "") or "")
+    _yl = str(data.get("y_label", "") or "")
+    if _xl:
+        ax.set_xlabel(_xl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_xl) else None)
+    if _yl:
+        ax.set_ylabel(_yl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_yl) else None)
+
 
 def gen_heatmap(data, ax, theme, cjk_fp, **kwargs):
     """Heatmap with text annotations."""
@@ -732,6 +742,16 @@ def gen_scatter(data, ax, theme, cjk_fp, **kwargs):
 
     ax.xaxis.grid(True, alpha=theme["grid_alpha"], linestyle='--')
 
+    # v8.2.5 AF84：数据级轴标题（提供才生效；bar 族横竖两态同契约）
+    _xl = str(data.get("x_label", "") or "")
+    _yl = str(data.get("y_label", "") or "")
+    if _xl:
+        ax.set_xlabel(_xl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_xl) else None)
+    if _yl:
+        ax.set_ylabel(_yl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_yl) else None)
+
 
 def gen_line(data, ax, theme, cjk_fp, **kwargs):
     """Line chart with optional error bands."""
@@ -795,6 +815,16 @@ def gen_line(data, ax, theme, cjk_fp, **kwargs):
         ax.set_xticklabels(labels, fontsize=theme["font_size"] - 1,
                            rotation=rot, ha='right' if rot else 'center',
                            fontproperties=cjk_fp if use_cjk else None)
+    # v8.2.5 AF84b：数据级轴标题（提供才生效；line 数值/类目两态同契约）
+    _xl = str(data.get("x_label", "") or "")
+    _yl = str(data.get("y_label", "") or "")
+    if _xl:
+        ax.set_xlabel(_xl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_xl) else None)
+    if _yl:
+        ax.set_ylabel(_yl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_yl) else None)
+
 
 
 def gen_box(data, ax, theme, cjk_fp, **kwargs):
@@ -1063,8 +1093,10 @@ def gen_violin(data, ax, theme, cjk_fp, **kwargs):
 
 def _km_note_box(ax, text, cjk_fp=None):
     """KM 右上角注释框（log-rank/中位生存）：实测宽度自适应字号，
-    保证不越出坐标区、不压 y 轴刻度；不透明底+高 zorder 防曲线横穿文字。"""
-    fs = 8.0
+    保证不越出坐标区、不压 y 轴刻度。v8.2.5 AF88：底框改半透明（α=0.82——
+    不透明白底在组合面板小图里盖住大段曲线，89 号实锤），窄面板起始字号下调。"""
+    _ax_w_in = ax.get_position().width * ax.figure.get_figwidth()
+    fs = 7.0 if _ax_w_in < 3.5 else 8.0
     t = None
     for _ in range(7):
         if t is not None:
@@ -1072,7 +1104,7 @@ def _km_note_box(ax, text, cjk_fp=None):
         t = ax.text(0.97, 0.96, text, transform=ax.transAxes, ha="right", va="top",
                     fontsize=fs, fontstyle="italic", color="#333333", zorder=6,
                     fontproperties=cjk_fp if (cjk_fp and has_cjk(text)) else None,
-                    bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=1.0,
+                    bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.82,
                               edgecolor="lightgray"))
         fig = ax.figure
         fig.canvas.draw()
@@ -1541,7 +1573,7 @@ def gen_stacked_bar(data, ax, theme, cjk_fp, **kwargs):
         totals = sum(np.array(s, dtype=float) for s in series.values())
         for j, (v, total) in enumerate(zip(vals, totals)):
             if total > 0 and v / total > 0.05:  # only label segments > 5%
-                ax.text(x[j], bottoms[j] + v / 2, f'{v:.1f}' if not percentage else f'{v/total*100:.1f}%',
+                ax.text(x[j], bottoms[j] + v / 2, (f'{v:g}' if float(v).is_integer() else f'{v:.1f}') if not percentage else f'{v/total*100:.1f}%',
                         ha='center', va='center', fontsize=7, color='white', fontweight='bold',
                         zorder=3)
 
@@ -1557,6 +1589,16 @@ def gen_stacked_bar(data, ax, theme, cjk_fp, **kwargs):
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontsize=theme["font_size"] - 1,
                        fontproperties=cjk_fp if cjk_fp and any(has_cjk(l) for l in labels) else None)
+
+    # v8.2.5 AF84：数据级轴标题（提供才生效；bar 族横竖两态同契约）
+    _xl = str(data.get("x_label", "") or "")
+    _yl = str(data.get("y_label", "") or "")
+    if _xl:
+        ax.set_xlabel(_xl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_xl) else None)
+    if _yl:
+        ax.set_ylabel(_yl, fontsize=theme["font_size"],
+                      fontproperties=cjk_fp if cjk_fp and has_cjk(_yl) else None)
 
     if percentage:
         ax.set_ylim(0, max(bottoms) * 1.1)
@@ -2177,19 +2219,21 @@ def gen_upset(data, ax, theme, cjk_fp, **kwargs):
     set_sizes = [len(member[nm]) for nm in names]
     ys = [row_of[nm] for nm in names]
     _smax = max(set_sizes)
-    # v8.2.5 AF79：集合名 y 轴标签悬挂在 ax_mat 左侧、压进本面板压住短柱基部——
-    # 先量最宽名称的排印宽度，右移条基（left=沟宽）让名称与柱/计数各有其位
+    # v8.2.5 AF79v3：渲染时实测集合名悬挂最左缘（期刊窄版面下名带估算欠额会侵
+    # 入本面板——84 号实锤「kid27ney」），条基=名称最左缘−pad 精确让位；span 收窄
+    # 1.45→1.12 让条占满余下面板（原版条面板近空的另一因）
     _fig = ax_set.figure
     _fig.canvas.draw()
-    _renderer = _fig.canvas.get_renderer()
-    _name_px = max([t.get_window_extent(renderer=_renderer).width
-                    for t in ax_mat.get_yticklabels()] or [0])
-    _panel_px = max(ax_set.get_window_extent(renderer=_renderer).width, 1.0)
-    _span = _smax * 1.45
-    # 沟宽换算：名称占面板比例 f → 条基左移量 = span·f/(1-f)（f/(panel) 首版欠额，
-    # 名称仍压柱；除以剩余空间份额才真正让位）
-    _f = min(_name_px * 1.08 + fs_s * 2.2, 0.72 * _panel_px) / _panel_px
-    _gutter = _span * _f / max(1.0 - _f, 0.05)
+    _ren = _fig.canvas.get_renderer()
+    _bb = ax_set.get_window_extent(renderer=_ren)
+    _name_x0 = min([t.get_window_extent(renderer=_ren).x0
+                    for t in ax_mat.get_yticklabels() if t.get_text()] or [_bb.x1])
+    _span = _smax * 1.12
+    _pad_px = fs_s * 1.6
+    _base_px = max(_bb.x0, min(_name_x0 - _pad_px, _bb.x1))
+    # 闭合解：条基 data 值自身占 xlim 份额——gutter = span·(x1−base)/(base−x0)
+    _gutter = _span * (_bb.x1 - _base_px) / max(_base_px - _bb.x0, 1.0)
+    _panel_px = max(_bb.width, 1.0)
     ax_set.barh(ys, set_sizes, height=0.52, left=[_gutter] * n, color=c0,
                 alpha=0.55, edgecolor="none", zorder=3)
     for y, v in zip(ys, set_sizes):
@@ -2391,12 +2435,15 @@ def gen_waterfall(data, ax, theme, cjk_fp, **kwargs):
                     ha="center", va="bottom" if v >= 0 else "top",
                     fontsize=fs_s, color="#333333")
 
-    # 零基线 + PR/PD 阈值虚线（右端小标注）
+    # 零基线 + PR/PD 阈值虚线（右端小标注）——仅分桶模式（group 未给）：
+    # 显式 group 是调用方自定语义（如跨域生长数据），百分比阈值线是不适用噪声
+    #（v8.2.5 AF82）
     ax.axhline(0, color="#4A4A4A", lw=1.0, zorder=2)
-    for cut, txt in ((pr_cut, f"{pr_cut:g}%"), (pd_cut, f"{pd_cut:g}%")):
-        ax.axhline(cut, color="#999999", ls="--", lw=0.9, zorder=1)
-        ax.text(n - 0.35, cut, txt, ha="left", va="center", fontsize=fs_s,
-                color="#777777")
+    if group is None:
+        for cut, txt in ((pr_cut, f"{pr_cut:g}%"), (pd_cut, f"{pd_cut:g}%")):
+            ax.axhline(cut, color="#999999", ls="--", lw=0.9, zorder=1)
+            ax.text(n - 0.35, cut, txt, ha="left", va="center", fontsize=fs_s,
+                    color="#777777")
 
     ax.set_xticks(x)
     # 标签自适应：>14 例竖排（发表惯例）；>60 例按 stride 抽稀+字号收缩
@@ -2422,7 +2469,14 @@ def gen_waterfall(data, ax, theme, cjk_fp, **kwargs):
                       boxstyle="round,pad=0.25"),
             zorder=5,
             fontproperties=cjk_fp if cjk_fp and has_cjk("缓解") else None)
-    print(f"waterfall: {n} 例（sort={sort_mode}，缓解≤{pr_cut:g}%，进展≥{pd_cut:g}%）"
+    # v8.2.5 AF82b：group 模式 stderr 报类别计数，不再引用未绘制的 RECIST 阈值
+    if group is not None:
+        from collections import Counter as _Ct
+        _cat = "、".join(f"{k} {v}" for k, v in _Ct(sgroup).most_common())
+        _head = f"类别计数：{_cat}"
+    else:
+        _head = f"缓解≤{pr_cut:g}%，进展≥{pd_cut:g}%"
+    print(f"waterfall: {n} 例（sort={sort_mode}，{_head}）"
           + (f"；x 标签每 {_stride} 例显示 1 个" if _stride > 1 else "")
           + f"；{fact}", file=sys.stderr)
     apply_base_style(ax, theme)
@@ -4663,7 +4717,10 @@ def gen_rcs(data, ax, theme, cjk_fp, **kwargs):
         ax.set_xlabel(xl, fontsize=fs, fontproperties=cjk_fp if cjk_fp and has_cjk(xl) else None)
     if yl:
         ax.set_ylabel(yl, fontsize=fs, fontproperties=cjk_fp if cjk_fp and has_cjk(yl) else None)
-    ax.legend(handles, lbls, loc="upper right", frameon=False, fontsize=fs_s,
+    # v8.2.5 AF86：图例白底框+loc=best（上升曲线右端与 upper right 图例必撞——
+    # 95 号实撞：参照值行穿过 HR 曲线与 CI 带）
+    ax.legend(handles, lbls, loc="best", fontsize=fs_s, frameon=True,
+              framealpha=0.85, facecolor="white", edgecolor="#DDDDDD",
               prop=cjk_fp if cjk_fp and has_cjk("".join(lbls)) else None)
     print(f"rcs: {len(vals)} 个网格点，value {min(xs):g}~{max(xs):g}"
           + (f"，ref={ref:g}" if ref is not None else "")

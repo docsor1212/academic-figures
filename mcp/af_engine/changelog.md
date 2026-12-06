@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.2.4（当前）** | 2026-12-05 | 真实公开数据统计与分布案例 16 套（模板 78→94）：箱线/小提琴/雨云/山脊/哑铃/斜率/配对/韦恩八大统计场景 ×2 变体——InsectSprays 方差分析教学集、OrchardSprays 拉丁方、ToothGrowth、ChickWeight 生长试验、Pima 糖尿病筛查、airquality 纽约大气监测、boot::nitrofen 生态毒理与真实差异表达衍生集合；每案例带溯源声明与 `_insight` 解读；16/16 过 strict 门禁（首渲抓出山脊 y 刻度键来源与韦恩元素唯一性两处设计缺陷并当版修正）；MCP `query_case` 新增期刊过滤参数；701 测试 |
+| **v8.2.5（当前）** | 2026-12-05 | 组学/流程真实公开数据案例 16 套（模板 94→110）：热图/聚类热图/PCA/火山/UpSet/双轴/折线/散点/瀑布/组合面板/研究设计/分组柱/堆积柱/横条/柱状/限制性立方样条 16 图型各 1 套——dslabs 组织表达逐基因真实 Welch t 检验、NOAA CO2 1979-2025、state.x77、iris、HairEyeColor、mtcars、airquality、pbc 真实 Cox 样条（patsy cr+PHReg+delta 法 CI）；瀑布图 group 模式免 RECIST 阈值线（跨域语义净化）；SKILL「一次出图」省 Token 价值口径显式化；707 测试 |
+| v8.2.4 | 2026-12-05 | 真实公开数据统计与分布案例 16 套（模板 78→94）：箱线/小提琴/雨云/山脊/哑铃/斜率/配对/韦恩八大统计场景 ×2 变体——InsectSprays 方差分析教学集、OrchardSprays 拉丁方、ToothGrowth、ChickWeight 生长试验、Pima 糖尿病筛查、airquality 纽约大气监测、boot::nitrofen 生态毒理与真实差异表达衍生集合；每案例带溯源声明与 `_insight` 解读；16/16 过 strict 门禁（首渲抓出山脊 y 刻度键来源与韦恩元素唯一性两处设计缺陷并当版修正）；MCP `query_case` 新增期刊过滤参数；701 测试 |
 | v8.2.3 | 2026-12-04 | 真实公开数据临床案例 20 套（模板 58→78）：KM/竞争风险 CIF/RMST/Cox 森林/亚组交互/ROC/校准/DCA/游泳图/列线图十大临床场景 ×2 变体——全部取自 R survival::pbc（Mayo PBC 试验 n=418）与 survival::colon（结肠癌辅助化疗 n=929）患者级数据，Cox/Logistic 由 statsmodels 真实拟合（数字与文献对账：PBC 治疗阴性 log-rank p=0.886、log 胆红素 HR≈2.5 等）；每案例带溯源声明与 `_insight` 解读；20/20 过 strict 渲染门禁；701 测试 |
 | v8.2.2 | 2026-12-04 | 案例解读层（对标案例知识库形态的方法论吸收）：58 套模板全量注入 `_insight` 解读（何时用/误用警示/要点）；MCP 新工具 `query_case`（按图型/关键词检索案例+解读+可运行命令，案例库随包分发 af_engine/templates）；新增 `references/case-gallery.md` 案例索引（58 案例确定性生成器）；同步引擎门禁扩至 templates 一致性；696 测试 |
 | v8.2.1 | 2026-12-02 | `volcano` 新增自定义靶基因高亮 `highlight_genes`（点名必标、加粗+深黑描边突出，未匹配项 stderr `[notice]` 提示，不静默忽略）与二维碰撞避让升级（同时避让已有标签、左上角计数框与邻近显著散点，远距自动加细灰引线，`--verify` 零重叠）；新增第 58 套模板 `23-diverging-lollipop.json`（R `datasets::mtcars` 真实公开数据正负发散棒棒糖图）；全活文档与计数锁对齐 58 模板；692 测试 |
@@ -93,6 +94,16 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.2.5 — 2026-12-05
+
+**组学/流程真实公开数据案例 16 套（模板 94→110）**：
+
+- **16 个单模板图型各得真实数据案例**：热图（state.x77 美国 50 州人口健康指标，人口前 10 州×8 指标列内 z 分数）、聚类热图（mtcars 32 车型×11 参数 Ward 双向聚类）、PCA（Fisher iris 150 朵三种种间结构）、火山图（dslabs::tissue_gene_expression kidney vs colon 逐基因 Welch t 检验，n=39/34，500 基因）、UpSet（同源 DE 四种筛选口径真实交集）、双轴（airquality 周均气温×臭氧 22 周）、折线（NOAA 全球年均 CO2 1979-2025 共 47 年）、散点（mtcars 车重-油耗按缸数分组）、瀑布（ChickWeight Diet1 逐鸡增重降序——肿瘤评估瀑布的跨域形态，group 模式免 RECIST 语义）、组合面板（PBC 三面板：两臂真实 KM+基线胆红素×白蛋白散点+组织学分期构成）、研究设计图（PBC 试验 418→312→158/154 实数核对）、分组柱（ToothGrowth OJ/VC×三剂量均值±SEM）、堆积柱（HairEyeColor 592 人发色×瞳色）、横条（州人均收入最高/最低各 10 州）、柱状（ChickWeight 各饲粮 21 日龄均重±SEM）、限制性立方样条（pbc log 胆红素-死亡 HR：patsy cr df=3+statsmodels PHReg 真实拟合，delta 法 95%CI，中位参照）。
+- **真实计算而非装饰**：83/84 号差异基因为真实 t 检验输出（↑27↓14 ns459，非示例名单），95 号 RCS 曲线为真实模型拟合（节点/CI 由模型给出）；每案例 `_note` 带数据源与口径声明、`_insight` 带误用警示；构建期抓出并修正双轴日期聚合塌缩与瀑布跨域语义污染两处数据层缺陷。
+- **引擎 AF82**：瀑布图显式 `group` 模式不再绘制 RECIST 百分比阈值虚线（跨域场景语义净化），stderr 改报类别计数。
+- **省 Token 价值口径显式化**：SKILL 双语增补「一次出图」段——语义 JSON 直出发表级成图+统计标注+像素门禁，免「反复调样式-重跑-肉眼挑错」的代理循环。
+- 测试：新增 `TestV80250OmicsFlowCases`（6 项：真实 DE 结构校验/RCS 拟合契约/PBC 实数断言/AF82 门控行为/strict 冒烟）；**707 测试**。
+
 ## 8.2.4 — 2026-12-05
 
 **真实公开数据统计与分布案例 16 套（模板 78→94）**：
@@ -110,14 +121,4 @@
 - **真实性与可溯源性**：全部患者级数据取自 R survival 包公开数据集（pbc n=418 / colon n=929），KM/AJ/RMST/log-rank/ROC/校准/DCA 按定义精确计算，Cox 与 Logistic 由 statsmodels 0.15 真实拟合；关键结果与已发表结论对账（PBC 的 D-青霉胺阴性 log-rank p=0.886、log 胆红素 HR≈2.5、730 天死亡 AUC 0.866）。每案例 `_note` 带数据源与计算口径声明。
 - **strict 门禁首渲全过**：20/20 严格闸通过（首渲抓出 rmst 患者级契约/subgroup 多层结构/nomogram 经典 0-100 映射三处 schema 错配并修正）。
 - 测试：新增 `TestV80203ClinicalCases`（5 项，含 KM 单调性机械校验）；**701 测试**。
-
-## 8.2.2 — 2026-12-04
-
-**案例解读层：每套模板从「可运行样例」升级为「带解读的案例」**：
-
-- **`_insight` 解读字段全量覆盖（58/58）**：每套模板注入三段式解读——何时用（适用场景）、误用警示（常见统计/呈现错误与边界）、要点（该图型的关键配置）。解读随包分发，智能体检索案例时一并拿到「怎么画」与「为什么这么画/哪里容易错」。
-- **MCP 新工具 `query_case(chart, keyword, limit)`**：按图型（如 km/flow）或场景关键词（如「生存」「富集」「CONSORT」）检索案例，返回可运行命令+解读；案例库（af_engine/templates，58 套）随 MCP 分发包携带，uvx/git 安装即用；同步引擎门禁扩展——templates 与 trunk 数量/内容不一致即 FAIL。
-- **`references/case-gallery.md` 案例索引**：58 案例确定性生成（生成器幂等+`--check` 同步锁），SKILL 双语路由直达；人读/agent 检索双通道齐备。
-- **一致性扫描器实锤修复**：案例索引把模板命令带入扫描面后，抓出 `paired` 的 `--stats auto` 文档承诺与引擎分派闸不符（实际会 `[ignored]` 空转出无统计图）——`CHART_NOTES`/模板命令/说明三处删除虚假承诺，差值配对检验如实改为「在统计部分报告」；`volcano` 解读文本中的旗标字样改中性表述。
-- 测试：新增 `TestV80202CaseLayer`（4 项）；**696 测试**。
 
