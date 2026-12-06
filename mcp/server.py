@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""academic-figures MCP server — 42 种学术图型（+3 纯别名）（随引擎注册表）经 FastMCP 暴露。
+"""academic-figures MCP server — 42 种学术图型（随引擎注册表）经 FastMCP 暴露。
 
 运行（分发形态）:
     uvx --from "git+https://github.com/docsor1212/academic-figures#subdirectory=mcp" academic-figures-mcp
