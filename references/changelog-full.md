@@ -6,8 +6,36 @@
 # Changelog / 版本历史（完整存档）
 
 > **何时读我**：查某个版本改了什么。Ctrl-F 版本号。
-> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.2.5、v8.2.4、v8.2.3。
+> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.2.8、v8.2.7、v8.2.6。
 > **回 INDEX**：SKILL.md「版本历史」。
+
+## 8.2.5 — 2026-12-05
+
+**组学/流程真实公开数据案例 16 套（模板 94→110）**：
+
+- **16 个单模板图型各得真实数据案例**：热图（state.x77 美国 50 州人口健康指标，人口前 10 州×8 指标列内 z 分数）、聚类热图（mtcars 32 车型×11 参数 Ward 双向聚类）、PCA（Fisher iris 150 朵三种种间结构）、火山图（dslabs::tissue_gene_expression kidney vs colon 逐基因 Welch t 检验，n=39/34，500 基因）、UpSet（同源 DE 四种筛选口径真实交集）、双轴（airquality 周均气温×臭氧 22 周）、折线（NOAA 全球年均 CO2 1979-2025 共 47 年）、散点（mtcars 车重-油耗按缸数分组）、瀑布（ChickWeight Diet1 逐鸡增重降序——肿瘤评估瀑布的跨域形态，group 模式免 RECIST 语义）、组合面板（PBC 三面板：两臂真实 KM+基线胆红素×白蛋白散点+组织学分期构成）、研究设计图（PBC 试验 418→312→158/154 实数核对）、分组柱（ToothGrowth OJ/VC×三剂量均值±SEM）、堆积柱（HairEyeColor 592 人发色×瞳色）、横条（州人均收入最高/最低各 10 州）、柱状（ChickWeight 各饲粮 21 日龄均重±SEM）、限制性立方样条（pbc log 胆红素-死亡 HR：patsy cr df=3+statsmodels PHReg 真实拟合，delta 法 95%CI，中位参照）。
+- **真实计算而非装饰**：83/84 号差异基因为真实 t 检验输出（↑27↓14 ns459，非示例名单），95 号 RCS 曲线为真实模型拟合（节点/CI 由模型给出）；每案例 `_note` 带数据源与口径声明、`_insight` 带误用警示；构建期抓出并修正双轴日期聚合塌缩与瀑布跨域语义污染两处数据层缺陷。
+- **引擎 AF82**：瀑布图显式 `group` 模式不再绘制 RECIST 百分比阈值虚线（跨域场景语义净化），stderr 改报类别计数。
+- **省 Token 价值口径显式化**：SKILL 双语增补「一次出图」段——语义 JSON 直出发表级成图+统计标注+像素门禁，免「反复调样式-重跑-肉眼挑错」的代理循环。
+- 测试：新增 `TestV80250OmicsFlowCases`（6 项：真实 DE 结构校验/RCS 拟合契约/PBC 实数断言/AF82 门控行为/strict 冒烟）；**707 测试**。
+
+## 8.2.4 — 2026-12-05
+
+**真实公开数据统计与分布案例 16 套（模板 78→94）**：
+
+- **八大统计场景 ×2 变体**：箱线（InsectSprays 方差分析教学集 / OrchardSprays 拉丁方）、小提琴（ToothGrowth 六组 / Pima 糖尿病分组 BMI）、雨云（ChickWeight 三时点 / Pima 血糖）、山脊（ChickWeight 六日龄密度梯度 / airquality 五月臭氧季节分布）、哑铃（ChickWeight Diet1/Diet2 逐例生长）、斜率（同源两饲粮）、配对（Diet1 逐鸡 / nitrofen 跨代配对）、韦恩（真实差异表达双标准交集 / 纽约大气三指标超标日历日交集）。
+- **可溯源性**：全部数据取自 R 公开数据集（InsectSprays n=72、OrchardSprays n=64、ToothGrowth n=60、ChickWeight n=578、Pima.tr n=200、airquality n=116 有效天、nitrofen n=50），计算口径逐案例声明；首渲 16/16 过 strict 门禁（抓出山脊 y 刻度键来源与韦恩元素唯一性两处设计缺陷并当版修正）。
+- **MCP `query_case` 新增期刊过滤**：`journal` 参数按案例命令中的 `--journal` 值过滤（如 journal="nejm" 直达 NEJM 版式案例）。
+- 测试：**701 测试**（案例计数锁 94 + 案例索引同步锁）。
+
+## 8.2.3 — 2026-12-04
+
+**真实公开数据临床案例 20 套（模板 58→78）**：
+
+- **十大临床场景 ×2 变体**：KM 生存（PBC 死亡 / colon 三臂）、竞争风险 CIF（pbc 移植竞争 / colon 复发）、RMST（长随访平台 / 阴性试验）、Cox 多因素森林（colon / pbc 协变量）、亚组交互（侵犯范围 / 水肿分层）、ROC（730 天死亡 / 3 年复发）、校准（同源模型 8 分箱+H-L）、决策曲线（真实患病率 treat-all）、游泳图（真实逐例时长）、列线图（真实系数 0-100 经典映射）。
+- **真实性与可溯源性**：全部患者级数据取自 R survival 包公开数据集（pbc n=418 / colon n=929），KM/AJ/RMST/log-rank/ROC/校准/DCA 按定义精确计算，Cox 与 Logistic 由 statsmodels 0.15 真实拟合；关键结果与已发表结论对账（PBC 的 D-青霉胺阴性 log-rank p=0.886、log 胆红素 HR≈2.5、730 天死亡 AUC 0.866）。每案例 `_note` 带数据源与计算口径声明。
+- **strict 门禁首渲全过**：20/20 严格闸通过（首渲抓出 rmst 患者级契约/subgroup 多层结构/nomogram 经典 0-100 映射三处 schema 错配并修正）。
+- 测试：新增 `TestV80203ClinicalCases`（5 项，含 KM 单调性机械校验）；**701 测试**。
 
 ## 8.2.2 — 2026-12-04
 

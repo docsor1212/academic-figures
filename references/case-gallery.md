@@ -6,7 +6,7 @@
 > **回 INDEX**：SKILL.md「文件索引」。
 
 
-共 **110** 个案例（覆盖 42 种图型；随版本更新自动增长）。
+共 **120** 个案例（覆盖 42 种图型；随版本更新自动增长）。
 
 | 模板 | 图型 | 场景 | 解读（何时用 / 误用警示 / 要点） | 可运行命令 |
 |---|---|---|---|---|
@@ -20,6 +20,12 @@
 | `08-panel-composite` | composite | — | 期刊主图多面板组合。误用警示：面板不可嵌套 composite；跨面板比较须统一尺度（share_y）；每面板独立校验。要点：hero_panel 放主发现；panel_labels 自动 A/B/C。 | `python3 scripts/gen_figure.py -t composite -d templates/08-panel-composite.json -o composite.png --theme okabe-ito --alt` |
 | `09-survey-stacked` | stacked_bar | — | 构成比百分比堆叠。误用警示：百分比隐藏绝对量——各组样本量差异大时补 n 标注；分段 >6 可读性下降。要点：百分比标签+总数标注双开口。 | `python3 scripts/gen_figure.py -t stacked_bar -d templates/09-survey-stacked.json -o stacked.png --theme okabe-ito` |
 | `10-cn-journal-hbar` | hbar | — | 中文期刊横柱（长标签友好）。误用警示：数值轴必须从 0 起（条形图铁律）；长标签换行优于截断。要点：--journal cn-core 自动中文字体+版式+--alt 无障碍文本。 | `python3 scripts/gen_figure.py -t hbar -d templates/10-cn-journal-hbar.json -o hbar.pdf --theme glm --journal cn-core --cjk --verify --alt` |
+| `100-scatter-pima-glu-bmi` | scatter | — | 危险因素联合分布范式：糖尿病组整体右移（血糖高）且 BMI 高值区密度大——两危险因素联合分层比单变量直方图信息量大。误用警示：散点重叠区（BMI 25-35 × 血糖 90-120）是判别模糊带，临床阈值线另加；相关≠因果。要点：lancet 预设；--no-trend 可关趋势线（分组场景整体趋势线意义有限）。 | `python3 scripts/gen_figure.py -t scatter -d templates/100-scatter-pima-glu-bmi.json -o sca_pima2.pdf --journal lancet --verify` |
+| `101-dumbbell-chickd4` | dumbbell | — | 同源第三组哑铃范式：与 68（Diet1）/69（Diet2）并读——Diet4 个体差异是否比 Diet2 更收敛。误用警示：跨组比较仍需检验；哑铃只读两点变化。要点：show_gap 增量直标；nejm 预设。 | `python3 scripts/gen_figure.py -t dumbbell -d templates/101-dumbbell-chickd4.json -o dumb_chickd4.pdf --journal nejm --verify` |
+| `102-raincloud-npk` | raincloud | — | 区组间产量分布三视图范式（田间试验的空间异质性检查）：区组间中位差异大→试验设计含区组项是对的。误用警示：n=6/组的 KDE 是示意级（点云才是本体）；区组效应检验须进模型（aov(yield~N*P*K+block)）。要点：lancet 预设；云+箱+点三视图。 | `python3 scripts/gen_figure.py -t raincloud -d templates/102-raincloud-npk.json -o rain_npk.pdf --journal lancet --verify` |
+| `103-venn-colon-clinical` | venn | — | 临床高危双标准交集范式：两预后因子共存人群=最强预后亚组（辅助治疗强度讨论对象）。误用警示：阈值 4/3 级是常用临床切点而非本队列推导；交集大小不等于联合风险倍数（须 HR 交互项）。要点：nejm 预设；区域数字=真实患者数。 | `python3 scripts/gen_figure.py -t venn -d templates/103-venn-colon-clinical.json -o venn_colon.pdf --journal nejm --verify` |
+| `104-upset-colon-clinical` | upset | 结肠癌死亡队列：四种临床阈值交叉（真实患者） | 临床高危四集合 UpSet 范式：读『哪些患者同时满足多条件』=复合高危人群界定。误用警示：阈值是常用临床切点非本队列推导；只展示 top_n 交集（其余入 stderr）；集合元素=行号（患者标识）需与原数据联查。要点：lancet 预设；sort=size。 | `python3 scripts/gen_figure.py -t upset -d templates/104-upset-colon-clinical.json -o upset_colon.pdf --journal lancet --verify` |
+| `105-grouped-npk` | grouped_bar | — | 析因主效应分组柱范式：三系列并读即见氮肥主效应最强、磷钾近平——与 1930s 结论对照。误用警示：主效应柱不展示交互（N×P 交互须交互图/lines）；SEM 不等于组间检验（aov 才是）。要点：lancet 预设；系列色=肥料语义。 | `python3 scripts/gen_figure.py -t grouped_bar -d templates/105-grouped-npk.json -o bar_npk.pdf --journal lancet --verify` |
 | `11-rct-grouped-bar` | grouped_bar | — | 两组×多时点对比。误用警示：组间与组内显著性要分层标注；重复测量勿当独立样本做检验。要点：误差棒+分层 bracket；--show-ratio 标倍率。 | `python3 scripts/gen_figure.py -t grouped_bar -d templates/11-rct-grouped-bar.json -o grouped_bar.pdf --theme nejm --verify` |
 | `12-dose-response-scatter` | scatter | — | 浓度-反应分组散点+趋势。误用警示：趋势形态（线性/对数/饱和）须与药理模型匹配；超出数据范围的外推段虚线示警。要点：groups 分色+均值点；log 轴浓度跨数量级时必开。 | `python3 scripts/gen_figure.py -t scatter -d templates/12-dose-response-scatter.json -o scatter.pdf --theme glm --verify` |
 | `13-qol-box` | box | — | 评分分布比较（QOL 等量表）。误用警示：box 隐藏样本量与形态——n<20 叠加原始散点；--stats auto 由 Shapiro 定检验。要点：须线=1.5×IQR；离群点可见不删除。 | `python3 scripts/gen_figure.py -t box -d templates/13-qol-box.json -o box.pdf --theme lancet --stats auto --verify` |
@@ -80,6 +86,10 @@
 | `93-hbar-state-income` | hbar | — | 排名横条范式：两端对照呈现地区收入差距（最高 10 州均 >4500 vs 最低 10 州 <3700）。误用警示：选择两端子集后中间 30 州不可见——分布全貌直方/箱线补；名义值未按通胀跨期可比（1970s 美元）。要点：lancet 预设；单系列免图例。 | `python3 scripts/gen_figure.py -t hbar -d templates/93-hbar-state-income.json -o hbar_income.pdf --journal lancet --verify` |
 | `94-bar-chickweight-diet` | bar | — | 多组终点均值范式：饲粮 3 均重最高但组内离散大（SEM 最大）——均值排序不等于个体保证。误用警示：组间比较须检验（ANOVA+事后）非目测误差棒；n 不等（幼鸡死亡退出）时 SEM 直接受 n 影响。要点：nejm 预设；significance 可挂字母标记。 | `python3 scripts/gen_figure.py -t bar -d templates/94-bar-chickweight-diet.json -o bar_cw.pdf --journal nejm --verify` |
 | `95-rcs-pbc-bili` | rcs | — | 非线性剂量反应 RCS 范式：胆红素-死亡风险单调爬升且高段加速=真实非线性。误用警示：样条节点数须报告（本例 df=3）；曲线两端数据稀疏 CI 宽（97 分位外勿解读）；HR 参照=中位是惯例可换临床切点。要点：nejm 预设；log_y+ref 线引擎自动。 | `python3 scripts/gen_figure.py -t rcs -d templates/95-rcs-pbc-bili.json -o rcs_bili.pdf --journal nejm --verify` |
+| `96-box-attitude` | box | — | 多维度评分分布范式（维度间横向比）。误用警示：维度均值差异是描述性的——推断须检验（Friedman 区组设计更合适，同一部门跨维度重复测量）；评分是百分位转换值非原始分。要点：--stats multi 全两两自动；nejm 预设。 | `python3 scripts/gen_figure.py -t box -d templates/96-box-attitude.json -o box_att.pdf --journal nejm --verify` |
+| `97-heatmap-attitude-corr` | heatmap | — | 相关矩阵热图范式：投诉处理与总体评分强相关（r≈0.9）=管理质量核心信号。误用警示：n=30 的相关系数 95%CI 很宽（±0.3 级）——弱相关不可解读；多重共线（特权/学习/晋升互相关）说明维度冗余。要点：格值=真实 r；lancet 预设。 | `python3 scripts/gen_figure.py -t heatmap -d templates/97-heatmap-attitude-corr.json -o heat_att.pdf --journal lancet --verify` |
+| `98-ridgeline-attitude` | ridgeline | — | 维度分布形态山脊范式：晋升/批评维度左偏（多数部门低分）vs 评分/投诉右偏——分布形态比均值更早暴露结构性不满。误用警示：n=30 的 KDE 带宽敏感，尾形解读谨慎。要点：lancet 预设；labels 按维度语义排序非字母序。 | `python3 scripts/gen_figure.py -t ridgeline -d templates/98-ridgeline-attitude.json -o ridge_att.pdf --journal lancet --verify` |
+| `99-line-stanford2-cumulative` | line | — | 累计死亡数阶梯范式：与 KM 互补的绝对计数视角（曲线平台=高危期已过）。误用警示：累计计数不校正暴露人数（风险率须 KM/移植率模型）；死亡含移植前后全因。要点：nejm 预设；季步长保阶梯形态。 | `python3 scripts/gen_figure.py -t line -d templates/99-line-stanford2-cumulative.json -o line_stanford.pdf --journal nejm --verify` |
 | `bland_altman` | bland_altman | — | 两测量方法一致性分析。误用警示：仅适用同量纲直接对比；差值与均值相关暗示比例偏差（考虑对数变换）；离群点勿删需讨论。要点：均值差线+95% LoA 是 Bland-Altman 原始定义，勿改 95% CI。 | `python3 scripts/gen_figure.py -t bland_altman -d templates/bland_altman.json -o bland_altman.png` |
 | `calibration` | calibration | — | 预测模型校准度（预测 vs 实际）。误用警示：校准好≠判别好（配合 AUC/DCA）；分箱 8-10 稳健；H-L 检验小样本效力不足要如实报。要点：对角理想线+95%CI 误差棒+hl_p 随图。 | `python3 scripts/gen_figure.py -t calibration -d templates/calibration.json -o calibration.png --cjk` |
 | `cif` | cif | — | 竞争风险累计发生率（Aalen-Johansen）。误用警示：竞争事件当删失的 1−KM 会系统性高估——引擎自动画虚线对照；多臂比较改用 km（内置 AJ）。要点：event 编码 0=删失 1=目标 ≥2=竞争；cause_labels 中英双语。 | `python3 scripts/gen_figure.py -t cif -d templates/cif.json -o cif.png --cjk` |

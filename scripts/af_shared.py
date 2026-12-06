@@ -242,7 +242,7 @@ def hero_panel_mode(data, panels):
 
 CHART_NOTES = {
     "bar": "bar/hbar: JSON 或 CSV 均可；CSV 首列为 X 标签；labels+datasets/series+可选 significance 显著性列。inline 简写：-d \"A=10,B=8\" 免文件（单系列）。误差棒：JSON errors 字段，或 CSV 后缀列（weight_sd/weight_se 等 v6.0+ 自动配对）。x_label/y_label 数据级轴标题可选（v8.2.5，bar 族横竖两态同契约）。单系列竖向 bar 默认竞技场风格（冠军=最高柱；负面指标 --arena off）；基准榜单场景推荐 --style sketch 手绘风。--hatch 斜纹适合打印/黑白场景。",
-    "grouped_bar": "同 bar（labels 类别+datasets/series 多系列自动分组，可选 errors 误差棒/significance 列）；--show-ratio 显示比值标注；y_label 轴标题可选。",
+    "grouped_bar": "同 bar（labels 类别+datasets/series 多系列自动分组，可选 errors 误差棒/significance 列）；--show-ratio 显示比值标注；x_label/y_label 轴标题可选。",
     "hbar": "同 bar（horizontal）；labels+datasets/series（可选 errors 误差棒），x_label（数值轴）等轴标题可选。标签过长时 horizontal 模式更合适。",
     "stacked_bar": "stacked_bar: 构成比堆叠；JSON percentage=true 归一化为 100%，show_total 显示合计柱，x_label/y_label 轴标题可选；CSV 每列为一个 series。",
     "heatmap": "heatmap: JSON matrix 必填+row_labels/col_labels（行列标签）+cbar_label（色标标题）；--cmap/--vmin/--vmax/--annot/--cell-edge/--discrete；大矩阵建议 PNG/SVG。",
@@ -252,7 +252,9 @@ CHART_NOTES = {
     "box": "box: 箱线图；CSV 每列一分布，或 JSON datasets/series={组名: 数值数组}+labels 组名列表；x_label/y_label 数据级轴标题可选（v8.2.4）。",
     "forest": "forest: meta 分析森林图；JSON estimates/ci_low/ci_high 必填，可选 weights/overall/heterogeneity/events。",
     "km": "km: Kaplan-Meier；groups={组名:[[时间,事件0/1],...]} 患者级原始数据（≥2 组自动 log-rank+风险表+中位生存）或 {组名:[[时间,生存率],...]} 预计算曲线（此形态跳过自动统计并提示）；可选 log_rank={\"p\":...}/risk_table/median_survival 直接提供。",
-    "roc": "roc: ROC 曲线；JSON 需 scores/labels（可多曲线），diagonal=对角参照线，AUC 自动标注。",
+    # af-doc（skill_eval_7 DEEP-R2 P2）：schema 与引擎对齐——引擎只认 curves=[{fpr,tpr,label}]
+    # 或 fpr+tpr 数组（按 explain 的 scores/labels 构造实测被拒 rc=1）
+    "roc": "roc: ROC 曲线；JSON 需 curves=[{fpr:[...],tpr:[...],label}] （可多曲线自动对比）或顶层 fpr+tpr 数组，diagonal=对角参照线，AUC 自动标注。",
     "violin": "violin: 小提琴图；JSON datasets/series={组名: 数值数组}+labels 组名列表，或 CSV 每列一分布；x_label/y_label 数据级轴标题可选（v8.2.4）。",
     "composite": "composite: 多面板组合图；JSON panels 数组（每面板 type+data，可选 layout/span/pos/hero_panel 主面板索引/panel_labels/suptitle 总标题），参考文档 §组合图。",
     "diagram": "diagram: 架构/流程图（CONSORT 式）；JSON blocks [{id,label,x,y,w,h,color,sublabel}]+arrows、background=light。",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""academic-figures MCP server — 42 种学术图型（随引擎注册表）经 FastMCP 暴露。
+"""academic-figures MCP server — 42 种学术图型（+3 纯别名）（随引擎注册表）经 FastMCP 暴露。
 
 运行（分发形态）:
     uvx --from "git+https://github.com/docsor1212/academic-figures#subdirectory=mcp" academic-figures-mcp
@@ -207,20 +207,27 @@ def query_case_impl(chart: str = "", keyword: str = "", limit: int = 8, journal:
             continue
         if jr and f"--journal {jr}" not in cmd_l:
             continue
-        cases.append({
+        entry = {
             "template": fn[:-5],
             "chart_type": d.get("_chart_type", ""),
             "title": d.get("title", ""),
             "insight": d.get("_insight", ""),
             "note": d.get("_note", ""),
             "command": d.get("_command", ""),
-        })
+        }
+        # v8.2.6：成品图预览——previews/<stem>.png 随包分发，存在即返回相对路径
+        #（智能体 Read 该路径即可在检索阶段看到成品效果，免"先盲渲再挑"循环）
+        _pv = os.path.join(os.path.dirname(tdir), "previews", fn[:-5] + ".png")
+        if os.path.isfile(_pv):
+            entry["preview"] = os.path.relpath(_pv, os.path.dirname(tdir))
+        cases.append(entry)
         if len(cases) >= limit:
             break
     return {"ok": True, "count": len(cases), "cases": cases,
             "usage": ("chart=图型名过滤；keyword=标题/说明/解读关键词；"
                       "limit=返回上限（默认 8，上限 58）。每案例附 _insight 解读"
-                      "（何时用/误用警示/要点）与可直接运行的 _command。")}
+                      "（何时用/误用警示/要点）、可直接运行的 _command 与成品图 "
+                      "preview（af_engine/previews/ 下 PNG，Read 即可预览）。")}
 
 
 def render_chart_impl(chart: str, data: str, options: dict = None,
