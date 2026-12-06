@@ -1,1 +1,4 @@
 references/pitfalls.md
+mcp/.venv
+mcp/build
+mcp/academic_figures_mcp.egg-info
