@@ -1713,10 +1713,9 @@ def validate_data(data, chart_type):
     # ── prisma: PRISMA 2020 flow, counts + arithmetic consistency gates ──
     elif chart_type == "prisma":
         req_ints = ["records_identified", "studies_included"]
-        opt_ints = ["duplicates_removed", "records_screened", "records_excluded",
-                    "reports_sought", "reports_not_retrieved", "reports_assessed",
-                    "records_identified_other", "reports_assessed_other",
-                    "studies_included_other"]
+        opt_ints = ["duplicates_removed", "records_screened", "records_excluded", "reports_sought",
+                    "reports_not_retrieved", "reports_assessed", "records_identified_other",
+                    "reports_assessed_other", "studies_included_other"]
         vals = {}
         for k in req_ints + opt_ints:
             v = data.get(k)
@@ -1729,15 +1728,10 @@ def validate_data(data, chart_type):
         for k in req_ints:
             if k not in vals:
                 fatal.append(f"prisma 缺少 '{k}'（非负整数）")
-        # Derive the pipeline the same way gen_prisma will, so gates hold
-        # even for omitted intermediate fields (a review's numbers must ADD UP).
-        ident = vals.get("records_identified")
-        other = vals.get("records_identified_other")  # af-eval-M2：追加源增池（PRISMA 2020「其他方法」）
+        ident = vals.get("records_identified")  # derive like gen_prisma (numbers must ADD UP)
+        other = vals.get("records_identified_other")  # af-eval-M2：追加源增池
         dup = vals.get("duplicates_removed", 0)
-        # v8.2.9 AF89：双通道口径——给了 reports_assessed_other/studies_included_other 时，
-        # 「其他方法」是独立评估通道（官方双列形态），不再并入主筛选池；未给时按 M2 增池。
-        dual = ("reports_assessed_other" in vals) or ("studies_included_other" in vals)
-        # 增池口径：records_screened 的守恒基线 = 数据库/登记库识别（+ 其他来源 − 去重，单通道时）
+        dual = ("reports_assessed_other" in vals) or ("studies_included_other" in vals)  # AF89 双列
         ident_pool = ident if dual else ((ident + other) if (ident is not None and other is not None) else ident)
         screened = vals.get("records_screened")
         if screened is None and ident_pool is not None:
@@ -1752,21 +1746,13 @@ def validate_data(data, chart_type):
             assessed = sought - not_ret
         if ident_pool is not None and vals.get("records_screened") is not None \
                 and vals["records_screened"] != ident_pool - dup:
-            _pool_expr = "records_identified" if dual else (
-                "records_identified + records_identified_other" if other is not None
-                else "records_identified")
-            _hint = "" if dual else "——有追加源请给 records_identified_other，数值须闭合"
-            fatal.append(f"prisma 数字自洽校验失败: records_screened ({vals['records_screened']}) != {_pool_expr} - duplicates_removed ({ident_pool - dup}){_hint}")
-        _ao = vals.get("reports_assessed_other")
-        _io = vals.get("studies_included_other")
+            _pool_expr = "records_identified" if (dual or other is None) else "records_identified + records_identified_other"
+            fatal.append(f"prisma 数字自洽校验失败: records_screened ({vals['records_screened']}) != {_pool_expr} - duplicates_removed ({ident_pool - dup})" + ("" if dual else "——有追加源请给 records_identified_other，数值须闭合"))
+        _ao, _io = vals.get("reports_assessed_other"), vals.get("studies_included_other")
         if _ao is not None and other is not None and _ao > other:
-            fatal.append(f"prisma 数字自洽校验失败: reports_assessed_other ({_ao}) > "
-                         f"records_identified_other ({other})——其他方法通道的评估报告数"
-                         f"不可能超过其识别记录数")
+            fatal.append(f"prisma 数字自洽校验失败: reports_assessed_other ({_ao}) > records_identified_other ({other})——其他方法通道评估数不可能超过识别数")
         if _ao is not None and _io is not None and _io > _ao:
-            fatal.append(f"prisma 数字自洽校验失败: studies_included_other ({_io}) > "
-                         f"reports_assessed_other ({_ao})——其他方法通道的纳入研究数"
-                         f"不可能超过其评估报告数")
+            fatal.append(f"prisma 数字自洽校验失败: studies_included_other ({_io}) > reports_assessed_other ({_ao})——其他方法通道纳入数不可能超过评估数")
         if vals.get("reports_sought") is not None and screened is not None \
                 and vals["reports_sought"] != screened - excluded:
             fatal.append(f"prisma 数字自洽校验失败: reports_sought ({vals['reports_sought']}) != "
@@ -2720,9 +2706,7 @@ def main():
                         help="roc：配对 DeLong 检验比较 >=2 个模型 AUC（需 labels + 各曲线 scores 原始分数）")
     parser.add_argument("--egger", action="store_true",
                         help="funnel：绘制 Egger 回归线并报告漏斗不对称检验")
-    parser.add_argument("--area", action="store_true",
-                        help="venn：按区域计数比例绘制（Euler 图）；集合大小失衡≥2×时"
-                             "v8.2.9 起自动启用，数据键 equal_circles=true 可关闭")
+    parser.add_argument("--area", action="store_true", help="venn：面积比例 Euler（失衡≥2× 起自动，equal_circles 可关）")
     parser.add_argument("--annotate", action="append", default=None, metavar='"X,Y:文字"',
                         help="在数据坐标处加箭头注释，可重复使用；类别轴可用刻度标签"
                              "定位（如 --annotate \"3.2,5.1:p=0.01\" 或 \"对照组:显著上调\"）")
