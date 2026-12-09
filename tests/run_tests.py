@@ -11721,6 +11721,42 @@ class TestV80209PrismaDualVennArea(unittest.TestCase):
         self.assertNotIn("集合大小失衡", r.stderr)
         self.assertTrue(os.path.exists(op))
 
+    def test_af91_prisma_not_retrieved_box_not_covered(self):
+        # 评审 R1 实锤（06 模板旧疾）：未获取框与原因框同列，原因框曾压住 n=2/n=8 计数。
+        # 几何锁：未获取框底边必须 ≥ 原因框顶边（灰度侧框按绘制序：…, notret, reasons）。
+        import af_draw
+        cases = {
+            "single_en": {"records_identified": 256, "duplicates_removed": 87,
+                          "records_excluded": 121, "reports_not_retrieved": 2,
+                          "exclusion_reasons": {"Wrong population": 16,
+                                                "Wrong intervention": 10,
+                                                "No usable data": 12},
+                          "studies_included": 8, "lang": "en"},
+            "dual_en": {"records_identified": 860, "duplicates_removed": 120,
+                        "records_excluded": 600, "reports_sought": 140,
+                        "reports_not_retrieved": 8, "reports_assessed": 132,
+                        "exclusion_reasons": {"Wrong population": 80,
+                                              "Wrong design": 32},
+                        "studies_included": 20, "records_identified_other": 24,
+                        "reports_assessed_other": 9, "studies_included_other": 3,
+                        "lang": "en"},
+        }
+        for name, data in cases.items():
+            fig, ax = plt.subplots(figsize=(9, 6))
+            try:
+                af_draw.gen_prisma(dict(data), ax,
+                                   {"colors": ["#2E5E8F", "#E8A33D"], "font_size": 9}, None)
+                grays = [p for p in ax.patches
+                         if type(p).__name__ == "FancyBboxPatch"
+                         and tuple(round(c, 2) for c in p.get_facecolor()[:3]) == (0.95, 0.95, 0.95)]
+                self.assertGreaterEqual(len(grays), 4, name)
+                nr, reasons = grays[-2], grays[-1]
+                self.assertGreaterEqual(
+                    nr.get_y(), reasons.get_y() + reasons.get_height() - 1e-6,
+                    f"{name}: 未获取框被原因框压住（计数不可见）")
+            finally:
+                plt.close(fig)
+
 
 if __name__ == "__main__":
     # v7.7.2 AF2（测试线差量方案）：--verbose 里程碑输出——全量 548 项 ~460s

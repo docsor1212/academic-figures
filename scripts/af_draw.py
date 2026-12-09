@@ -3573,16 +3573,6 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
         ax.set_xlim(xmin, _xmax())
         ax.set_ylim(ymin, ymax)
 
-    # v8.2.9 AF89：双通道纳入框横跨两列——单列时纳入框在侧框左侧不相交，横跨后会被
-    # 原因框压住；把纳入行下移出原因框底，ymin 同步下探（箭头/相位带随后按新 ys 画）。
-    # 注意无 exclusion_reasons 时右侧仍有隐含「排除」框，同样要避让 → 无条件判 col2。
-    if col2:
-        _need_top = y_reasons - 0.55
-        if ys["included"] + BH_BY["included"] > _need_top:
-            ys["included"] = _need_top - BH_BY["included"]
-            ymin = min(ys["included"], y_reasons) - 1.1
-            ax.set_ylim(ymin, ymax)
-
     # grow two-line side boxes vertically if label + count overflow BH
     # (a wider canvas squeezes data-unit heights). Boxes grow symmetrically
     # around their center, so the arrow anchors (_scy) stay aligned.
@@ -3612,6 +3602,32 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
             need = (_text_h(lab, fs - 1, _fp(lab))
                     + _text_h("n = 0", fs - 1.5, _fp("0")) + 0.52)
             side_h[key] = max(BH, need)
+
+    # v8.2.9 AF91（评审 R1 实锤，06 模板旧疾同根）：未获取框与原因框都在右侧同一列，
+    # 原因框顶锚在 assessed 中线、未获取框居中时会被压住计数（n=2/n=8 隐形）。
+    # 口径：未获取框底边钉在原因框顶上方；若该带高不够，把原因框整体下移让位。
+    nr_y0 = None
+    if show_notret:
+        _band_bot = ys["assessed"] + BH_BY["assessed"] * 0.5  # 原因框顶（约定位置）
+        _need_nr = side_h["not_retrieved"]
+        _avail = (ys["sought"] - _band_bot) - 0.18
+        if _need_nr <= _avail:
+            nr_y0 = _band_bot + 0.09
+        else:
+            nr_y0 = ys["sought"] - _need_nr - 0.09
+            y_reasons = nr_y0 - 0.09 - RH
+            ymin = min(ys["included"], y_reasons) - 1.1
+            ax.set_ylim(ymin, ymax)
+
+    # v8.2.9 AF89：双通道纳入框横跨两列——单列时纳入框在侧框左侧不相交，横跨后会被
+    # 原因框压住；把纳入行下移出原因框底，ymin 同步下探（箭头/相位带随后按新 ys 画）。
+    # 注意无 exclusion_reasons 时右侧仍有隐含「排除」框，同样要避让 → 无条件判 col2。
+    if col2:
+        _need_top = y_reasons - 0.55
+        if ys["included"] + BH_BY["included"] > _need_top:
+            ys["included"] = _need_top - BH_BY["included"]
+            ymin = min(ys["included"], y_reasons) - 1.1
+            ax.set_ylim(ymin, ymax)
 
     # phase bands + rotated phase labels (canonical three-phase template,
     # left-rail style: zero collision with the vertical flow)
@@ -3736,8 +3752,8 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
     _arrow(SX + SW, _scy("excluded"), XX, _scy("excluded"), lw=1.4)
     if show_notret:
         h = side_h["not_retrieved"]
-        _side_box(side["not_retrieved"] + BH / 2 - h / 2, h, (L["not_retrieved"], not_ret))
-        _arrow(SX + SW, _scy("not_retrieved"), XX, _scy("not_retrieved"), lw=1.4)
+        _side_box(nr_y0, h, (L["not_retrieved"], not_ret))
+        _arrow(SX + SW, nr_y0 + h / 2, XX, nr_y0 + h / 2, lw=1.4)
     if reasons:
         items = [("\n".join(item_display[r]), n) for r, n in reason_items]
         _side_box(y_reasons, RH, L["reasons"], items)
