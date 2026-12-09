@@ -2584,8 +2584,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.2.9", self.zh)
-        self.assertIn("version: 8.2.9", self.en)
+        self.assertIn("version: 8.3.0", self.zh)
+        self.assertIn("version: 8.3.0", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2682,8 +2682,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.2.9", self.zh)
-        self.assertIn("version: 8.2.9", self.en)
+        self.assertIn("version: 8.3.0", self.zh)
+        self.assertIn("version: 8.3.0", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2716,8 +2716,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.2.9", self.zh)
-        self.assertIn("version: 8.2.9", self.en)
+        self.assertIn("version: 8.3.0", self.zh)
+        self.assertIn("version: 8.3.0", self.en)
 
 
 
@@ -2784,7 +2784,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.2.9", zh)
+        self.assertIn("version: 8.3.0", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2957,7 +2957,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.2.9", t, name)
+            self.assertIn("version: 8.3.0", t, name)
 
 
 
@@ -3048,7 +3048,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.2.9", t, name)
+            self.assertIn("version: 8.3.0", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3169,7 +3169,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.2.9", t, name)
+            self.assertIn("version: 8.3.0", t, name)
 
 
 
@@ -3238,7 +3238,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.2.9", t, name)
+            self.assertIn("version: 8.3.0", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -11770,6 +11770,84 @@ class TestV80209PrismaDualVennArea(unittest.TestCase):
                 self.assertLessEqual(hs[-1], reasons.get_y() + reasons.get_height() + 1e-6, name)
             finally:
                 plt.close(fig)
+
+
+class TestV80300NomogramRuler(unittest.TestCase):
+    """v8.3.0：nomogram 结局尺全程对齐（AF92/AF26 P2）——结局标尺线段与 Total
+    Points 同长（0..tmax 全程可读），刻度只在 points_at 有效域内；越界 points_at
+    在校验层拦截。"""
+
+    def _rows(self, data):
+        import af_draw
+        fig, ax = plt.subplots(figsize=(7, 6))
+        try:
+            af_draw.gen_nomogram(dict(data), ax,
+                                 {"colors": ["#333333"], "font_size": 9}, None)
+            # 行线：ydata 两端相等且位于 -i；刻度线：ydata [y, y-0.14]
+            row_lines, tick_lines = {}, {}
+            for ln in ax.lines:
+                xd, yd = ln.get_xdata(), ln.get_ydata()
+                if len(yd) != 2:
+                    continue
+                y = float(yd[0])
+                if abs(float(yd[1]) - y) < 1e-9:
+                    row_lines[int(round(-y))] = (float(min(xd)), float(max(xd)))
+                elif abs(float(yd[1]) - (y - 0.14)) < 1e-6:
+                    tick_lines.setdefault(int(round(-y)), []).append(float(xd[0]))
+            return row_lines, tick_lines
+        finally:
+            plt.close(fig)
+
+    def test_af92_outcome_ruler_full_span(self):
+        data = {"variables": [{"name": "A", "ticks": [0, 1], "points_at": [0, 100]},
+                              {"name": "B", "ticks": [0, 5], "points_at": [10, 90]}],
+                "outcome_scales": [{"label": "Risk", "ticks": [0.1, 0.5, 0.9],
+                                    "points_at": [40, 120, 200]}],
+                "total_points_max": 300}
+        rows, ticks = self._rows(data)
+        self.assertIn(3, rows)               # 0=Points,1=A,2=B,3=Total,4=outcome
+        total, outcome = rows[3], rows[4]
+        # 结局尺与 Total Points 同起止（全程标尺）
+        self.assertAlmostEqual(outcome[0], total[0], places=6)
+        self.assertAlmostEqual(outcome[1], total[1], places=6)
+        self.assertAlmostEqual(total[0], 0.055, places=6)
+        self.assertAlmostEqual(total[1], 0.955, places=6)
+        # 刻度只在有效域内：3 个 points_at 全部落在 0..300 → 3 个刻度
+        self.assertEqual(len(ticks.get(4, [])), 3)
+        # 变量尺仍为自身 points 范围（10..90 → 非全程）
+        self.assertLess(rows[2][1] - rows[2][0], total[1] - total[0] - 1e-9)
+
+    def test_af92_out_of_range_points_at_rejected(self):
+        data = {"variables": [{"name": "A", "ticks": [0, 1]}],
+                "outcome_scales": [{"label": "Risk", "ticks": [0.1, 0.5, 0.9],
+                                    "points_at": [40, 120, 200]}],
+                "total_points_max": 100}
+        fatal = af_draw_validate_nomogram(data)
+        self.assertTrue(any("超出" in m and "points_at" in m for m in fatal), fatal)
+
+    def test_af92_template_render(self):
+        root = os.path.dirname(SCRIPT_DIR)
+        data = {"variables": [{"name": "A", "ticks": [0, 1]}],
+                "outcome_scales": [{"label": "3 年复发概率", "ticks": [0.6, 0.9, 0.99],
+                                    "points_at": [4.1, 37.2, 81.5]}],
+                "total_points_max": 158.2}
+        with tempfile.TemporaryDirectory() as td:
+            dp = os.path.join(td, "d.json")
+            with io.open(dp, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False)
+            op = os.path.join(td, "o.pdf")
+            r = subprocess.run([sys.executable, "-B", GEN, "-t", "nomogram",
+                                "-d", dp, "-o", op],
+                               capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+            self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+            import fitz
+            txt = fitz.open(op)[0].get_text()
+            self.assertIn("3 年复发概率", txt)
+
+
+def af_draw_validate_nomogram(data):
+    import af_draw
+    return af_draw.validate_nomogram(data)
 
 
 if __name__ == "__main__":

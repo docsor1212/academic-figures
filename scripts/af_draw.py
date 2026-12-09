@@ -4692,13 +4692,20 @@ def gen_nomogram(data, ax, theme, cjk_fp, **kwargs):
 
     n = len(rows)
     c_line, c_txt = "#333333", "#111111"
+    _total_idx = 1 + len(vnames)  # Total Points 行（其后的行=结局尺）
     for i, (nm, labs, pts, span, is_ruler) in enumerate(rows):
         y = -i * 1.0
         xs = [px(p, span) for p in pts]
         lw = 1.6 if is_ruler else 1.2
-        ax.plot([min(xs), max(xs)], [y, y], color=c_line, lw=lw,
+        # AF92（AF26 P2）：结局尺与 Total Points 同长（全程 0..tmax）——高积分区
+        # 直尺可读；刻度只在有效域内（points_at 覆盖区），越界刻度不画。
+        _full = is_ruler or i > _total_idx
+        _lx0, _lx1 = (x0, x1) if _full else (min(xs), max(xs))
+        ax.plot([_lx0, _lx1], [y, y], color=c_line, lw=lw,
                 solid_capstyle="butt", zorder=2)
         for k, x in enumerate(xs):
+            if i > _total_idx and not (-1e-9 <= pts[k] <= tmax + 1e-9):
+                continue
             ax.plot([x, x], [y, y - 0.14], color=c_line, lw=1.0, zorder=2)
             ax.text(x, y - 0.24, labs[k], ha="center", va="top", fontsize=fs_s,
                     color=c_txt, zorder=3,
@@ -4784,6 +4791,30 @@ def validate_nomogram(data):
                 fatal.append("nomogram: total_points_max 须为正数")
         except (TypeError, ValueError):
             fatal.append("nomogram: total_points_max 须为数值")
+    # AF92：结局尺有效域必须落在 Total Points 全程内（全程尺 0..tmax，越界刻度会画到尺外）
+    _tm = None
+    if tmax is not None:
+        try:
+            _tm = float(tmax)
+        except (TypeError, ValueError):
+            _tm = None
+    _opts = []
+    for o in outcomes:
+        if not isinstance(o, dict):
+            continue
+        try:
+            _, _pts = _nom_ticks(o, pts_hi=None, name_key="label")
+        except ValueError:
+            continue
+        _opts.append((str(o.get("label")), _pts))
+    if _tm is None:
+        _pool = [p for _, pts in _opts for p in pts]
+        _tm = max(_pool + [100.0]) if _pool else 100.0
+    for _lab, _pts in _opts:
+        _bad = [p for p in _pts if p < 0 or p > _tm]
+        if _bad:
+            fatal.append(f"nomogram: 结局尺「{_lab}」的 points_at {_bad[:3]} 超出 "
+                         f"Total Points 全程 0~{_tm:g}——请核对 total_points_max 或 points_at")
     return fatal
 
 
