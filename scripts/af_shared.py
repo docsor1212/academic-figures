@@ -266,6 +266,8 @@ CHART_NOTES = {
                 "场景：GO/KEGG 富集分析、特征重要性排名、差异表达发散展示。",
     "prisma": "prisma: PRISMA 2020 系统综述流程图；JSON 需 records_identified/studies_included，"
               "数字自洽性自动校验（对不上报 ERROR 拒绝出图）；lang=zh 输出中文标准版；"
+              "records_identified_other + reports_assessed_other/studies_included_other "
+              "启用「其他方法」独立评估通道（官方双列形态，纳入框合计两条通道）；"
               "参考文档 §PRISMA 流程图。",
     "funnel": "funnel: Meta 漏斗图；JSON studies（每项 name/effect/se，效应建议 log 尺度）；"
               "自动 DL 随机效应合并线+95% 伪置信漏斗；--egger 加不对称回归线（<5 研究警告）。",

@@ -2584,8 +2584,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.2.8", self.zh)
-        self.assertIn("version: 8.2.8", self.en)
+        self.assertIn("version: 8.2.9", self.zh)
+        self.assertIn("version: 8.2.9", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2682,8 +2682,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.2.8", self.zh)
-        self.assertIn("version: 8.2.8", self.en)
+        self.assertIn("version: 8.2.9", self.zh)
+        self.assertIn("version: 8.2.9", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2716,8 +2716,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.2.8", self.zh)
-        self.assertIn("version: 8.2.8", self.en)
+        self.assertIn("version: 8.2.9", self.zh)
+        self.assertIn("version: 8.2.9", self.en)
 
 
 
@@ -2784,7 +2784,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.2.8", zh)
+        self.assertIn("version: 8.2.9", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2957,7 +2957,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.2.8", t, name)
+            self.assertIn("version: 8.2.9", t, name)
 
 
 
@@ -3048,7 +3048,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.2.8", t, name)
+            self.assertIn("version: 8.2.9", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3169,7 +3169,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.2.8", t, name)
+            self.assertIn("version: 8.2.9", t, name)
 
 
 
@@ -3238,7 +3238,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.2.8", t, name)
+            self.assertIn("version: 8.2.9", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -11602,6 +11602,124 @@ class TestV80208EvalFixes(unittest.TestCase):
                            capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 1)
         self.assertIn("交互终端", r.stderr)
+
+
+class TestV80209PrismaDualVennArea(unittest.TestCase):
+    """v8.2.9：PRISMA 2020 其他方法独立通道（AF89）+ 103/104 NA 图注
+    + venn 失衡自动面积比例（AF90）。"""
+
+    def _render(self, chart_type, data, extra=(), dpi="100"):
+        td = tempfile.mkdtemp(prefix="af829_")
+        dp = os.path.join(td, "d.json")
+        with io.open(dp, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False)
+        op = os.path.join(td, "out.png")
+        r = subprocess.run(
+            [sys.executable, "-B", GEN, "-t", chart_type, "-d", dp, "-o", op,
+             "--dpi", dpi] + list(extra),
+            capture_output=True, text=True, timeout=300, cwd=SCRIPT_DIR)
+        return r, op
+
+    # ── AF89：双通道校验口径 ──
+    def test_af89_dual_channel_validator(self):
+        ok = {"records_identified": 1200, "duplicates_removed": 200,
+              "records_excluded": 900, "reports_sought": 100,
+              "reports_not_retrieved": 10, "reports_assessed": 90,
+              "studies_included": 20, "records_identified_other": 35,
+              "reports_assessed_other": 12, "studies_included_other": 5}
+        fatal, _ = gen_figure.validate_data(ok, "prisma")
+        self.assertEqual([m for m in fatal if "prisma" in m], [], fatal)
+        # 其他方法通道内部守恒：评估数不得超识别数
+        bad1 = dict(ok, reports_assessed_other=40)
+        fatal1, _ = gen_figure.validate_data(bad1, "prisma")
+        self.assertTrue(any("reports_assessed_other" in m for m in fatal1))
+        # 其他方法纳入数不得超其评估数
+        bad2 = dict(ok, studies_included_other=13)
+        fatal2, _ = gen_figure.validate_data(bad2, "prisma")
+        self.assertTrue(any("studies_included_other" in m for m in fatal2))
+        # 双通道口径下 records_screened 只对主池守恒（不得再把其他来源并入）
+        bad3 = dict(ok, records_screened=1343)  # 1200+35-200 的旧增池口径
+        fatal3, _ = gen_figure.validate_data(bad3, "prisma")
+        self.assertTrue(any("records_screened" in m for m in fatal3))
+
+    def test_af89_dual_render_zh_and_en(self):
+        import fitz
+        for lang, other_lab in (("zh", "其他方法"), ("en", "other methods")):
+            data = {"records_identified": 860, "duplicates_removed": 120,
+                    "records_excluded": 600, "reports_sought": 140,
+                    "reports_not_retrieved": 8, "reports_assessed": 132,
+                    "exclusion_reasons": {"人群不符": 112} if lang == "zh"
+                    else {"Wrong population": 112},
+                    "studies_included": 20, "records_identified_other": 24,
+                    "reports_assessed_other": 9, "studies_included_other": 3,
+                    "lang": lang}
+            td = tempfile.mkdtemp(prefix="af829dual_")
+            dp = os.path.join(td, "d.json")
+            with io.open(dp, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False)
+            op = os.path.join(td, "out.pdf")
+            r = subprocess.run(
+                [sys.executable, "-B", GEN, "-t", "prisma", "-d", dp, "-o", op],
+                capture_output=True, text=True, timeout=300, cwd=SCRIPT_DIR)
+            self.assertEqual(r.returncode, 0, (r.stderr or "")[-400:])
+            self.assertNotIn("不是有效字段", r.stderr, lang)
+            txt = fitz.open(op)[0].get_text()
+            self.assertIn(other_lab, txt, lang)
+            # 双通道纳入合计（20+3=23）必须出现在文本层
+            self.assertIn("23", txt, lang)
+
+    def test_af89_single_channel_unchanged(self):
+        # 未给新字段时 records_identified_other 仍按 M2 增池（向后兼容）
+        data = {"records_identified": 2543, "records_identified_other": 300,
+                "records_screened": 2843, "records_excluded": 2809,
+                "reports_sought": 34, "reports_assessed": 34,
+                "studies_included": 34}
+        fatal, _ = gen_figure.validate_data(data, "prisma")
+        self.assertEqual([m for m in fatal if "prisma" in m], [], fatal)
+        r, op = self._render("prisma", data)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        self.assertTrue(os.path.exists(op))
+
+    # ── 103/104 NA 口径图注 ──
+    def test_na_caption_policy_103_104(self):
+        root = os.path.dirname(SCRIPT_DIR)
+        with io.open(os.path.join(root, "templates", "103-venn-colon-clinical.json"),
+                     encoding="utf-8") as f:
+            v = json.load(f)
+        with io.open(os.path.join(root, "templates", "104-upset-colon-clinical.json"),
+                     encoding="utf-8") as f:
+            u = json.load(f)
+        for name, d in (("103", v), ("104", u)):
+            cap = d.get("_caption_template", "")
+            self.assertTrue(cap, name + " 缺 _caption_template")
+            self.assertIn("缺失", cap, name)          # 显式缺失值口径
+            self.assertIn("不插补", cap, name)         # 禁用插补的处置
+        self.assertIn("nodes 缺失", v["_note"])
+        self.assertIn("完整病例", u["_note"])
+
+    # ── AF90：venn 失衡自动面积比例 ──
+    def test_af90_venn_auto_area_on_imbalance(self):
+        data = {"sets": {"A": list(range(60)), "B": list(range(30, 230))}}
+        r, op = self._render("venn", data)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        self.assertIn("集合大小失衡", r.stderr)
+        self.assertIn("面积比例", r.stderr)
+        self.assertTrue(os.path.exists(op))
+
+    def test_af90_venn_equal_circles_optout(self):
+        data = {"equal_circles": True,
+                "sets": {"A": list(range(60)), "B": list(range(30, 230))}}
+        r, op = self._render("venn", data)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        self.assertNotIn("集合大小失衡", r.stderr)   # 显式关闭后不再自动 Euler
+        self.assertTrue(os.path.exists(op))
+
+    def test_af90_venn_balanced_stays_equal(self):
+        data = {"sets": {"A": list(range(60)), "B": list(range(30, 90))}}
+        r, op = self._render("venn", data)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        self.assertNotIn("集合大小失衡", r.stderr)
+        self.assertTrue(os.path.exists(op))
 
 
 if __name__ == "__main__":

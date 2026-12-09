@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v8.2.8: Publication-quality academic figure generator.
+academic-figures v8.2.9: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -1715,7 +1715,8 @@ def validate_data(data, chart_type):
         req_ints = ["records_identified", "studies_included"]
         opt_ints = ["duplicates_removed", "records_screened", "records_excluded",
                     "reports_sought", "reports_not_retrieved", "reports_assessed",
-                    "records_identified_other"]
+                    "records_identified_other", "reports_assessed_other",
+                    "studies_included_other"]
         vals = {}
         for k in req_ints + opt_ints:
             v = data.get(k)
@@ -1733,8 +1734,11 @@ def validate_data(data, chart_type):
         ident = vals.get("records_identified")
         other = vals.get("records_identified_other")  # af-eval-M2：追加源增池（PRISMA 2020「其他方法」）
         dup = vals.get("duplicates_removed", 0)
-        # 增池口径：records_screened 的守恒基线 = 数据库/登记库识别 + 其他来源 − 去重
-        ident_pool = (ident + other) if (ident is not None and other is not None) else ident
+        # v8.2.9 AF89：双通道口径——给了 reports_assessed_other/studies_included_other 时，
+        # 「其他方法」是独立评估通道（官方双列形态），不再并入主筛选池；未给时按 M2 增池。
+        dual = ("reports_assessed_other" in vals) or ("studies_included_other" in vals)
+        # 增池口径：records_screened 的守恒基线 = 数据库/登记库识别（+ 其他来源 − 去重，单通道时）
+        ident_pool = ident if dual else ((ident + other) if (ident is not None and other is not None) else ident)
         screened = vals.get("records_screened")
         if screened is None and ident_pool is not None:
             screened = ident_pool - dup
@@ -1748,7 +1752,21 @@ def validate_data(data, chart_type):
             assessed = sought - not_ret
         if ident_pool is not None and vals.get("records_screened") is not None \
                 and vals["records_screened"] != ident_pool - dup:
-            fatal.append(f"prisma 数字自洽校验失败: records_screened ({vals['records_screened']}) != records_identified{' + records_identified_other' if other is not None else ''} - duplicates_removed ({ident_pool - dup})——有追加源请给 records_identified_other，数值须闭合")
+            _pool_expr = "records_identified" if dual else (
+                "records_identified + records_identified_other" if other is not None
+                else "records_identified")
+            _hint = "" if dual else "——有追加源请给 records_identified_other，数值须闭合"
+            fatal.append(f"prisma 数字自洽校验失败: records_screened ({vals['records_screened']}) != {_pool_expr} - duplicates_removed ({ident_pool - dup}){_hint}")
+        _ao = vals.get("reports_assessed_other")
+        _io = vals.get("studies_included_other")
+        if _ao is not None and other is not None and _ao > other:
+            fatal.append(f"prisma 数字自洽校验失败: reports_assessed_other ({_ao}) > "
+                         f"records_identified_other ({other})——其他方法通道的评估报告数"
+                         f"不可能超过其识别记录数")
+        if _ao is not None and _io is not None and _io > _ao:
+            fatal.append(f"prisma 数字自洽校验失败: studies_included_other ({_io}) > "
+                         f"reports_assessed_other ({_ao})——其他方法通道的纳入研究数"
+                         f"不可能超过其评估报告数")
         if vals.get("reports_sought") is not None and screened is not None \
                 and vals["reports_sought"] != screened - excluded:
             fatal.append(f"prisma 数字自洽校验失败: reports_sought ({vals['reports_sought']}) != "
@@ -2703,7 +2721,8 @@ def main():
     parser.add_argument("--egger", action="store_true",
                         help="funnel：绘制 Egger 回归线并报告漏斗不对称检验")
     parser.add_argument("--area", action="store_true",
-                        help="venn：按区域计数比例绘制（Euler 图），替代默认等圆示意")
+                        help="venn：按区域计数比例绘制（Euler 图）；集合大小失衡≥2×时"
+                             "v8.2.9 起自动启用，数据键 equal_circles=true 可关闭")
     parser.add_argument("--annotate", action="append", default=None, metavar='"X,Y:文字"',
                         help="在数据坐标处加箭头注释，可重复使用；类别轴可用刻度标签"
                              "定位（如 --annotate \"3.2,5.1:p=0.01\" 或 \"对照组:显著上调\"）")
@@ -2928,7 +2947,7 @@ def main():
     if getattr(args, "area", False) and args.type != "venn":
         # v3.6：与其他静默忽略项统一口径——显式告知而非致命错（limits/faq 已同步）
         print("[ignored] --area 仅用于 venn；对", args.type,
-              "不适用，已忽略（等圆模式为 venn 默认）", file=sys.stderr)
+              "不适用，已忽略（venn 默认按集合失衡自动选择面积比例/等圆）", file=sys.stderr)
         args.area = False
     if getattr(args, "flow_hops", "off") == "on" and args.type not in ("flow", "diagram"):
         print(f"[ignored] --flow-hops 仅用于 flow/diagram；对 {args.type} 不适用，已忽略", file=sys.stderr)

@@ -1,8 +1,8 @@
 {
  "files": {
   "references/advanced.md": {
-   "bytes": 12417,
-   "sha256": "eb494b5122bc553c969636871c1447c394aa9939b0097db3b9c20d491237c02f"
+   "bytes": 12579,
+   "sha256": "973c23c938ae8615e45dae15bff0aa97ca6e251444ebf1e101a840f0abbfbce2"
   },
   "references/antipatterns.md": {
    "bytes": 5159,
@@ -13,12 +13,12 @@
    "sha256": "7d4a8019fe8597c1b0dc6f35ce823522d8818f45d42c434e87520a4b71f4865d"
   },
   "references/changelog-full.md": {
-   "bytes": 180041,
-   "sha256": "a5f3c43bff05fe823a435f46eae13e5ae89b38cb94ff59a37d13066f27fbb6b4"
+   "bytes": 181052,
+   "sha256": "1f550cfa55330e38911d67b46cc25110067a47cc82ee6af65a3a1ea3ed6290d5"
   },
   "references/changelog.md": {
-   "bytes": 29123,
-   "sha256": "6e324502bad7f9cd5cae9d3d807a3a6c59459947ae849faa10f8d081d4d4de8d"
+   "bytes": 29808,
+   "sha256": "0d791a9d0002c48722a08ce6d0e40c0c221ccac311593c1278469ef2b8863332"
   },
   "references/cheatsheet.md": {
    "bytes": 6961,
@@ -85,6 +85,6 @@
    "sha256": "5e901931348c7cb3510b3c1a1c8f112b85415a881cb7e996ed406b63251d251a"
   }
  },
- "generated_by": "af release pipeline v8.2.8",
+ "generated_by": "af release pipeline v8.2.9",
  "scope": "data/ + references/ only (v7.9.0 semantic lock)"
 }

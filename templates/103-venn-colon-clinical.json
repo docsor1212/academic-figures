@@ -2,6 +2,7 @@
  "_chart_type": "venn",
  "_command": "python3 scripts/gen_figure.py -t venn -d templates/103-venn-colon-clinical.json -o venn_colon.pdf --journal nejm --verify",
  "_note": "数据：R survival::colon（死亡终点队列 etype=2 全队列 n=929 真实患者，无逐例试除）：A=阳性淋巴结≥4 枚（n=316，nodes 缺失者不入此集），B=侵犯范围≥3 级（n=802）；集合元素=真实行号（患者标识）。",
+ "_caption_template": "图X | 临床高危双标准交集（R survival::colon 死亡终点队列，n=929）：阳性淋巴结≥4 枚 316 例与侵犯范围≥3 级 802 例。缺失值口径：采用完整病例口径——nodes 缺失者不入集合 A、不插补；区域数字=真实患者数。",
  "_insight": "临床高危双标准交集范式：两预后因子共存人群=最强预后亚组（辅助治疗强度讨论对象）。误用警示：阈值 4/3 级是常用临床切点而非本队列推导；交集大小不等于联合风险倍数（须 HR 交互项）。要点：nejm 预设；区域数字=真实患者数。",
  "sets": {
   "阳性淋巴结≥4 枚": [

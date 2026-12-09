@@ -3289,6 +3289,11 @@ PRISMA_LABELS = {
         "assessed": "Reports assessed for\neligibility",
         "reasons": "Reports excluded:",
         "included_box": "Studies included in\nreview",
+        # v8.2.9 AF89：PRISMA 2020「其他方法」独立通道（官方双列形态）
+        "identified_other": "Records identified from\nother methods",
+        "assessed_other": "Reports assessed\n(other methods)",
+        "other_header": "Other methods\n(citation search, websites)",
+        "split_fmt": "(databases {db}; other methods {oth})",
     },
     "zh": {
         "identification": "识别", "screening": "筛选", "included": "纳入",
@@ -3301,6 +3306,11 @@ PRISMA_LABELS = {
         "assessed": "进行合格性评估\n的报告",
         "reasons": "排除的报告：",
         "included_box": "纳入综述的研究",
+        # v8.2.9 AF89：其他方法独立通道
+        "identified_other": "其他方法获得的\n记录",
+        "assessed_other": "进行合格性评估的\n报告（其他方法）",
+        "other_header": "其他方法（引文检索/网站等）",
+        "split_fmt": "（数据库 {db}；其他方法 {oth}）",
     },
 }
 
@@ -3319,8 +3329,19 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
       "reports_assessed": 41,          // default: sought - not_retrieved
       "exclusion_reasons": {"Wrong population": 5, "Wrong intervention": 7},
       "studies_included": 25,          // required
+      "records_identified_other": 12,  // optional: other-methods source (citation searching…)
+      "reports_assessed_other": 9,     // optional: other-methods independent channel
+      "studies_included_other": 4,     // optional: studies included via other methods
       "lang": "en"                     // or "zh" (standard Chinese wording)
     }
+    Channel semantics (PRISMA 2020):
+      - without *_other fields: single spine; records_identified_other (if any)
+        joins the identification pool (screened = identified + other − duplicates).
+      - with reports_assessed_other / studies_included_other: the other-methods
+        source becomes an independent right-hand column (official dual-column
+        form); the main screening conservation excludes it, and both channels
+        merge into one "Studies included" box whose count = studies_included +
+        studies_included_other.
     Layout: PRISMA 2020 three-phase spine (Identification / Screening /
     Included) with exclusion boxes to the right, per the official template.
     """
@@ -3337,9 +3358,14 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
     # af-eval-M2（skill_eval_7 马拉松 R3）：追加源增池（PRISMA 2020「其他方法」通道）——
     # 识别池 = 数据库/登记库 + 其他来源；初筛守恒按池校验（与 gen_figure 校验器同口径）。
     other = _n("records_identified_other")
+    # v8.2.9 AF89：双通道——给了其他方法评估/纳入计数时右侧独立列，主池不再并入其他来源
+    dual = ("reports_assessed_other" in data) or ("studies_included_other" in data)
+    assessed_other = _n("reports_assessed_other")
+    included_other = _n("studies_included_other")
     dup = _n("duplicates_removed")
     screened = data.get("records_screened")
-    screened = (identified + other - dup) if not isinstance(screened, int) else screened
+    _pool = identified if dual else (identified + other)
+    screened = (_pool - dup) if not isinstance(screened, int) else screened
     excluded = _n("records_excluded")
     sought = data.get("reports_sought")
     sought = (screened - excluded) if not isinstance(sought, int) else sought
@@ -3348,6 +3374,9 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
     assessed = (sought - not_ret) if not isinstance(assessed, int) else assessed
     reasons = data.get("exclusion_reasons") or {}
     included = _n("studies_included")
+    included_total = included + included_other
+    # 右列只在确有其他方法盒子时出现（只给 studies_included_other 时仅体现在纳入框拆分行）
+    col2 = dual and bool(other or assessed_other)
 
     spine_color = theme["colors"][0]
     final_color = theme["colors"][1] if len(theme["colors"]) > 1 else spine_color
@@ -3362,6 +3391,12 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
     SW, BW = 4.6, 4.4                 # spine / side box widths
     SX, XX = 0.0, 7.4                 # x origins
     GAP = 0.78                        # vertical gap
+    CGAP = 1.35                       # v8.2.9 AF89：双通道模式下的列间距
+
+    def _xmax():
+        # 右缘必须把其他方法列一起算进去：所有自动拟合测量都发生在与最终画面
+        # 相同的跨度下（否则 BW/盒高在画前按窄跨度测量，落笔即溢出）
+        return XX + BW + (CGAP + SW if col2 else 0) + 0.5
     n_reasons = max(1, len(reasons))
     # 内容感知盒高：双行中文标签+计数行在固定盒高下会溢出框体——
     # 盒高 = 标签行数×行高 + 计数行 + 内边距，行高随字号缩放
@@ -3399,16 +3434,35 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
 
     # ── limits (set early so side-box text can be measured in data units) ──
     xmin, ymin = SX - 2.3, min(ys["included"], y_reasons) - 1.1
-    ymax = top + 0.75
-    ax.set_xlim(xmin, XX + BW + 0.5)
+    ymax = top + (0.95 if col2 else 0.75)  # AF89：双列时留出其他方法列的双行标题
+    ax.set_xlim(xmin, _xmax())
     ax.set_ylim(ymin, ymax)
     ax.set_aspect("equal")
     ax.axis("off")
     fig = ax.get_figure()
+    _fig_w0 = [None]  # 原始画布宽（首次记录）
+
+    def _sync_fig_width():
+        """v8.2.9 AF89：双列模式画布宽度随数据跨度同比放大，保持「每英寸数据单位数」
+        与单列一致——否则文字/盒体的相对尺寸随跨度漂移（先测盒高再落笔必溢出）。"""
+        if fig is None:
+            return
+        w = fig.get_size_inches()[0]
+        if _fig_w0[0] is None:
+            _fig_w0[0] = w
+        if not col2:
+            return
+        _x0 = XX + BW + 0.5 - xmin   # 单列跨度
+        _x1 = _xmax() - xmin         # 双列跨度
+        if _x0 > 0:
+            fig.set_size_inches(_fig_w0[0] * _x1 / _x0,
+                                fig.get_size_inches()[1])
+
     # 主框文字实测自愈：盒高系数是估算可能低估——以最终几何实测文字高度，
     # 超出盒体就放大该盒并整体重排，迭代到全部装下（同侧框 auto-fit 思路）
     if fig is not None:
         for _round in range(4):
+            _sync_fig_width()
             fig.canvas.draw()
             _rend = fig.canvas.get_renderer()
             _inv = ax.transData.inverted()
@@ -3416,8 +3470,11 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
             for _name in order:
                 _label = L["included_box"] if _name == "included" else L[_name]
                 _probe = _label + "\n" + "n = 000"
-                if _name == "identified" and other:
+                if _name == "identified" and other and not dual:
                     _probe += "\n" + "＋其他来源 n = 000"  # af-eval-M2：追加源行计入盒高自愈
+                if _name == "included" and dual:
+                    # v8.2.9 AF89：双通道纳入框带拆分行（数据库 X；其他方法 Y），计入盒高
+                    _probe += "\n" + L["split_fmt"].format(db="000", oth="000")
                 _t = ax.text(0.5, 0.5, _probe,
                              fontsize=fs - 1, fontweight="bold",
                              fontproperties=_fp(_label))
@@ -3464,11 +3521,12 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
         widths = {}
         need = BW
         for _pass in range(3):
-            ax.set_xlim(xmin, XX + BW + 0.5)
+            ax.set_xlim(xmin, _xmax())
             ax.set_ylim(ymin, ymax)
             meas = [ax.text(XX + BW / 2, (ymin + ymax) / 2, txt, fontsize=fsize,
                             fontproperties=fp, alpha=0, zorder=-10)
                     for txt, fsize, fp in specs]
+            _sync_fig_width()
             fig.canvas.draw()
             ren = fig.canvas.get_renderer()
             inv = ax.transData.inverted()
@@ -3489,6 +3547,7 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
             def _block_w(block, fsize, fp):
                 t = ax.text(XX + BW / 2, (ymin + ymax) / 2, block, fontsize=fsize,
                             fontproperties=fp, alpha=0, zorder=-10)
+                _sync_fig_width()
                 fig.canvas.draw()
                 bb = t.get_window_extent(fig.canvas.get_renderer())
                 t.remove()
@@ -3511,8 +3570,18 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
             RH += 0.30 * extra
             y_reasons = ys["assessed"] + BH_BY["assessed"] * 0.5 - RH
         ymin = min(ys["included"], y_reasons) - 1.1
-        ax.set_xlim(xmin, XX + BW + 0.5)
+        ax.set_xlim(xmin, _xmax())
         ax.set_ylim(ymin, ymax)
+
+    # v8.2.9 AF89：双通道纳入框横跨两列——单列时纳入框在侧框左侧不相交，横跨后会被
+    # 原因框压住；把纳入行下移出原因框底，ymin 同步下探（箭头/相位带随后按新 ys 画）。
+    # 注意无 exclusion_reasons 时右侧仍有隐含「排除」框，同样要避让 → 无条件判 col2。
+    if col2:
+        _need_top = y_reasons - 0.55
+        if ys["included"] + BH_BY["included"] > _need_top:
+            ys["included"] = _need_top - BH_BY["included"]
+            ymin = min(ys["included"], y_reasons) - 1.1
+            ax.set_ylim(ymin, ymax)
 
     # grow two-line side boxes vertically if label + count overflow BH
     # (a wider canvas squeezes data-unit heights). Boxes grow symmetrically
@@ -3525,6 +3594,7 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
         side_two.append(("not_retrieved", L["not_retrieved"]))
     side_h = {k: BH for k, _ in side_two}
     if fig is not None:
+        _sync_fig_width()
         fig.canvas.draw()
         _ren = fig.canvas.get_renderer()
         _inv = ax.transData.inverted()
@@ -3532,6 +3602,7 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
         def _text_h(text, fsize, fp):
             t = ax.text(XX + BW / 2, (ymin + ymax) / 2, text, fontsize=fsize,
                         fontproperties=fp, alpha=0, zorder=-10)
+            _sync_fig_width()
             fig.canvas.draw()
             bb = t.get_window_extent(fig.canvas.get_renderer())
             t.remove()
@@ -3544,41 +3615,46 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
 
     # phase bands + rotated phase labels (canonical three-phase template,
     # left-rail style: zero collision with the vertical flow)
+    X2 = (XX + BW + CGAP) if col2 else None  # v8.2.9 AF89：其他方法列 x 原点（BW 已定型）
     phases = [("identification", ["identified"]),
               ("screening", ["screened", "sought", "assessed"]),
               ("included", ["included"])]
     for label, rows in phases:
         y0 = min(ys[r] for r in rows) - 0.42
         y1 = max(ys[r] + BH for r in rows) + 0.42
-        ax.add_patch(FancyBboxPatch((SX - 0.45, y0), SW + 0.9, y1 - y0,
+        _bw = (X2 + SW + 0.45) - (SX - 0.45) if col2 else SW + 0.9
+        ax.add_patch(FancyBboxPatch((SX - 0.45, y0), _bw, y1 - y0,
                                     boxstyle="round,pad=0.05", facecolor=spine_color,
                                     edgecolor="none", alpha=0.06, zorder=0))
         ax.text(SX - 0.95, (y0 + y1) / 2, L[label], ha="center", va="center",
                 rotation=90, fontsize=fs, color="#555555", fontweight="bold",
                 fontproperties=_fp(L[label]))
 
-    def _main_box(name, label, count, color=None, extra_line=None):
+    def _main_box(name, label, count, color=None, extra_line=None, x=None, width=None):
         c = color or spine_color
         _bh = BH_BY[name]
-        ax.add_patch(FancyBboxPatch((SX, ys[name]), SW, _bh, boxstyle="round,pad=0.08",
+        _x = SX if x is None else x
+        _w = SW if width is None else width
+        _cx = _x + _w / 2
+        ax.add_patch(FancyBboxPatch((_x, ys[name]), _w, _bh, boxstyle="round,pad=0.08",
                                     facecolor=c, edgecolor="white", linewidth=1.2,
                                     alpha=0.95, zorder=3))
         if extra_line:
             # af-eval-M2：三行布局（标签/主计数/追加源行）——盒高自愈探针已计入第三行
-            ax.text(SX + SW / 2, ys[name] + _bh * 0.72, label, ha="center", va="center",
+            ax.text(_cx, ys[name] + _bh * 0.72, label, ha="center", va="center",
                     fontsize=fs - 1, color="white", fontweight="bold",
                     fontproperties=_fp(label))
-            ax.text(SX + SW / 2, ys[name] + _bh * 0.42, f"n = {count}", ha="center",
+            ax.text(_cx, ys[name] + _bh * 0.42, f"n = {count}", ha="center",
                     va="center", fontsize=fs - 1.5, color="white",
                     fontproperties=_fp(str(count)))
-            ax.text(SX + SW / 2, ys[name] + _bh * 0.15, extra_line, ha="center",
+            ax.text(_cx, ys[name] + _bh * 0.15, extra_line, ha="center",
                     va="center", fontsize=fs - 2, color="white",
                     fontproperties=_fp(extra_line))
         else:
-            ax.text(SX + SW / 2, ys[name] + _bh * 0.68, label, ha="center", va="center",
+            ax.text(_cx, ys[name] + _bh * 0.68, label, ha="center", va="center",
                     fontsize=fs - 1, color="white", fontweight="bold",
                     fontproperties=_fp(label))
-            ax.text(SX + SW / 2, ys[name] + _bh * 0.22, f"n = {count}", ha="center",
+            ax.text(_cx, ys[name] + _bh * 0.22, f"n = {count}", ha="center",
                     va="center", fontsize=fs - 1.5, color="white",
                     fontproperties=_fp(str(count)))
 
@@ -3613,15 +3689,39 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
 
     # spine boxes + arrows
     _main_box("identified", L["identified"], identified,
-              extra_line=(f"＋其他来源 n = {other}" if other else None))
+              extra_line=(f"＋其他来源 n = {other}" if other and not dual else None))
     _main_box("screened", L["screened"], screened)
     _main_box("sought", L["sought"], sought)
     _main_box("assessed", L["assessed"], assessed)
-    _main_box("included", L["included_box"], included, color=final_color)
+    # v8.2.9 AF89：双通道模式纳入框横跨两列，计数=主通道+其他方法（拆分行明示）
+    _main_box("included", L["included_box"],
+              included_total if dual else included, color=final_color,
+              extra_line=(L["split_fmt"].format(db=included, oth=included_other)
+                          if dual else None),
+              width=((X2 + SW) - SX) if col2 else SW)
     for a, b in zip(order, order[1:]):
         # v7.9.1 AF24：箭头终点用该框实际高度 BH_BY[b]（原全局 BH——中文长标签使
         # 各框不对称长高时终点过冲钻进下一框底下=框间连接头被覆盖半截）
         _arrow(SX + SW / 2, ys[a], SX + SW / 2, ys[b] + BH_BY[b])
+
+    # v8.2.9 AF89：其他方法独立通道（右列）——识别→评估→汇入纳入框
+    if col2:
+        if other:
+            _main_box("identified", L["identified_other"], other, x=X2)
+        if assessed_other:
+            _main_box("assessed", L["assessed_other"], assessed_other, x=X2)
+            _arrow(X2 + SW / 2, ys["assessed"], X2 + SW / 2,
+                   ys["included"] + BH_BY["included"])
+        if other and assessed_other:
+            _arrow(X2 + SW / 2, ys["identified"], X2 + SW / 2,
+                   ys["assessed"] + BH_BY["assessed"])
+        elif other:
+            # 只有识别数、没给评估数：识别框直连纳入框（压缩通道）
+            _arrow(X2 + SW / 2, ys["identified"], X2 + SW / 2,
+                   ys["included"] + BH_BY["included"])
+        ax.text(X2 + SW / 2, top + 0.38, L["other_header"], ha="center", va="center",
+                fontsize=fs - 1, color="#555555", fontweight="bold",
+                fontproperties=_fp(L["other_header"]))
 
     # side boxes + arrows
     def _scy(key):
@@ -3647,9 +3747,10 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
 
     # content-aware figure proportions (limits were set pre-draw for the
     # side-box auto-fit; BW/y_reasons carry the auto-fitted values)
-    xmax = XX + BW + 0.5
+    xmax = _xmax()
     ymin = min(ys["included"], y_reasons) - 1.1
     if fig is not None:
+        _sync_fig_width()  # AF89：双列宽度按最终跨度定尺（BW 已定型）
         span_h, span_w = ymax - ymin, xmax - xmin
         fig_w = fig.get_size_inches()[0]
         fig.set_size_inches(fig_w, max(4.0, fig_w * (span_h / span_w) * 0.92))
@@ -3730,9 +3831,19 @@ def alt_text_core(chart_type, data, title=""):
         cols = len(m[0]) if m else 0
         return f"热图，{len(m)} 行 × {cols} 列。{t}"
     if chart_type == "prisma":
+        _io = data.get("records_identified_other")
+        _so = data.get("studies_included_other")
+        _extra = ""
+        if isinstance(_io, int) and not isinstance(_io, bool):
+            _extra += f"其他方法识别 {_io} 条记录，"
+        if isinstance(_so, int) and not isinstance(_so, bool):
+            _extra += f"其他方法纳入 {_so} 项研究，"
+        _tot = data.get("studies_included")
+        if isinstance(_so, int) and isinstance(_tot, int):
+            _tot = _tot + _so
         return (f"PRISMA 2020 系统综述流程图：最初识别 "
-                f"{data.get('records_identified')} 条记录，最终纳入 "
-                f"{data.get('studies_included')} 项研究。{t}")
+                f"{data.get('records_identified')} 条记录，{_extra}最终纳入 "
+                f"{_tot} 项研究。{t}")
     if chart_type == "composite":
         panels = data.get("panels", [])
         names = "、".join(str(p.get("title", "")) for p in panels)

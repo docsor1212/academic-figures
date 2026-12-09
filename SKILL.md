@@ -35,8 +35,8 @@ ZCode skill auto-discovery reads ONLY the frontmatter whitelist keys
 (name / description / when_to_use / license / metadata); a description over
 1024 chars is silently dropped (root cause of the v2.x discovery failure).
 Keys moved out of frontmatter (info preserved):
-  version: 8.2.8
-  date: 2026-12-05
+  version: 8.2.9
+  date: 2026-12-10
   author: docsor1212
   metadata: {clawdbot: {emoji: "📊", category: visualization}}
   requires: {python: ">=3.8", pip: [matplotlib, numpy, pymupdf, scipy, openpyxl]}
@@ -407,7 +407,7 @@ Code layout: `scripts/gen_figure.py` (main, 42 types) + `gen_legend.py` (journal
 
 ## Version History
 
-Full bilingual history: `references/changelog.md` (index + recent details; full archive: `references/changelog-full.md`). Recent: **v8.2.3** 20 real-data clinical cases; **v8.2.2** `_insight`+`query_case`; **v8.2.1** volcano `highlight_genes`; **v8.2.0** lollipop (#42); **v8.1.9** `--to-mermaid`
+Full bilingual history: `references/changelog.md` (index + recent details; full archive: `references/changelog-full.md`). Recent: v8.2.9 PRISMA other-methods+venn auto-area; v8.2.8 eval fixes; v8.2.7 case library; v8.2.6 variants; v8.2.5 omics cases
 
 ## 🚀 Pro Edition
 
