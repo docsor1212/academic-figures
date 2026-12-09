@@ -4671,6 +4671,15 @@ def gen_nomogram(data, ax, theme, cjk_fp, **kwargs):
     fs_s = max(5.0, fs - 1.5)
     cjk = cjk_fp
     fp = cjk  # 行名/刻度可能含中文，统一挂字体（无中文时 has_cjk 判空）
+
+    def _nfp(sz):
+        """带字号的字体副本：matplotlib 传 fontproperties 时 fontsize 参数失效
+        （AF94/R4 实锤：CJK 行名被固定成 rcParams 10pt，与刻度 6.5pt 不同级）。"""
+        if not fp:
+            return None
+        _c = fp.copy()
+        _c.set_size(sz)
+        return _c
     x0, x1 = 0.055, 0.955
     W = x1 - x0
 
@@ -4709,15 +4718,32 @@ def gen_nomogram(data, ax, theme, cjk_fp, **kwargs):
             ax.plot([x, x], [y, y - 0.14], color=c_line, lw=1.0, zorder=2)
             ax.text(x, y - 0.24, labs[k], ha="center", va="top", fontsize=fs_s,
                     color=c_txt, zorder=3,
-                    fontproperties=fp if fp and has_cjk(labs[k]) else None)
+                    fontproperties=_nfp(fs_s) if fp and has_cjk(labs[k]) else None)
         nm_disp = ("Points" if nm == "Points" and not cjk
                    else "Points 点数" if nm == "Points" else nm)
         ax.text(x0, y + 0.16, nm_disp, ha="left", va="bottom", fontsize=fs_s,
                 color=c_txt, zorder=3,
-                fontproperties=fp if fp and has_cjk(nm_disp) else None)
+                fontproperties=_nfp(fs_s) if fp and has_cjk(nm_disp) else None)
     ax.set_xlim(0, 1)
     ax.set_ylim(-(n - 1) * 1.0 - 0.75, 0.62)
     ax.axis("off")
+    # AF94（R4 评审 FAIL 根因）：自管版面补画布文字——JSON title / --title/--subtitle/
+    # --source（此前 nomogram 返回 diagram 哨兵走自管路径，模板 title 被静默丢弃）
+    _ct = kwargs.get("canvas_text") or {}
+    _ttl = str(_ct.get("title") or data.get("title") or "").strip()[:200]
+    if _ttl:
+        ax.set_title(_ttl, fontsize=fs + 0.5, fontweight="bold",
+                     fontproperties=_nfp(fs + 0.5))
+    _sub = str(_ct.get("subtitle") or "").strip()[:200]
+    if _sub:
+        ax.text(0.5, 1.01, _sub, transform=ax.transAxes, ha="center", va="bottom",
+                fontsize=max(5.5, fs - 1), color="#555555",
+                fontproperties=_nfp(max(5.5, fs - 1)))
+    _src = str(_ct.get("source") or "").strip()[:200]
+    if _src:
+        ax.text(0.995, -0.01, _src, transform=ax.transAxes, ha="right", va="top",
+                fontsize=max(5.5, fs - 2), color="#777777",
+                fontproperties=_nfp(max(5.5, fs - 2)))
     # 自管版面：行多则增高图幅（≥0.6in/行），根治多变量行距压缩
     _w = ax.figure.get_size_inches()[0]
     _h = min(13.0, max(ax.figure.get_size_inches()[1], 1.9 + 0.62 * n))

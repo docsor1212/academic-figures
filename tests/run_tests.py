@@ -11843,6 +11843,25 @@ class TestV80300NomogramRuler(unittest.TestCase):
             import fitz
             txt = fitz.open(op)[0].get_text()
             self.assertIn("3 年复发概率", txt)
+            # AF94：自管路径的 JSON title 不得再被静默丢弃；CLI --title 同时生效
+            op2 = os.path.join(td, "t2.pdf")
+            with io.open(dp, "w", encoding="utf-8") as f:
+                json.dump(dict(data, title="列线图模板标题"), f, ensure_ascii=False)
+            r2 = subprocess.run([sys.executable, "-B", GEN, "-t", "nomogram",
+                                 "-d", dp, "-o", op2, "--title", "CLI覆盖标题"],
+                                capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+            self.assertEqual(r2.returncode, 0, (r2.stderr or "")[-300:])
+            self.assertNotIn("[ignored] --title", r2.stderr)
+            txt2 = fitz.open(op2)[0].get_text()
+            self.assertIn("CLI覆盖标题", txt2)   # CLI title 优先于 JSON
+            with io.open(dp, "w", encoding="utf-8") as f:
+                json.dump(dict(data, title="列线图模板标题"), f, ensure_ascii=False)
+            op3 = os.path.join(td, "t3.pdf")
+            r3 = subprocess.run([sys.executable, "-B", GEN, "-t", "nomogram",
+                                 "-d", dp, "-o", op3],
+                                capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+            self.assertEqual(r3.returncode, 0, (r3.stderr or "")[-300:])
+            self.assertIn("列线图模板标题", fitz.open(op3)[0].get_text())
 
 
 def af_draw_validate_nomogram(data):

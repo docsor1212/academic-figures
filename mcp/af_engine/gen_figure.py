@@ -3251,7 +3251,7 @@ def main():
         "auto_cjk_hdr": bool(args.cjk) and args.type in ("km", "survival"),
     }
     _a2_degraded = False
-    if args.type == "prisma":  # af-eval-M1：画布文字随 gen_prisma 自绘（kwargs 透传）
+    if args.type in ("prisma", "nomogram"):  # af-eval-M1：画布文字随生成器自绘（kwargs 透传）
         kwargs["canvas_text"] = {k: getattr(args, k, None) for k in ("title", "subtitle", "source")}
     for _a2_try in (1, 2):
         try:
@@ -3276,7 +3276,7 @@ def main():
     is_self_managed = extra in ("composite", "diagram", "flow", "upset")
 
     # v4.7 D-12 [ignored] 透明告知（af-eval-M1 起 prisma 已自绘生效，排除在外）
-    if is_self_managed and args.type != "prisma" and getattr(args, "title", None):
+    if is_self_managed and args.type not in ("prisma", "nomogram") and getattr(args, "title", None):
         print(f"[ignored] --title 对 {args.type} 不生效（自管图型；标题放 JSON 的 "
               "title 字段）", file=sys.stderr)
 
