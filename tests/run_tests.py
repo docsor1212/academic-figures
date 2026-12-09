@@ -11909,6 +11909,61 @@ class TestV80301ContrastStroke(unittest.TestCase):
         finally:
             plt.close(fig)
 
+    def test_af93_multi_color_luminance_order(self):
+        # 多色不得全部压到同一 L*（否则灰度打印不可分）：保序压缩后亮度应互不相同
+        import af_shared
+        fig, ax = plt.subplots(figsize=(4, 3))
+        try:
+            for c in ("#FFB627", "#6BA776", "#2E5E8F", "#9B7BB8"):
+                ax.plot([0, 1], [0, 1], color=c, lw=2)
+            af_shared.apply_stroke_contrast(fig, disclose=False)
+            ls = sorted(af_shared.lstar_of(l.get_color()) for l in ax.lines)
+            self.assertGreaterEqual(ls[-1] - ls[0], 15.0, ls)
+            self.assertGreaterEqual(ls[-1] - ls[-2], 4.0, ls)
+        finally:
+            plt.close(fig)
+
+    def test_af95_legend_and_colorbar_restored(self):
+        # 8.2.8a 回归：通用 legend/colorbar 曾被误嵌 prisma 分支 → 非 prisma 全丢。
+        # 端到端锁：折线 PDF 文本层出现图例文字；热图 PDF 出现 colorbar 专属刻度 0.75。
+        import fitz
+        td = tempfile.mkdtemp(prefix="af95_")
+        line = {"labels": ["第1周", "第2周", "第3周"],
+                "series": {"对照组": [1, 2, 3], "治疗组": [2, 3, 4]}}
+        lp = os.path.join(td, "line.json")
+        with io.open(lp, "w", encoding="utf-8") as f:
+            json.dump(line, f, ensure_ascii=False)
+        lop = os.path.join(td, "line.pdf")
+        r = subprocess.run([sys.executable, "-B", GEN, "-t", "line", "-d", lp, "-o", lop],
+                           capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        ltxt = fitz.open(lop)[0].get_text()
+        self.assertIn("对照组", ltxt, "折线图例缺失（AF95 回归）")
+        self.assertIn("治疗组", ltxt)
+        hop = os.path.join(td, "heat.pdf")
+        r2 = subprocess.run([sys.executable, "-B", GEN, "-t", "heatmap",
+                             "-d", os.path.join(SCRIPT_DIR, "..", "templates",
+                                                "05-correlation-heatmap.json"),
+                             "-o", hop],
+                            capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertEqual(r2.returncode, 0, (r2.stderr or "")[-300:])
+        htxt = fitz.open(hop)[0].get_text()
+        self.assertIn("0.75", htxt, "heatmap colorbar 缺失（AF95 回归）")
+
+    def test_af96_numeric_labels_ticks(self):
+        # 数值型 labels（年份等）刻度必须落在真实 x 上并显示数值（此前 0..n-1 错位）
+        import af_draw
+        fig, ax = plt.subplots(figsize=(4, 3))
+        try:
+            af_draw.gen_line({"labels": [2019, 2020, 2021],
+                              "series": {"A": [1, 2, 3]}}, ax,
+                             {"colors": ["#111111"], "font_size": 9}, None)
+            self.assertEqual([float(v) for v in ax.get_xticks()], [2019.0, 2020.0, 2021.0])
+            self.assertEqual([t.get_text() for t in ax.get_xticklabels()],
+                             ["2019", "2020", "2021"])
+        finally:
+            plt.close(fig)
+
     def test_cli_disclosure_and_darkening(self):
         data = {"labels": [1, 2, 3, 4],
                 "series": {"A": [1, 2, 3, 4], "B": [2, 3, 4, 5], "C": [0, 1, 2, 3]}}

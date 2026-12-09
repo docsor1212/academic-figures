@@ -532,24 +532,23 @@ def white_contrast(color):
     return 1.05 / (_rel_lum(rgb) + 0.05)
 
 
-def stroke_safe(color, bg="#FFFFFF", min_ratio=3.0, max_l=55.0):
+def stroke_safe(color, bg="#FFFFFF", min_ratio=3.0, max_l=55.0, target_l=None):
     """AF93：细元素（线/点/误差棒）用色对比度自适应——对底色 WCAG <min_ratio
     或 L*>max_l 时按亮度等比压暗（保持色相），直到两项同时达标；灰阶/不可解析
-    原样返回。面积元素（柱/带/块填充）不调用本函数（豁免）。"""
+    原样返回。target_l 指定时压到该目标亮度（保序压缩，见 apply_stroke_contrast）。
+    面积元素（柱/带/块填充）不调用本函数（豁免）。"""
     rgb = _rgb01(color)
     if rgb is None:
         return color
     if max(rgb) - min(rgb) < 0.06:  # 灰阶（轴线/网格/参考线）不动
         return color
-    # bg 仅支持白底口径（学术图默认白底；深色底自行保证对比）
-    if (lstar_of(color) or 0) <= max_l and (white_contrast(color) or 21) >= min_ratio:
+    _tgt = max_l if target_l is None else max(0.0, min(float(max_l), float(target_l)))
+    if (lstar_of(color) or 0) <= _tgt + 0.1 and (white_contrast(color) or 21) >= min_ratio:
         return color
-    lo, hi = 0.0, 1.0  # 求「满足达标的最大亮度系数」：ok 随系数减小而成立
-    for _ in range(28):
+    lo, hi = 0.0, 1.0  # 求「L* 恰为 _tgt 的最大亮度系数」
+    for _ in range(30):
         mid = (lo + hi) / 2
-        r, g, b = (c * mid for c in rgb)
-        ok = (lstar_of((r, g, b)) <= max_l) and (1.05 / (_rel_lum((r, g, b)) + 0.05) >= min_ratio)
-        if ok:
+        if lstar_of(tuple(c * mid for c in rgb)) <= _tgt:
             lo = mid
         else:
             hi = mid
@@ -558,32 +557,82 @@ def stroke_safe(color, bg="#FFFFFF", min_ratio=3.0, max_l=55.0):
 
 def apply_stroke_contrast(fig, min_ratio=3.0, max_l=55.0, disclose=True):
     """AF93：保存前机械后处理——把图内所有「细元素」颜色（Line2D 线、LineCollection
-    误差棒/区间线、PathCollection 散点面/边、图例手柄）经 stroke_safe 加深；Patch
-    等面积元素豁免。返回 {原色: 新色}；disclose=True 时向 stderr 打一行披露。"""
+    误差棒/区间线、PathCollection 散点面/边、图例中的线/点手柄）压暗到白底
+    WCAG>=min_ratio 且 L*<=max_l；面积元素（Patch 填充/矩形图例手柄）豁免。
+    多色保序：超标色按原始 L* 在 [25,55] 内等比落位（保留色间亮度差，防多色同压到
+    55 后灰度不可分）。返回 {原色: 新色}；disclose=True 时向 stderr 打一行披露。"""
     from matplotlib.collections import LineCollection, PathCollection
+    from matplotlib.colors import to_hex
+    from matplotlib.lines import Line2D as _L2D
     changed = {}
 
-    def _fix(c):
+    def _hexof(c):
         try:
-            new = stroke_safe(c, min_ratio=min_ratio, max_l=max_l)
+            return (c if isinstance(c, str) else to_hex(c))
         except Exception:
             return None
-        if not isinstance(c, str):
+
+    def _chromatic(h):
+        rgb = _rgb01(h)
+        return rgb is not None and max(rgb) - min(rgb) >= 0.06
+
+    cand = set()
+
+    def _add(c):
+        h = _hexof(c)
+        if h and _chromatic(h):
+            cand.add(h)
+
+    for ax in getattr(fig, "axes", []):
+        for ln in ax.lines:
+            _add(ln.get_color())
+        for col in getattr(ax, "collections", []):
             try:
-                from matplotlib.colors import to_hex
-                c = to_hex(c)
+                if isinstance(col, LineCollection):
+                    for c in col.get_colors():
+                        _add(c)
+                elif isinstance(col, PathCollection):
+                    for c in list(col.get_facecolor()) + list(col.get_edgecolor()):
+                        _add(c)
             except Exception:
-                return None
-        return new if new != c else None
+                pass
+        leg = ax.get_legend()
+        if leg is not None:
+            for h in (getattr(leg, "legend_handles", None) or getattr(leg, "legendHandles", []) or []):
+                try:
+                    if isinstance(h, _L2D):
+                        _add(h.get_color())
+                    elif isinstance(h, (LineCollection, PathCollection)):
+                        for c in list(h.get_facecolor()):
+                            _add(c)
+                except Exception:
+                    pass
+
+    above = [h for h in cand if (lstar_of(h) or 0) > max_l
+             or (white_contrast(h) or 21) < min_ratio]
+    targets = {}
+    if above:
+        ls = [lstar_of(h) for h in above]
+        lo, hi = min(ls), max(ls)
+        for h, l in zip(above, ls):
+            targets[h.lower()] = (max_l if hi - lo < 1e-6
+                                  else 25.0 + (l - lo) / (hi - lo) * (max_l - 25.0))
+
+    def _fix(c):
+        h = _hexof(c)
+        if not h or not _chromatic(h):
+            return None
+        new = stroke_safe(h, min_ratio=min_ratio, max_l=max_l,
+                          target_l=targets.get(h.lower()))
+        return new if new != h else None
 
     def _fix_list(colors):
         out, hit = [], False
         for c in colors:
             n = _fix(c)
             if n:
-                changed[c if isinstance(c, str) else "#?"] = n
-                out.append(n)
-                hit = True
+                changed[_hexof(c) or "#?"] = n
+                out.append(n); hit = True
             else:
                 out.append(c)
         return out, hit
@@ -591,11 +640,9 @@ def apply_stroke_contrast(fig, min_ratio=3.0, max_l=55.0, disclose=True):
     for ax in getattr(fig, "axes", []):
         for ln in ax.lines:
             try:
-                c = ln.get_color()
-                n = _fix(c)
+                c = ln.get_color(); n = _fix(c)
                 if n:
-                    ln.set_color(n)
-                    changed[c if isinstance(c, str) else "#?"] = n
+                    ln.set_color(n); changed[_hexof(c) or "#?"] = n
             except Exception:
                 pass
         for col in getattr(ax, "collections", []):
@@ -615,22 +662,19 @@ def apply_stroke_contrast(fig, min_ratio=3.0, max_l=55.0, disclose=True):
                 pass
         leg = ax.get_legend()
         if leg is not None:
-            from matplotlib.lines import Line2D as _L2D
             for h in (getattr(leg, "legend_handles", None) or getattr(leg, "legendHandles", []) or []):
                 try:
                     if isinstance(h, _L2D):
-                        c = h.get_color()
-                        n = _fix(c)
+                        c = h.get_color(); n = _fix(c)
                         if n:
-                            h.set_color(n)
-                            changed[c if isinstance(c, str) else "#?"] = n
+                            h.set_color(n); changed[_hexof(c) or "#?"] = n
                     elif isinstance(h, (LineCollection, PathCollection)):
                         fc, hit_f = _fix_list(list(h.get_facecolor()))
                         if hit_f:
                             h.set_facecolor(fc)
-                    # 面积类图例（Rectangle/Patch=柱/块填充）豁免，与图内填充一致
                 except Exception:
                     pass
+
     if disclose and changed:
         import sys as _sys
         _parts = []

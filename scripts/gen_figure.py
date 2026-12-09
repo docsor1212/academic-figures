@@ -3318,7 +3318,8 @@ def main():
                 fig.text(0.995, 0.005, _src, ha="right", va="bottom",
                          fontsize=max(5.5, theme["font_size"] - 2), color="#777777",
                          fontproperties=cjk_fp if cjk_fp and has_cjk(_src) else None)
-    if args.type == "prisma":  # af-eval-M1：画布文字随 gen_prisma 自绘（kwargs 透传）
+    if not is_self_managed:  # AF95：恢复 v8.2.7 的通用 xlabel/colorbar/legend/audit——
+        # 8.2.8a 把这整块误嵌进 prisma 分支，导致非 prisma 图型全部丢失图例与 heatmap colorbar
         if args.xlabel:
             ax.set_xlabel(args.xlabel, fontsize=theme["font_size"],
                           fontproperties=cjk_fp if cjk_fp and has_cjk(args.xlabel) else None)

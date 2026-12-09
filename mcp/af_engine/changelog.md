@@ -9,7 +9,7 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.3.1（当前）** | 2026-12-10 | 细元素对比度自适应（AF93/AF54/AF42）：线/散点/误差棒/图例手柄按白底 WCAG≥3.0 且 L*≤55 自动等亮度压暗（保持色相），柱/块面积填充豁免；stderr 披露变换；120 模板预览随版重建；735 测试 |
+| **v8.3.1（当前）** | 2026-12-10 | 细元素对比度自适应（AF93/AF54/AF42）：线/散点/误差棒/图例手柄按白底 WCAG≥3.0 且 L*≤55 自动等亮度压暗（保持色相），柱/块面积填充豁免；stderr 披露变换；120 模板预览随版重建；738 测试 |
 | v8.3.0 | 2026-12-10 | nomogram 结局标尺全程对齐 Total Points（AF92/AF26 P2）：标尺线段 0→tmax 与总积分尺同长（高积分区直尺可读）、刻度限定 points_at 有效域、越界 points_at 校验拦截；732 测试 |
 | v8.2.9 | 2026-12-10 | PRISMA 2020「其他方法」独立评估通道（`reports_assessed_other`/`studies_included_other`，官方双列形态+纳入框拆分明示）；venn 集合失衡 ≥2× 自动按面积比例（Euler）绘制（`equal_circles` 可关）；103/104 临床案例补 NA 完整病例口径图注；729 测试 |
 | v8.2.8 | 2026-12-05 | skill_eval_7 实测反馈修复批次：PDF/EPS 中文 TrueType 嵌入（文本层可提取）；PRISMA 补画画布文字与 records_identified_other 追加源增池通道；slope 副标题避让；forest measure 缺省披露；--explain roc schema 对齐引擎；boxplot/survival/horizontal_bar 三别名补 explain；图型口径 45 种全线对齐；--demo 非 TTY 显式报错；721 测试 |
@@ -107,7 +107,10 @@
 - **保存前机械后处理**：遍历图内细元素（Line2D 线、LineCollection 误差棒/区间线、PathCollection 散点面/边、图例中的线/点手柄），对白底 WCAG 对比 <3.0 或 CIELAB L*>55 的颜色按亮度等比压暗（保持色相），直到两项同时达标；`#FFB627`（L* 79、对比 1.75）→`#ac7b1a`（L* 55、对比 3.75）为例。
 - **面积元素豁免**：柱/带/块填充与矩形图例手柄不变（大面积色块按填充用途评价，不受细线亮度门约束）。
 - **披露**：发生变换时 stderr 一行列出「原色→新色（L* 变化）」；灰阶（轴线/网格/参考线）与已达标深色不动。
-- 测试：新增 `TestV80301ContrastStroke`（3 项：阈值/幂等、面积豁免+线变换、CLI 披露）；**735 测试**。
+- **AF95 P0 回归修复**（R6 二轮评审顺藤查出）：8.2.8a 把通用 `xlabel/ylabel/colorbar/legend/legend_audit` 块误嵌进 `if args.type == "prisma"` 分支——自 8.2.8 起**所有非 prisma 图型丢失图例、热图丢失 colorbar**（v8.2.7 对照为正常）。本版恢复 v8.2.7 结构（`if not is_self_managed`），热图 colorbar 与折线/柱图图例回归；端到端锁：折线图例文字入 PDF 文本层、热图 colorbar 刻度 0.75 出现。
+- **AF93b 多色保序**（R6 实锤灰度不可分）：超标色不再统一压到 L*55，而按原始 L* 在 [25,55] 内等比落位（保留色间亮度差；例：yellow 55 / sage 34 / blue 39）。
+- **AF96 数值 labels 刻度错位**（R6 顺带实锤）：折线 labels 为数值（年份等）时 x=真实值而刻度却设 range(len)——x 轴显示 0..n-1、末点无标签；改刻度=真实 x、标签=数值字符串。
+- 测试：`TestV80301ContrastStroke` 6 项（阈值/幂等、面积豁免+线变换、CLI 披露、多色保序、图例/colorbar 回归、数值刻度）；**738 测试**。
 
 ## 8.3.0 — 2026-12-10
 
