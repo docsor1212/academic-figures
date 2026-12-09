@@ -3759,7 +3759,10 @@ def gen_prisma(data, ax, theme, cjk_fp, **kwargs):
         _side_box(y_reasons, RH, L["reasons"], items)
     else:
         _side_box(y_reasons, BH, (L["reasons"], implied_excluded))
-    _arrow(SX + SW, ys["assessed"] + BH_BY["assessed"] * 0.35, XX, ys["assessed"] + BH_BY["assessed"] * 0.35, lw=1.4)
+    # AF91 续（评审 R1 二轮）：原因框在让位分支会整体下移——入射箭头必须跟随框内
+    # 上部，否则会指进上方「未获取」框（原因框无入射箭头）。
+    _r_arr_y = y_reasons + (RH if reasons else BH) - 0.30
+    _arrow(SX + SW, _r_arr_y, XX, _r_arr_y, lw=1.4)
 
     # content-aware figure proportions (limits were set pre-draw for the
     # side-box auto-fit; BW/y_reasons carry the auto-fitted values)

@@ -11754,6 +11754,20 @@ class TestV80209PrismaDualVennArea(unittest.TestCase):
                 self.assertGreaterEqual(
                     nr.get_y(), reasons.get_y() + reasons.get_height() - 1e-6,
                     f"{name}: 未获取框被原因框压住（计数不可见）")
+                # 入射箭头锁（二轮评审）：最后一条水平入侧框箭头必须落在原因框竖直区间内
+                hs = []
+                for p in ax.patches:
+                    if type(p).__name__ != "FancyArrowPatch":
+                        continue
+                    pos = getattr(p, "_posA_posB", None)
+                    if not pos:
+                        continue
+                    (x0, y0), (x1, y1) = pos
+                    if abs(y0 - y1) < 1e-6 and abs(x0 - 4.6) < 1e-3 and abs(x1 - 7.4) < 1e-3:
+                        hs.append(y0)
+                self.assertTrue(hs, name)
+                self.assertGreaterEqual(hs[-1], reasons.get_y() - 1e-6, name)
+                self.assertLessEqual(hs[-1], reasons.get_y() + reasons.get_height() + 1e-6, name)
             finally:
                 plt.close(fig)
 
