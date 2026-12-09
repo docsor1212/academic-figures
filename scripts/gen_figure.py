@@ -3366,9 +3366,8 @@ def main():
     # 两层防护：①调用点忘传 fontproperties ②用户数据无中文但引擎自动生成中文标注
     # （如 KM 风险表/中位生存标注）导致 cjk_fp 未启用——此处发现 CJK 文本即自动找字体。
     import matplotlib.text as _mtext
-    _cjk_texts = [t for t in fig.findobj(_mtext.Text)
-                  if t.get_text() and has_cjk(t.get_text())
-                  and not getattr(t, "_af_keep_fp", False)]
+    _cjk_texts = [t for t in fig.findobj(_mtext.Text) if t.get_text()
+                  and has_cjk(t.get_text()) and not getattr(t, "_af_keep_fp", False)]
     if _cjk_texts:
         if cjk_fp is None:
             try:
@@ -3388,8 +3387,7 @@ def main():
                     _fixed += 1
                 except Exception:
                     pass
-            if _fixed:
-                print(f"CJK 字体兜底：{_fixed} 处含中文文本已统一挂中文字体", file=sys.stderr)
+            if _fixed: print(f"CJK 字体兜底：{_fixed} 处含中文文本已统一挂中文字体", file=sys.stderr)
 
     if not is_self_managed:
         plt.tight_layout()

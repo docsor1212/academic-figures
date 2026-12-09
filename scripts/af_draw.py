@@ -4729,11 +4729,17 @@ def gen_nomogram(data, ax, theme, cjk_fp, **kwargs):
     ax.axis("off")
     # AF94（R4 评审 FAIL 根因）：自管版面补画布文字——JSON title / --title/--subtitle/
     # --source（此前 nomogram 返回 diagram 哨兵走自管路径，模板 title 被静默丢弃）
+    # AF94b（R4 复核根因）：nomogram 文本已自带正确字体与字号——标记豁免
+    # gen_figure 的全局 CJK 兜底（否则被 set_fontproperties(cjk_fp) 重置成 10pt/常规）
+    for _t in list(ax.texts) + [ax.title]:
+        _t._af_keep_fp = True
     _ct = kwargs.get("canvas_text") or {}
     _ttl = str(_ct.get("title") or data.get("title") or "").strip()[:200]
     if _ttl:
-        ax.set_title(_ttl, fontsize=fs + 0.5, fontweight="bold",
-                     fontproperties=_nfp(fs + 0.5))
+        _tf = _nfp(fs + 0.5)  # fontproperties 优先级高于 fontweight 参数，粗体须写进副本
+        if _tf:
+            _tf.set_weight("bold")
+        ax.set_title(_ttl, fontsize=fs + 0.5, fontweight="bold", fontproperties=_tf)
     _sub = str(_ct.get("subtitle") or "").strip()[:200]
     if _sub:
         ax.text(0.5, 1.01, _sub, transform=ax.transAxes, ha="center", va="bottom",

@@ -11861,7 +11861,17 @@ class TestV80300NomogramRuler(unittest.TestCase):
                                  "-d", dp, "-o", op3],
                                 capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
             self.assertEqual(r3.returncode, 0, (r3.stderr or "")[-300:])
-            self.assertIn("列线图模板标题", fitz.open(op3)[0].get_text())
+            _doc3 = fitz.open(op3)
+            self.assertIn("列线图模板标题", _doc3[0].get_text())
+            # AF94b：标题字号须高于行名/刻度（全局 CJK 兜底曾把一切重置成 10pt）
+            _spans = [s for b in _doc3[0].get_text("dict")["blocks"]
+                      for l in b.get("lines", []) for s in l["spans"] if s["text"].strip()]
+            _ttl = [s for s in _spans if "列线图模板标题" in s["text"]]
+            _row = [s for s in _spans if s["text"].strip() == "Points 点数"]
+            self.assertTrue(_ttl, "标题文本层缺失")
+            if _row:
+                self.assertGreater(_ttl[0]["size"], _row[0]["size"] + 0.5,
+                                   "标题与行名字号层级未拉开")
 
 
 def af_draw_validate_nomogram(data):
