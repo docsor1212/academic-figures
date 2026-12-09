@@ -1303,9 +1303,10 @@ def _gen_venn4(ax, keys, regions, colors, fs, cjk_fp, area_mode):
 
 
 def gen_venn(data, ax, theme, cjk_fp, **kwargs):
-    """韦恩图（2~4 集合；4 集合为椭圆布局，v2.8）。默认等圆/等椭圆示意、区域数字精确；--area 开面积比例
-    （Euler）模式：圆的大小与交集面积按区域计数比例（2 集合解析解，
-    3 集合圆心+半径联合最优拟合）。
+    """韦恩图（2~4 集合；4 集合为椭圆布局，v2.8）。默认等圆/等椭圆示意、区域数字精确；
+    v8.2.9 起 sets 元素列表且集合大小失衡≥2× 时自动按面积比例（Euler）绘制
+    （数据键 equal_circles=true 关回等圆）；--area 强制面积比例模式：圆的大小与交集
+    面积按区域计数比例（2 集合解析解，3 集合圆心+半径联合最优拟合）。
 
     数据两种格式（二选一）:
       {"sets": {"A": [元素...], "B": [...]}} —— 元素列表，自动求交并（2~3 集合）
@@ -1407,6 +1408,20 @@ def gen_venn(data, ax, theme, cjk_fp, **kwargs):
     colors = theme["colors"][:len(keys)]
     fs = theme["font_size"] + 2
     area_mode = bool(kwargs.get("area_mode"))
+    # v8.2.9 AF90（R2 建议）：真实元素列表且集合大小失衡（max/min≥2）时默认按面积
+    # 比例（Euler）绘制——等圆示意会把 316 人与 802 人的集合画得一样大，误导性高于
+    # 示意价值。显式 --area 强制开；数据键 equal_circles=true 或 area=true 显式关闭/开启。
+    if data.get("equal_circles"):
+        area_mode = False
+    elif data.get("area"):
+        area_mode = True
+    elif not area_mode and isinstance(sets, dict) and sets and all(
+            isinstance(v, (list, tuple, set)) for v in sets.values()):
+        _sizes = [len(v) for v in sets.values() if len(v) > 0]
+        if _sizes and max(_sizes) >= 2 * min(_sizes):
+            area_mode = True
+            _warn(f"venn: 集合大小失衡 {max(_sizes) / max(1, min(_sizes)):.1f}×——已按面积比例"
+                  f"（Euler）绘制；如需等圆示意请在数据里加 \"equal_circles\": true")
     ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.set_aspect("equal"); ax.axis("off")
     if len(keys) == 4:  # v2.8 D1：4 集合走椭圆布局（默认与 --area 皆支持）
         _gen_venn4(ax, keys, regions, colors, fs, cjk_fp, area_mode)
@@ -1450,17 +1465,22 @@ def gen_venn(data, ax, theme, cjk_fp, **kwargs):
             ax.add_patch(mpatches.Circle((cx, cy), r_draw, facecolor=colors[i],
                                          edgecolor="#333333", linewidth=1.4,
                                          alpha=0.42, zorder=2))
-        # 集合名：沿 圆心→图心 反向推到圆外（角度逐个微错开防同心/子集情形相撞）
+        # 集合名：沿 圆心→图心 反向推到圆外（角度逐个微错开防同心/子集情形相撞）；
+        # v8.2.9 AF90：ha/va 随向外方向——锚在圆缘外侧、文本朝外展开，长标签不再
+        # 半截压回圆内与区域计数粘连（103 colon 模板 "…枚" 与 "30" 实撞）
         for i, k in enumerate(keys):
             cx, cy = centers[i]
             r_draw = max(radii[i], 0.012)
             dx, dy = cx - 0.5, cy - 0.5
             norm = _m.hypot(dx, dy) or 1.0
             ang = _m.atan2(dy / norm, dx / norm) + i * 0.25
-            lx = cx + _m.cos(ang) * (r_draw + 0.10)
-            ly = cy + _m.sin(ang) * (r_draw + 0.10)
+            _cos, _sin = _m.cos(ang), _m.sin(ang)
+            lx = cx + _cos * (r_draw + 0.02)
+            ly = cy + _sin * (r_draw + 0.02)
+            ha = "left" if _cos > 0.15 else ("right" if _cos < -0.15 else "center")
+            va = "bottom" if _sin > 0.5 else ("top" if _sin < -0.5 else "center")
             ax.annotate(k, (lx, ly), fontsize=fs, fontweight="bold",
-                        ha="center", va="center",
+                        ha=ha, va=va,
                         fontproperties=_fp(cjk_fp, k), color="#333333", zorder=5)
         # 区域计数：放网格质心（视觉中心即数学中心）
         zero_regions = [r for r, v in regions.items() if v <= 0]

@@ -9,7 +9,9 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.2.7（当前）** | 2026-12-05 | 案例库总集成收口（模板 120 终态）：MCP `query_case` 成品图预览随包发版（af_engine/previews 120 张，1.3.0）；SKILL 双语「一次出图」价值口径与真实案例数（62/120）全链对齐；trunk 清理（v2.6 时代双语备份文件移除）；712 测试 |
+| **v8.2.9（当前）** | 2026-12-10 | PRISMA 2020「其他方法」独立评估通道（`reports_assessed_other`/`studies_included_other`，官方双列形态+纳入框拆分明示）；venn 集合失衡 ≥2× 自动按面积比例（Euler）绘制（`equal_circles` 可关）；103/104 临床案例补 NA 完整病例口径图注；729 测试 |
+| v8.2.8 | 2026-12-05 | skill_eval_7 实测反馈修复批次：PDF/EPS 中文 TrueType 嵌入（文本层可提取）；PRISMA 补画画布文字与 records_identified_other 追加源增池通道；slope 副标题避让；forest measure 缺省披露；--explain roc schema 对齐引擎；boxplot/survival/horizontal_bar 三别名补 explain；图型口径 45 种全线对齐；--demo 非 TTY 显式报错；721 测试 |
+| v8.2.7 | 2026-12-05 | 案例库总集成收口（模板 120 终态）：MCP `query_case` 成品图预览随包发版（af_engine/previews 120 张，1.3.0）；SKILL 双语「一次出图」价值口径与真实案例数（62/120）全链对齐；trunk 清理（v2.6 时代双语备份文件移除）；712 测试 |
 | v8.2.6 | 2026-12-05 | 第二变体批 10 套（模板 110→120）：箱线/热图相关阵/山脊（attitude 组织态度七维度）、折线（stanford2 心脏移植累计队列）、散点（Pima 血糖×BMI 按结局）、哑铃（ChickWeight Diet4 逐鸡）、雨云（npk 田间析因区组）、韦恩与 UpSet（colon 临床阈值真实患者交集）、柱状（npk 氮磷钾主效应）；MCP `query_case` 新增成品图预览 `preview` 字段（previews/ 120 张随包，检索阶段即见成品）；707→712 测试 |
 | v8.2.5 | 2026-12-05 | 组学/流程真实公开数据案例 16 套（模板 94→110）：热图/聚类热图/PCA/火山/UpSet/双轴/折线/散点/瀑布/组合面板/研究设计/分组柱/堆积柱/横条/柱状/限制性立方样条 16 图型各 1 套——dslabs 组织表达逐基因真实 Welch t 检验、NOAA CO2 1979-2025、state.x77、iris、HairEyeColor、mtcars、airquality、pbc 真实 Cox 样条（patsy cr+PHReg+delta 法 CI）；瀑布图 group 模式免 RECIST 阈值线（跨域语义净化）；SKILL「一次出图」省 Token 价值口径显式化；707 测试 |
 | v8.2.4 | 2026-12-05 | 真实公开数据统计与分布案例 16 套（模板 78→94）：箱线/小提琴/雨云/山脊/哑铃/斜率/配对/韦恩八大统计场景 ×2 变体——InsectSprays 方差分析教学集、OrchardSprays 拉丁方、ToothGrowth、ChickWeight 生长试验、Pima 糖尿病筛查、airquality 纽约大气监测、boot::nitrofen 生态毒理与真实差异表达衍生集合；每案例带溯源声明与 `_insight` 解读；16/16 过 strict 门禁（首渲抓出山脊 y 刻度键来源与韦恩元素唯一性两处设计缺陷并当版修正）；MCP `query_case` 新增期刊过滤参数；701 测试 |
@@ -96,6 +98,32 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.2.9 — 2026-12-10
+
+**PRISMA 2020 双通道 + 临床案例 NA 口径 + venn 面积比例自动化**：
+
+- **AF89 PRISMA「其他方法」独立评估通道**：新增 `reports_assessed_other`/`studies_included_other`——其他来源（引文检索/网站等）不再并入主筛选池，改为官方双列形态的独立通道（识别→评估→汇入纳入框）；纳入框横跨两列并拆分明示（数据库 X；其他方法 Y），合计=两通道之和；通道内守恒校验（评估≤识别、纳入≤评估）；未给新键时 `records_identified_other` 仍按 v8.2.8 增池口径，逐位兼容。
+- **AF90 venn 面积比例自动化**：`sets` 元素列表且集合大小失衡 ≥2× 时默认按 Euler 面积比例绘制（等圆会把 316 例与 802 例画成同样大，误导性高于示意价值）；数据键 `equal_circles: true` 关回等圆、`area: true` 数据级强制开；集合名标签改圆缘外侧朝外展开（修长标签压回圆内与区域计数粘连）。
+- **103/104 临床案例 NA 口径图注**：补 `_caption_template`，显式声明完整病例口径（字段缺失者不入对应集合、不插补）与 top_n 披露；104 `_note` 同步。
+- **AF91 未获取计数+入射箭头修复**（评审 R1 实锤，06 模板同根旧疾）：未获取框底边钉在排除原因框顶上方、箭头跟随原因框；
+- 测试：新增 `TestV80209PrismaDualVennArea`（8 项：双通道校验/中英渲染/单通道兼容/NA 图注/自动面积三态/侧框几何锁）；**729 测试**。
+
+## 8.2.8 — 2026-12-05
+
+skill_eval_7 实测反馈修复批次 9 项（每项一 commit + 回归锁 TestV80208 九锁）：
+
+1. **AF53 PDF/EPS 中文 TrueType 嵌入**：`pdf.fonttype/ps.fonttype=42`——此前 CJK 嵌 Type 3，PDF 文本层不可提取（查重/读屏/复制数值失效，audit 字号闸对中文图空转）；端到端锁：CJK 标题 PDF 文本层可提取。
+2. **PRISMA 画布文字**：`--title/--subtitle/--source` 此前对 prisma 静默无效（自管路径跳过通用画布文字），补 transAxes 自绘分支；`--summary` 自动摘要副标题同步生效。
+3. **PRISMA 追加源增池**：新增 `records_identified_other`——「数据库 n + 其他来源 m → 合池初筛」真实综述流程数字自洽闭合（守恒基线=ident+other−dup），识别框三行布局；无此键行为逐位不变。
+4. **slope 副标题避让**：1.012→1.075 让位时点角标带。
+5. **forest measure 披露**：未声明时 stderr 点名「默认按 OR 口径」，防 HR/MD 静默错标。
+6. **--explain roc schema 对齐引擎**：curves=[{fpr,tpr,label}] 或 fpr+tpr，按文档构造喂回实测出图。
+7. **三别名 explain 补全**：boxplot/survival/horizontal_bar 由 9 字空壳改指向 canonical schema。
+8. **图型口径 45 种全线对齐**：CHART_NOTES 42→45=CLI 枚举=SKILL/overview/MCP 文案（差集锁）。
+9. **--demo 非 TTY** 显式报错指路替代入口；limits.md 登记 --gate strict 数值口径。
+
+721 测试。
+
 ## 8.2.7 — 2026-12-05
 
 **案例库总集成收口（模板 120 终态）**：
@@ -104,22 +132,3 @@
 - **文档全链 120 对齐**：SKILL 双语「一次出图」价值口径修正为真实案例数口径（120 套模板中 62 套真实公开数据案例）；README/templates README/概述/案例索引/limits/faq 扫尾一致。
 - **trunk 清理**：移除 v2.6 时代双语备份文件（backup_v260_SKILL.md/SKILL_ZH.md，9 月遗留）。
 - 测试：**712 测试**（无新增——本版为集成收口，全量回归守门）。
-
-## 8.2.6 — 2026-12-05
-
-**第二变体批 10 套（模板 110→120）**：
-
-- **十套真实数据第二变体**：箱线/相关阵热图/山脊（attitude 30 部门七维度组织态度，相关阵为真实 Pearson）、折线（stanford2 Stanford 心脏移植队列累计移植例数，Crowley & Hu 1977）、散点（Pima 血糖×BMI 按糖尿病结局）、哑铃（ChickWeight Diet4 逐鸡 0→21 日）、雨云（npk 1930s 田间析因试验六区组产量）、韦恩（colon 淋巴结≥4 与侵犯≥3 级真实患者交集）、UpSet（colon 四临床阈值交叉）、柱状（npk 氮磷钾主效应±SEM）。
-- **MCP `query_case` 新增成品图预览**：`preview` 字段返回 `af_engine/previews/<模板>.png` 相对路径（120 张随包分发，智能体检索阶段 Read 即见成品效果，免「先盲渲再挑」循环）。
-- 测试：新增 `TestV80206SecondVariants`（5 项：溯源/预览随包/103-104 集合互恰/npk 主效应方向/query_case 冒烟）；**712 测试**。
-
-## 8.2.5 — 2026-12-05
-
-**组学/流程真实公开数据案例 16 套（模板 94→110）**：
-
-- **16 个单模板图型各得真实数据案例**：热图（state.x77 美国 50 州人口健康指标，人口前 10 州×8 指标列内 z 分数）、聚类热图（mtcars 32 车型×11 参数 Ward 双向聚类）、PCA（Fisher iris 150 朵三种种间结构）、火山图（dslabs::tissue_gene_expression kidney vs colon 逐基因 Welch t 检验，n=39/34，500 基因）、UpSet（同源 DE 四种筛选口径真实交集）、双轴（airquality 周均气温×臭氧 22 周）、折线（NOAA 全球年均 CO2 1979-2025 共 47 年）、散点（mtcars 车重-油耗按缸数分组）、瀑布（ChickWeight Diet1 逐鸡增重降序——肿瘤评估瀑布的跨域形态，group 模式免 RECIST 语义）、组合面板（PBC 三面板：两臂真实 KM+基线胆红素×白蛋白散点+组织学分期构成）、研究设计图（PBC 试验 418→312→158/154 实数核对）、分组柱（ToothGrowth OJ/VC×三剂量均值±SEM）、堆积柱（HairEyeColor 592 人发色×瞳色）、横条（州人均收入最高/最低各 10 州）、柱状（ChickWeight 各饲粮 21 日龄均重±SEM）、限制性立方样条（pbc log 胆红素-死亡 HR：patsy cr df=3+statsmodels PHReg 真实拟合，delta 法 95%CI，中位参照）。
-- **真实计算而非装饰**：83/84 号差异基因为真实 t 检验输出（↑27↓14 ns459，非示例名单），95 号 RCS 曲线为真实模型拟合（节点/CI 由模型给出）；每案例 `_note` 带数据源与口径声明、`_insight` 带误用警示；构建期抓出并修正双轴日期聚合塌缩与瀑布跨域语义污染两处数据层缺陷。
-- **引擎 AF82**：瀑布图显式 `group` 模式不再绘制 RECIST 百分比阈值虚线（跨域场景语义净化），stderr 改报类别计数。
-- **省 Token 价值口径显式化**：SKILL 双语增补「一次出图」段——语义 JSON 直出发表级成图+统计标注+像素门禁，免「反复调样式-重跑-肉眼挑错」的代理循环。
-- 测试：新增 `TestV80250OmicsFlowCases`（6 项：真实 DE 结构校验/RCS 拟合契约/PBC 实数断言/AF82 门控行为/strict 冒烟）；**707 测试**。
-

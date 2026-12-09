@@ -1,7 +1,8 @@
 {
  "_chart_type": "upset",
  "_command": "python3 scripts/gen_figure.py -t upset -d templates/104-upset-colon-clinical.json -o upset_colon.pdf --journal lancet --verify",
- "_note": "数据：R survival::colon 死亡终点队列（n=929 真实患者）四集合=淋巴结≥4/侵犯≥3 级/年龄≥65/随访≥3 年的真实行号集合。",
+ "_note": "数据：R survival::colon 死亡终点队列（n=929 真实患者）四集合=淋巴结≥4/侵犯≥3 级/年龄≥65/随访≥3 年的真实行号集合；各集合完整病例口径（对应字段缺失者不入该集合、不插补）。",
+ "_caption_template": "图X | 四临床高危条件交叉（R survival::colon 死亡终点队列，n=929）：淋巴结≥4 枚/侵犯≥3 级/年龄≥65 岁/随访≥3 年。缺失值口径：完整病例口径——任一条件对应字段缺失者不入该集合、不插补；仅展示前 top_n 个交集（其余见 stderr），集合元素为患者行号。",
  "_insight": "临床高危四集合 UpSet 范式：读『哪些患者同时满足多条件』=复合高危人群界定。误用警示：阈值是常用临床切点非本队列推导；只展示 top_n 交集（其余入 stderr）；集合元素=行号（患者标识）需与原数据联查。要点：lancet 预设；sort=size。",
  "title": "结肠癌死亡队列：四种临床阈值交叉（真实患者）",
  "sets": {

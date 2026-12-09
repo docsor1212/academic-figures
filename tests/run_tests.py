@@ -751,8 +751,11 @@ class TestDemoAndExampleSchemas(unittest.TestCase):
 
     def test_all_example_files_valid_and_renderable(self):
         examples_dir = os.path.join(os.path.dirname(__file__), "..", "examples")
-        if not os.path.isdir(examples_dir):
-            self.skipTest("no examples dir")
+        if not os.path.isdir(examples_dir) or not glob.glob(
+                os.path.join(examples_dir, "example_*.json")):
+            # 包态剪枝（2026-12-05 SH 200 文件限）：示例 json 留 trunk，包内 templates/
+            # 121 套每套自带数据+_command 同功能
+            self.skipTest("example_*.json 非包态分发（发布剪枝）")
         canonical = {"dual": "dual_axis", "stacked": "stacked_bar",
                      "box": "box", "roc": "roc", "km": "km",
                      "arena": "bar",  # v7.5 --arena 是 bar 的风格旗标非独立图型
@@ -2581,8 +2584,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.2.7", self.zh)
-        self.assertIn("version: 8.2.7", self.en)
+        self.assertIn("version: 8.2.9", self.zh)
+        self.assertIn("version: 8.2.9", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2679,8 +2682,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.2.7", self.zh)
-        self.assertIn("version: 8.2.7", self.en)
+        self.assertIn("version: 8.2.9", self.zh)
+        self.assertIn("version: 8.2.9", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2713,8 +2716,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.2.7", self.zh)
-        self.assertIn("version: 8.2.7", self.en)
+        self.assertIn("version: 8.2.9", self.zh)
+        self.assertIn("version: 8.2.9", self.en)
 
 
 
@@ -2781,7 +2784,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.2.7", zh)
+        self.assertIn("version: 8.2.9", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2954,7 +2957,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.2.7", t, name)
+            self.assertIn("version: 8.2.9", t, name)
 
 
 
@@ -3045,7 +3048,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.2.7", t, name)
+            self.assertIn("version: 8.2.9", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3166,7 +3169,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.2.7", t, name)
+            self.assertIn("version: 8.2.9", t, name)
 
 
 
@@ -3235,7 +3238,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.2.7", t, name)
+            self.assertIn("version: 8.2.9", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -4045,6 +4048,8 @@ class TestV40700(unittest.TestCase):
     def test_upset_realworld_commands_run(self):
         """examples/realworld 三条 _command 逐字可执行（审查 D-18⑤，防 --top 类回归）。"""
         base = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
+        if not os.path.isdir(os.path.join(base, "examples", "realworld")):
+            self.skipTest("examples/realworld 非包态分发" + SK)
         for name in ("realworld_rct_response.json", "realworld_omics_volcano.json",
                      "realworld_survival_km.json", "realworld_oncology_waterfall.json"):
             fp = os.path.join(base, "examples", "realworld", name)
@@ -4065,7 +4070,8 @@ class TestV40700(unittest.TestCase):
         for rel in ("references/color-guide.md", "references/combo-guide.md"):
             self.assertTrue(os.path.isfile(os.path.join(base, rel)), f"{rel} 缺失")
         rw = os.path.join(base, "examples", "realworld")
-        self.assertTrue(os.path.isdir(rw), "examples/realworld/ 缺失")
+        if not os.path.isdir(rw):
+            self.skipTest("examples/realworld 非包态分发" + SK)
         rws = sorted(os.listdir(rw))
         self.assertEqual(len([x for x in rws if x.endswith(".json")]), 18,
                          f"realworld 示例应 18 个: {rws}")
@@ -4203,6 +4209,8 @@ class TestV40800(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             src = os.path.join(SCRIPT_DIR, "..", "examples", "realworld",
                                "realworld_oncology_waterfall.json")
+            if not os.path.exists(src):
+                self.skipTest("examples/realworld 非包态分发" + SK)
             out = os.path.join(td, "w.png")
             r = subprocess.run(
                 [sys.executable, GEN, "-t", "waterfall", "-d", src, "-o", out,
@@ -5656,6 +5664,9 @@ class TestV50700(unittest.TestCase):
     def test_cif_template_and_realworld_commands_run(self):
         """模板与 realworld 示例 _command 逐字可执行（-o 重定向临时目录防泄漏）。"""
         with tempfile.TemporaryDirectory() as td:
+            if not os.path.exists(os.path.join(
+                    SCRIPT_DIR, "..", "examples", "realworld", "hematology_mgus_cif.json")):
+                self.skipTest("examples/realworld 非包态分发" + SK)
             for rel in ("templates/cif.json",
                         "examples/realworld/hematology_mgus_cif.json"):
                 src = os.path.join(SCRIPT_DIR, "..", rel)
@@ -6370,8 +6381,10 @@ class TestV60200(unittest.TestCase):
         全量测试照样全绿。）"""
         import re as _re
         mirror = os.path.join(SCRIPT_DIR, "..", "mcp", "af_engine")
-        sync = open(os.path.join(SCRIPT_DIR, "..", "mcp", "sync_engine.sh"),
-                    encoding="utf-8").read()
+        _sync_p = os.path.join(SCRIPT_DIR, "..", "mcp", "sync_engine.sh")
+        if not os.path.exists(_sync_p):
+            self.skipTest("mcp/sync_engine.sh 非包态分发（发布剪枝；2026-12-05 SH 200 文件限）")
+        sync = open(_sync_p, encoding="utf-8").read()
         pat = _re.compile(r"^\s*(?:from|import)\s+(af_\w+)", _re.M)
         todo, seen, deps = ["gen_figure"], set(), set()
         while todo:
@@ -7256,6 +7269,8 @@ class TestV70400(unittest.TestCase):
         import glob as _glob
         rd = self._rd(os.path.join("examples", "README.md"))
         ex = sorted(_glob.glob(os.path.join(self.root, "examples", "example_*.json")))
+        if not ex:
+            self.skipTest("example_*.json 非包态分发（发布剪枝；2026-12-05 SH 200 文件限）")
         self.assertGreaterEqual(len(ex), 12)
         for p in ex:
             self.assertIn(os.path.basename(p), rd, f"README 缺 {os.path.basename(p)}")
@@ -9472,6 +9487,7 @@ class TestV80009(unittest.TestCase):
         self.assertEqual(af_flow._wrap_mid("nospaces"), "nospaces")
         self.assertEqual(af_flow._wrap_mid("a b"), "a\nb")
 
+    @unittest.skipIf(MIRROR_MODE, _MIRROR_SKIP)
     def test_swimlane_promoted_stable(self):
         """转正标记：CHART_NOTES/SKILL×2/limits/data-formats 无实验性泳道
         标注；subgraph 映射文档与实现一致（分组框）。"""
@@ -10787,6 +10803,7 @@ class TestV80108MermaidAndDocLocks(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr[-400:])
             self.assertTrue(os.path.exists(op) and os.path.getsize(op) > 5000)
 
+    @unittest.skipIf(MIRROR_MODE, _MIRROR_SKIP)
     def test_all_live_docs_template_count_matches_disk(self):
         """全活文档模板计数机械锁：SKILL 双语/README/templates README/references 均须等于磁盘模板数。"""
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -10904,6 +10921,7 @@ class TestV80107FlowContract(unittest.TestCase):
             self.assertIn("未定义的节点", r.stderr)
             self.assertFalse(os.path.exists(op))
 
+    @unittest.skipIf(MIRROR_MODE, _MIRROR_SKIP)
     def test_skill_template_count_matches_disk(self):
         """SKILL.md / SKILL_ZH.md 声明的 templates/ 数量必须等于磁盘 templates/*.json 实际数量。"""
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -11480,6 +11498,278 @@ class TestV80206SecondVariants(unittest.TestCase):
         src = open(os.path.join(root, "mcp", "server.py"), encoding="utf-8").read()
         self.assertIn("previews", src)
         self.assertIn('entry["preview"]', src)
+
+
+class TestV80208EvalFixes(unittest.TestCase):
+    """v8.2.8：skill_eval_7 评测修复批次锁（AF53/M1/M2/M3/M4/af-doc/demo）。"""
+
+    def test_af53_pdf_fonttype_42(self):
+        # AF53：CJK 缺省 Type 3 → 文本层不可提取；rcParams 必须钉死 42（pdf+ps）
+        self.assertEqual(matplotlib.rcParams["pdf.fonttype"], 42)
+        self.assertEqual(matplotlib.rcParams["ps.fonttype"], 42)
+        src = open(os.path.join(SCRIPT_DIR, "gen_figure.py"), encoding="utf-8").read()
+        self.assertIn("pdf.fonttype'] = 42", src)
+
+    def test_af_eval_m2_prisma_other_closure(self):
+        # M2：追加源增池闭合（PMC7610021 真流程 2543+300→2843→34）必须放行
+        ok_flow = {"records_identified": 2543, "records_identified_other": 300,
+                   "records_screened": 2843, "records_excluded": 2809,
+                   "reports_sought": 34, "reports_assessed": 34, "studies_included": 34}
+        fatal, _ = gen_figure.validate_data(ok_flow, "prisma")
+        self.assertEqual([m for m in fatal if "prisma" in m], [])
+        # 守恒仍然拦截：screened 与池不闭合 → fatal 且点名追加源通道
+        bad = dict(ok_flow, records_screened=2800)
+        fatal2, _ = gen_figure.validate_data(bad, "prisma")
+        self.assertTrue(any("records_identified_other" in m for m in fatal2))
+
+    def test_af_eval_m1_prisma_canvas_text_and_af53_pdf_extractable(self):
+        # M1+AF53 端到端：prisma 带 CJK 标题渲 PDF → 文本层可提取（Type 42 双证明）
+        data = {"records_identified": 1240, "studies_included": 18}
+        with tempfile.TemporaryDirectory() as td:
+            dp = os.path.join(td, "d.json")
+            json.dump(data, open(dp, "w", encoding="utf-8"), ensure_ascii=False)
+            op = os.path.join(td, "p.pdf")
+            r = subprocess.run(
+                [sys.executable, "-B", os.path.join(SCRIPT_DIR, "gen_figure.py"),
+                 "-t", "prisma", "-d", dp, "-o", op, "--format", "pdf",
+                 "--title", "针灸膝骨关节炎meta分析", "--subtitle", "PRISMA 2020 流程",
+                 "--source", "数据来源：测试"],
+                capture_output=True, text=True, timeout=180, cwd=SCRIPT_DIR)
+            self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+            import fitz
+            doc = fitz.open(op)
+            txt = doc[0].get_text()
+            self.assertIn("PRISMA 2020", txt)          # M1：画布文字入文本层
+            self.assertTrue(any("\u4e00" <= c <= "\u9fff" for c in txt))  # AF53：CJK 可提取
+
+    def test_af_eval_m4_slope_subtitle_offset(self):
+        src = open(os.path.join(SCRIPT_DIR, "gen_figure.py"), encoding="utf-8").read()
+        self.assertIn('_sub_y = 1.075 if args.type == "slope"', src)
+
+    def test_af_eval_m3_forest_measure_disclosure(self):
+        src = open(os.path.join(SCRIPT_DIR, "af_draw.py"), encoding="utf-8").read()
+        self.assertIn("未指定 measure", src)
+
+    def test_af_doc_roc_explain_matches_engine(self):
+        # DEEP-R2 P2 复验判据：explain 的 schema 喂进去必须能出图
+        r = subprocess.run([sys.executable, "-B", os.path.join(SCRIPT_DIR, "gen_figure.py"),
+                            "--explain", "roc"], capture_output=True, text=True, timeout=60)
+        out = r.stdout
+        self.assertIn("curves", out)
+        self.assertNotIn("scores/labels", out)
+        data = {"curves": [{"fpr": [0, 0.2, 0.6, 1], "tpr": [0, 0.7, 0.9, 1], "label": "A"}]}
+        with tempfile.TemporaryDirectory() as td:
+            dp = os.path.join(td, "d.json")
+            json.dump(data, open(dp, "w", encoding="utf-8"), ensure_ascii=False)
+            op = os.path.join(td, "r.png")
+            r2 = subprocess.run([sys.executable, "-B", os.path.join(SCRIPT_DIR, "gen_figure.py"),
+                                 "-t", "roc", "-d", dp, "-o", op],
+                                capture_output=True, text=True, timeout=120, cwd=SCRIPT_DIR)
+            self.assertEqual(r2.returncode, 0, (r2.stderr or "")[-200:])
+
+    def test_af_doc_alias_explains_not_stub(self):
+        # 45vs42/AF56 族：三别名 explain 不再是 9 字空壳
+        for t, kw in (("survival", "Kaplan-Meier"), ("boxplot", "箱线图"), ("horizontal_bar", "同 bar")):
+            r = subprocess.run([sys.executable, "-B", os.path.join(SCRIPT_DIR, "gen_figure.py"),
+                                "--explain", t], capture_output=True, text=True, timeout=60)
+            self.assertIn(kw, r.stdout, t)
+            self.assertNotIn("参考文档相应章节", r.stdout, t)
+
+    def test_af_doc_42_canonical_locked(self):
+        # 口径锁 v2（skill_eval_7 复核）：canonical=42（GENERATORS−3 纯别名=CHART_NOTES
+        # 键数=各文档声明）；CLI 面 45 在 SKILL 以「+3 aliases」显式披露
+        import ast
+        src = open(os.path.join(SCRIPT_DIR, "af_shared.py"), encoding="utf-8").read()
+        tree = ast.parse(src)
+        notes = None
+        for node in tree.body:
+            if isinstance(node, ast.Assign) and any(
+                    isinstance(t, ast.Name) and t.id == "CHART_NOTES" for t in node.targets):
+                notes = ast.literal_eval(node.value)
+        self.assertEqual(len(notes), 42)
+        self.assertEqual(len(gen_figure.GENERATORS) - 3, 42)
+        skill = open(os.path.join(os.path.dirname(SCRIPT_DIR), "SKILL.md"),
+                     encoding="utf-8").read()
+        self.assertIn("42 chart types (+3 aliases)", skill)
+        self.assertNotIn("45 chart types", skill)
+        pypr = open(os.path.join(os.path.dirname(SCRIPT_DIR), "mcp", "pyproject.toml"),
+                    encoding="utf-8").read()
+        self.assertIn("42 canonical chart types", pypr)
+
+    def test_af_demo_non_tty_guidance(self):
+        r = subprocess.run([sys.executable, "-B", os.path.join(SCRIPT_DIR, "gen_figure.py"),
+                            "--demo"], stdin=subprocess.DEVNULL,
+                           capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("交互终端", r.stderr)
+
+
+class TestV80209PrismaDualVennArea(unittest.TestCase):
+    """v8.2.9：PRISMA 2020 其他方法独立通道（AF89）+ 103/104 NA 图注
+    + venn 失衡自动面积比例（AF90）。"""
+
+    def _render(self, chart_type, data, extra=(), dpi="100"):
+        td = tempfile.mkdtemp(prefix="af829_")
+        dp = os.path.join(td, "d.json")
+        with io.open(dp, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False)
+        op = os.path.join(td, "out.png")
+        r = subprocess.run(
+            [sys.executable, "-B", GEN, "-t", chart_type, "-d", dp, "-o", op,
+             "--dpi", dpi] + list(extra),
+            capture_output=True, text=True, timeout=300, cwd=SCRIPT_DIR)
+        return r, op
+
+    # ── AF89：双通道校验口径 ──
+    def test_af89_dual_channel_validator(self):
+        ok = {"records_identified": 1200, "duplicates_removed": 200,
+              "records_excluded": 900, "reports_sought": 100,
+              "reports_not_retrieved": 10, "reports_assessed": 90,
+              "studies_included": 20, "records_identified_other": 35,
+              "reports_assessed_other": 12, "studies_included_other": 5}
+        fatal, _ = gen_figure.validate_data(ok, "prisma")
+        self.assertEqual([m for m in fatal if "prisma" in m], [], fatal)
+        # 其他方法通道内部守恒：评估数不得超识别数
+        bad1 = dict(ok, reports_assessed_other=40)
+        fatal1, _ = gen_figure.validate_data(bad1, "prisma")
+        self.assertTrue(any("reports_assessed_other" in m for m in fatal1))
+        # 其他方法纳入数不得超其评估数
+        bad2 = dict(ok, studies_included_other=13)
+        fatal2, _ = gen_figure.validate_data(bad2, "prisma")
+        self.assertTrue(any("studies_included_other" in m for m in fatal2))
+        # 双通道口径下 records_screened 只对主池守恒（不得再把其他来源并入）
+        bad3 = dict(ok, records_screened=1343)  # 1200+35-200 的旧增池口径
+        fatal3, _ = gen_figure.validate_data(bad3, "prisma")
+        self.assertTrue(any("records_screened" in m for m in fatal3))
+
+    def test_af89_dual_render_zh_and_en(self):
+        import fitz
+        for lang, other_lab in (("zh", "其他方法"), ("en", "other methods")):
+            data = {"records_identified": 860, "duplicates_removed": 120,
+                    "records_excluded": 600, "reports_sought": 140,
+                    "reports_not_retrieved": 8, "reports_assessed": 132,
+                    "exclusion_reasons": {"人群不符": 112} if lang == "zh"
+                    else {"Wrong population": 112},
+                    "studies_included": 20, "records_identified_other": 24,
+                    "reports_assessed_other": 9, "studies_included_other": 3,
+                    "lang": lang}
+            td = tempfile.mkdtemp(prefix="af829dual_")
+            dp = os.path.join(td, "d.json")
+            with io.open(dp, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False)
+            op = os.path.join(td, "out.pdf")
+            r = subprocess.run(
+                [sys.executable, "-B", GEN, "-t", "prisma", "-d", dp, "-o", op],
+                capture_output=True, text=True, timeout=300, cwd=SCRIPT_DIR)
+            self.assertEqual(r.returncode, 0, (r.stderr or "")[-400:])
+            self.assertNotIn("不是有效字段", r.stderr, lang)
+            txt = fitz.open(op)[0].get_text()
+            self.assertIn(other_lab, txt, lang)
+            # 双通道纳入合计（20+3=23）必须出现在文本层
+            self.assertIn("23", txt, lang)
+
+    def test_af89_single_channel_unchanged(self):
+        # 未给新字段时 records_identified_other 仍按 M2 增池（向后兼容）
+        data = {"records_identified": 2543, "records_identified_other": 300,
+                "records_screened": 2843, "records_excluded": 2809,
+                "reports_sought": 34, "reports_assessed": 34,
+                "studies_included": 34}
+        fatal, _ = gen_figure.validate_data(data, "prisma")
+        self.assertEqual([m for m in fatal if "prisma" in m], [], fatal)
+        r, op = self._render("prisma", data)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        self.assertTrue(os.path.exists(op))
+
+    # ── 103/104 NA 口径图注 ──
+    def test_na_caption_policy_103_104(self):
+        root = os.path.dirname(SCRIPT_DIR)
+        with io.open(os.path.join(root, "templates", "103-venn-colon-clinical.json"),
+                     encoding="utf-8") as f:
+            v = json.load(f)
+        with io.open(os.path.join(root, "templates", "104-upset-colon-clinical.json"),
+                     encoding="utf-8") as f:
+            u = json.load(f)
+        for name, d in (("103", v), ("104", u)):
+            cap = d.get("_caption_template", "")
+            self.assertTrue(cap, name + " 缺 _caption_template")
+            self.assertIn("缺失", cap, name)          # 显式缺失值口径
+            self.assertIn("不插补", cap, name)         # 禁用插补的处置
+        self.assertIn("nodes 缺失", v["_note"])
+        self.assertIn("完整病例", u["_note"])
+
+    # ── AF90：venn 失衡自动面积比例 ──
+    def test_af90_venn_auto_area_on_imbalance(self):
+        data = {"sets": {"A": list(range(60)), "B": list(range(30, 230))}}
+        r, op = self._render("venn", data)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        self.assertIn("集合大小失衡", r.stderr)
+        self.assertIn("面积比例", r.stderr)
+        self.assertTrue(os.path.exists(op))
+
+    def test_af90_venn_equal_circles_optout(self):
+        data = {"equal_circles": True,
+                "sets": {"A": list(range(60)), "B": list(range(30, 230))}}
+        r, op = self._render("venn", data)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        self.assertNotIn("集合大小失衡", r.stderr)   # 显式关闭后不再自动 Euler
+        self.assertTrue(os.path.exists(op))
+
+    def test_af90_venn_balanced_stays_equal(self):
+        data = {"sets": {"A": list(range(60)), "B": list(range(30, 90))}}
+        r, op = self._render("venn", data)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        self.assertNotIn("集合大小失衡", r.stderr)
+        self.assertTrue(os.path.exists(op))
+
+    def test_af91_prisma_not_retrieved_box_not_covered(self):
+        # 评审 R1 实锤（06 模板旧疾）：未获取框与原因框同列，原因框曾压住 n=2/n=8 计数。
+        # 几何锁：未获取框底边必须 ≥ 原因框顶边（灰度侧框按绘制序：…, notret, reasons）。
+        import af_draw
+        cases = {
+            "single_en": {"records_identified": 256, "duplicates_removed": 87,
+                          "records_excluded": 121, "reports_not_retrieved": 2,
+                          "exclusion_reasons": {"Wrong population": 16,
+                                                "Wrong intervention": 10,
+                                                "No usable data": 12},
+                          "studies_included": 8, "lang": "en"},
+            "dual_en": {"records_identified": 860, "duplicates_removed": 120,
+                        "records_excluded": 600, "reports_sought": 140,
+                        "reports_not_retrieved": 8, "reports_assessed": 132,
+                        "exclusion_reasons": {"Wrong population": 80,
+                                              "Wrong design": 32},
+                        "studies_included": 20, "records_identified_other": 24,
+                        "reports_assessed_other": 9, "studies_included_other": 3,
+                        "lang": "en"},
+        }
+        for name, data in cases.items():
+            fig, ax = plt.subplots(figsize=(9, 6))
+            try:
+                af_draw.gen_prisma(dict(data), ax,
+                                   {"colors": ["#2E5E8F", "#E8A33D"], "font_size": 9}, None)
+                grays = [p for p in ax.patches
+                         if type(p).__name__ == "FancyBboxPatch"
+                         and tuple(round(c, 2) for c in p.get_facecolor()[:3]) == (0.95, 0.95, 0.95)]
+                self.assertGreaterEqual(len(grays), 4, name)
+                nr, reasons = grays[-2], grays[-1]
+                self.assertGreaterEqual(
+                    nr.get_y(), reasons.get_y() + reasons.get_height() - 1e-6,
+                    f"{name}: 未获取框被原因框压住（计数不可见）")
+                # 入射箭头锁（二轮评审）：最后一条水平入侧框箭头必须落在原因框竖直区间内
+                hs = []
+                for p in ax.patches:
+                    if type(p).__name__ != "FancyArrowPatch":
+                        continue
+                    pos = getattr(p, "_posA_posB", None)
+                    if not pos:
+                        continue
+                    (x0, y0), (x1, y1) = pos
+                    if abs(y0 - y1) < 1e-6 and abs(x0 - 4.6) < 1e-3 and abs(x1 - 7.4) < 1e-3:
+                        hs.append(y0)
+                self.assertTrue(hs, name)
+                self.assertGreaterEqual(hs[-1], reasons.get_y() - 1e-6, name)
+                self.assertLessEqual(hs[-1], reasons.get_y() + reasons.get_height() + 1e-6, name)
+            finally:
+                plt.close(fig)
 
 
 if __name__ == "__main__":

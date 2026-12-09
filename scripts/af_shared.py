@@ -252,7 +252,9 @@ CHART_NOTES = {
     "box": "box: 箱线图；CSV 每列一分布，或 JSON datasets/series={组名: 数值数组}+labels 组名列表；x_label/y_label 数据级轴标题可选（v8.2.4）。",
     "forest": "forest: meta 分析森林图；JSON estimates/ci_low/ci_high 必填，可选 weights/overall/heterogeneity/events。",
     "km": "km: Kaplan-Meier；groups={组名:[[时间,事件0/1],...]} 患者级原始数据（≥2 组自动 log-rank+风险表+中位生存）或 {组名:[[时间,生存率],...]} 预计算曲线（此形态跳过自动统计并提示）；可选 log_rank={\"p\":...}/risk_table/median_survival 直接提供。",
-    "roc": "roc: ROC 曲线；JSON 需 scores/labels（可多曲线），diagonal=对角参照线，AUC 自动标注。",
+    # af-doc（skill_eval_7 DEEP-R2 P2）：schema 与引擎对齐——引擎只认 curves=[{fpr,tpr,label}]
+    # 或 fpr+tpr 数组（按 explain 的 scores/labels 构造实测被拒 rc=1）
+    "roc": "roc: ROC 曲线；JSON 需 curves=[{fpr:[...],tpr:[...],label}] （可多曲线自动对比）或顶层 fpr+tpr 数组，diagonal=对角参照线，AUC 自动标注。",
     "violin": "violin: 小提琴图；JSON datasets/series={组名: 数值数组}+labels 组名列表，或 CSV 每列一分布；x_label/y_label 数据级轴标题可选（v8.2.4）。",
     "composite": "composite: 多面板组合图；JSON panels 数组（每面板 type+data，可选 layout/span/pos/hero_panel 主面板索引/panel_labels/suptitle 总标题），参考文档 §组合图。",
     "diagram": "diagram: 架构/流程图（CONSORT 式）；JSON blocks [{id,label,x,y,w,h,color,sublabel}]+arrows、background=light。",
@@ -264,6 +266,8 @@ CHART_NOTES = {
                 "场景：GO/KEGG 富集分析、特征重要性排名、差异表达发散展示。",
     "prisma": "prisma: PRISMA 2020 系统综述流程图；JSON 需 records_identified/studies_included，"
               "数字自洽性自动校验（对不上报 ERROR 拒绝出图）；lang=zh 输出中文标准版；"
+              "records_identified_other + reports_assessed_other/studies_included_other "
+              "启用「其他方法」独立评估通道（官方双列形态，纳入框合计两条通道）；"
               "参考文档 §PRISMA 流程图。",
     "funnel": "funnel: Meta 漏斗图；JSON studies（每项 name/effect/se，效应建议 log 尺度）；"
               "自动 DL 随机效应合并线+95% 伪置信漏斗；--egger 加不对称回归线（<5 研究警告）。",
