@@ -112,7 +112,7 @@ THEMES = {
         "figsize": (9, 6),
         "dpi": 600,
         "font_size": 7,
-        "colors": ["#24557A", "#B4525A", "#3F7F63", "#C08A3E", "#6B5A7E", "#4E8C8C", "#8A7B6B", "#8A8A8A", "#5B8FA8", "#A8B59A"],
+        "colors": ["#24557A", "#B4525A", "#55A07C", "#C08A3E", "#6B5A7E", "#4E8C8C", "#8A7B6B", "#8A8A8A", "#5B8FA8", "#A8B59A"],
         "grid_alpha": 0.25,
         "spines": ["top", "right"],
         "colorblind_safe": False,

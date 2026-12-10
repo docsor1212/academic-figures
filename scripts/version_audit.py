@@ -54,7 +54,7 @@ def audit():
     mc = re.search(r"\*\*v([\d.]+)（当前）\*\*", _read("references/changelog.md"))
     if not mc or mc.group(1) != ver:
         bad.append(f"changelog current: {mc.group(1) if mc else '?'} != {ver}")
-    for f in ("gen_figure.py", "af_draw.py", "af_shared.py"):
+    for f in ("gen_figure.py", "af_draw.py", "af_shared.py", "af_palette.py"):
         mp = os.path.join("mcp", "af_engine", f)
         if os.path.exists(os.path.join(ROOT, mp)) and _sha("scripts/" + f) != _sha(mp):
             bad.append(f"mirror drift: {f}")

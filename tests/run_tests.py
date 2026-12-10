@@ -7794,7 +7794,8 @@ class TestV70800(unittest.TestCase):
         """color-guide §七 语义角色表（advisory 标注）+ SKILL 问题优先门+命名约定。"""
         cg = self._rd("references/color-guide.md")
         self.assertIn("语义配色角色表", cg)
-        self.assertIn("#B2182B", cg)
+        self.assertIn("#c05b6e", cg)
+        self.assertIn("#005956", cg)
         self.assertIn("引擎不强制", cg)
         sk = self._rd("SKILL.md")
         self.assertIn("Problem-first gate", sk)
@@ -7998,7 +7999,8 @@ class TestV70801(unittest.TestCase):
             for extra in ([], ["--hatch", "off"]):
                 out = os.path.join(td, f"o_{len(digests)}.png")
                 r = subprocess.run([sys.executable, GEN, "-t", "bar", "-d", fp, "-o", out,
-                                    "--dpi", "70", "--arena", "off"] + extra,
+                                    "--dpi", "70", "--arena", "off",
+                                    "--theme", "glm-brand"] + extra,
                                    capture_output=True, text=True, timeout=240)
                 self.assertEqual(r.returncode, 0, r.stderr[-300:])
                 digests.append(_hb.md5(open(out, "rb").read()).hexdigest())
