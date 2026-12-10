@@ -90,6 +90,61 @@ def load_cjk_font(font_path=None):
     return None, None
 
 
+def ensure_figure_fit(fig, pad=0.004):
+    """v8.4.4：journal 精确画布保存前，把越界内容（底部旋转刻度/xlabel、左右标签）
+    拉回画布内。matplotlib 的 fig.get_tightbbox 对旋转刻度会截短（实测 -0.01 vs -1.4px），
+    故按图上全部可见 Text/Legend 的窗口包围盒联合计算；最多迭代 2 次收紧 subplots
+    边距（只动受影响的边，pad 兜底净空）。返回 True=发生调整。永不抛异常。"""
+    try:
+        from matplotlib.legend import Legend
+        from matplotlib.text import Text
+        moved = False
+        for _ in range(2):
+            fig.canvas.draw()
+            ren = fig.canvas.get_renderer()
+            inv = fig.transFigure.inverted()
+            boxes = []
+            for art in fig.findobj(match=lambda a: isinstance(a, (Text, Legend))):
+                try:
+                    if not art.get_visible():
+                        continue
+                    if isinstance(art, Text) and not (art.get_text() or "").strip():
+                        continue
+                    bb = art.get_window_extent(ren)
+                    if bb.width > 0 and bb.height > 0:
+                        boxes.append(bb)
+                except Exception:
+                    continue
+            if not boxes:
+                return moved
+            from matplotlib.transforms import Bbox
+            box = Bbox.union(boxes).transformed(inv)
+            dl = max(0.0, pad - box.x0)
+            db = max(0.0, pad - box.y0)
+            dr = max(0.0, box.x1 - (1.0 - pad))
+            dt = max(0.0, box.y1 - (1.0 - pad))
+            if not (dl or db or dr or dt):
+                return moved
+            axes = [a for a in fig.axes if a.get_visible()]
+            if not axes:
+                return moved
+            x0 = min(a.get_position().x0 for a in axes)
+            y0 = min(a.get_position().y0 for a in axes)
+            x1 = max(a.get_position().x1 for a in axes)
+            y1 = max(a.get_position().y1 for a in axes)
+            if x1 - x0 - dl - dr <= 0.1 or y1 - y0 - db - dt <= 0.1:
+                return moved
+            for a in axes:  # GridSpec 手工轴不接受 subplots_adjust——逐轴收缩
+                p = a.get_position()
+                a.set_position([p.x0 + dl, p.y0 + db, p.width - dl - dr, p.height - db - dt])
+            print(f"[fit] 画布内容越界已收紧边距（L{dl:.3f} B{db:.3f} R{dr:.3f} T{dt:.3f}）",
+                  file=sys.stderr)
+            moved = True
+        return moved
+    except Exception:
+        return False
+
+
 def advise_colorblind(theme, n_series, stream=None):
     """v7.9.0 AF29：非色盲安全主题×≥3 系列时 stderr 一行提示（默认主题 glm-brand
     为品牌钦定不动，仅提示不强制；色盲安全场景建议 --theme okabe-ito）。永不抛异常。"""

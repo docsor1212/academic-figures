@@ -12958,6 +12958,28 @@ class TestV80404PipelineCards(unittest.TestCase):
         self.assertGreater(cnt.get((170, 85, 0), 0), 0, "量化丢失赭色")
 
 
+class TestV80404CanvasFit(unittest.TestCase):
+    """v8.4.4：journal 精确画布底部内容适配（旋转刻度/xlabel 不得贴边裁切）。"""
+
+    def test_journal_bottom_ink_clear(self):
+        from PIL import Image
+        import numpy as _np
+        td = tempfile.mkdtemp(prefix="af844fit_")
+        cases = [("dual_axis", "85-dual-axis-airquality.json"),
+                 ("composite", "89-composite-pbc.json")]
+        for ctype, tpl in cases:
+            out = os.path.join(td, ctype + ".png")
+            r = subprocess.run(
+                [sys.executable, "-B", GEN, "-t", ctype,
+                 "-d", os.path.join(SCRIPT_DIR, "..", "templates", tpl),
+                 "-o", out, "--journal", "nejm"],
+                capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+            self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+            a = _np.array(Image.open(out).convert("L"))
+            bottom = int((a[-1] < 200).sum())
+            self.assertEqual(bottom, 0, f"{ctype}: 底边仍有 {bottom} px 墨迹（内容被裁）")
+
+
 class TestV80404PaletteValidation(unittest.TestCase):
     """v8.4.4：palette-file 加载期校验与提示补全。"""
 

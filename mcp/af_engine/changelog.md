@@ -118,12 +118,13 @@
 **性能、包体与画廊收口（十版冲刺 III 终版）**：
 
 - **CJK 字体探测缓存**：`load_cjk_font` 进程内缓存（同一 `FontProperties` 复用），MCP 常驻进程多图渲染不再重复 importlib/fc-match 扫描；无字体失败不缓存（保留重试）。
-- **预览流水线脚本化**：新增 `scripts/build_previews.py`——解析模板 `_command` 渲染 100dpi 预览，256 色 FASTOCTREE 量化并设**保真门**（原图 top-10 精确色必须仍在，否则回退无损 PNG），总预算闸 2.0MB（与 version_audit 同值），支持 `--check/--only`；替换此前散落在 /tmp 的一次性脚本。
+- **预览流水线脚本化**：新增 `scripts/build_previews.py`——解析模板 `_command` 渲染 100dpi 预览，256 色 MEDIANCUT 量化（无抖动）并设**保真门**（原图 top-10 精确色必须仍在，否则回退无损 PNG），总预算闸 2.0MB（与 version_audit 同值），支持 `--check/--only`；替换此前散落在 /tmp 的一次性脚本。
 - **渲染剖析**：新增 `scripts/profile_render.py`——8 张代表图型逐张计时 + 冷启动导入计时，输出 JSON（本机基线：普通图 ~0.9-1.0s、composite ~2.1s、flow ~1.8s）。
 - **画廊 44/44 全覆盖**：新增第 121/122 套案例——`106-beeswarm-toothgrowth`（R datasets::ToothGrowth n=60 真实观测）与 `107-bump-chickweight-diets`（ChickWeight n=578 真实体重名次变迁）；case-gallery 覆盖计数改为按模板实际图型数生成。
 - **palette-file 加载期校验**：顶层非对象/`colors` 非 #RRGGBB 列表/`charts[type]` 非法/`roles` 非法 hex 一律 `exit 2` + ERROR（此前部分延后到渲染期 rc=3）；`charts` 有键但当前图型未命中时 stderr 提示可用键并说明回落 `colors`（别名场景不再静默）。
+- **journal 画布内容适配**：新增 `af_shared.ensure_figure_fit`——journal 预设精确画布保存前，按图上全部可见 Text/Legend 包围盒（`fig.get_tightbbox` 对旋转刻度会截短，实测 -0.01 vs -1.4px）逐轴收紧边距最多 2 轮，修复 composite 底部 xlabel 与 dual_axis 旋转日期刻度被画布裁切（评审实锤；底边墨迹从 44/144px 降到 0）。
 - **提示补全**：`--semantic on` + 显式 `--palette` 现在会给 `[ignored] 语义角色层…` 提示（此前静默）；bump 左端直标左移 + xlim 左净空，避免压 y 刻度。
-- 测试：`TestV80404PipelineCards` 3 项、`TestV80404PaletteValidation` 5 项、`TestV80404GalleryCoverage` 2 项；**794 测试**。
+- 测试：`TestV80404PipelineCards` 3 项、`TestV80404PaletteValidation` 5 项、`TestV80404GalleryCoverage` 2 项、`TestV80404CanvasFit` 1 项；**795 测试**。
 
 ## 8.4.3 — 2026-12-11
 
