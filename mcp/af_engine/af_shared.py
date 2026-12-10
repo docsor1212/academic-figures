@@ -545,8 +545,9 @@ def apply_palette_spec(args, data, theme, pal):
     import os as _os
     import sys as _sys
     path = getattr(args, "palette_file", None)
+    cli_pal = bool(pal)  # 显式 --palette：整份文件（含 roles）让位
     if path:
-        if pal:
+        if cli_pal:
             print("[ignored] --palette-file 被显式 --palette 覆盖（CLI 优先）", file=_sys.stderr)
         try:
             with open(path, encoding="utf-8") as f:
@@ -556,14 +557,14 @@ def apply_palette_spec(args, data, theme, pal):
             raise SystemExit(2)
         charts = spec.get("charts") or {}
         use = charts.get(getattr(args, "type", "")) or spec.get("colors")
-        if use and not pal:
+        if use and not cli_pal:
             pal = [str(c) for c in use]
             theme = dict(theme)
             theme["colors"] = pal
             print(f"[palette-file] {spec.get('name', _os.path.basename(path))}："
                   f"{getattr(args, 'type', '?')} 使用 {len(pal)} 色", file=_sys.stderr)
         roles = spec.get("roles")
-        if isinstance(roles, dict) and roles:
+        if isinstance(roles, dict) and roles and not cli_pal:
             theme = dict(theme)
             theme["role_overrides"] = {str(k): str(v) for k, v in roles.items()}
             print(f"[palette-file] 语义角色品牌覆盖 {len(roles)} 项", file=_sys.stderr)

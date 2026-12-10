@@ -12862,6 +12862,18 @@ class TestV80403PaletteSpecApi(unittest.TestCase):
         # 未映射系列走文件颜色
         self.assertGreater(self._count(op, "#123456") + self._count(op, "#778899"), 3000)
 
+    def test_cli_palette_beats_file_roles(self):
+        td = tempfile.mkdtemp(prefix="af843d_")
+        sp = self._spec_file(td)
+        op = os.path.join(td, "bar.png")
+        data = {"labels": ["A", "B"], "series": {"Control": [1, 2], "Treatment": [2, 3]},
+                "roles": {"Treatment": "treatment"}}
+        r = self._run(td, data, op, ["--palette-file", sp, "--palette", "#111,#222,#333"])
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        self.assertIn("[ignored] --palette-file", r.stderr)
+        self.assertEqual(self._count(op, "#0a7d5a"), 0, "显式 --palette 时文件 roles 不应生效（CLI 优先）")
+        self.assertGreater(self._count(op, "#111111") + self._count(op, "#222222"), 3000)
+
     def test_per_chart_override(self):
         td = tempfile.mkdtemp(prefix="af843b_")
         sp = self._spec_file(td)

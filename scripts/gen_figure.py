@@ -3036,7 +3036,7 @@ def main():
     theme, _pal, data = apply_palette_spec(args, data, theme, _pal)  # v8.4.3 品牌/自定义配色
     _fam_keep = bool(_pal) or bool(getattr(args, "alternate", False))  # --alternate 需要 ≥2 色
     theme = afpal.apply_family_theme(theme, args.type, data, theme_key, _fam_keep)  # v8.3.6 族级默认
-    theme, _, _ = afpal.apply_semantic_theme(theme, data, theme_key, _fam_keep, auto=(getattr(args, "semantic", None) == "on"))  # v8.3.7 roles
+    theme, _, _ = afpal.apply_semantic_theme(theme, data, theme_key, bool(getattr(args, "palette", None)) or bool(getattr(args, "alternate", False)), auto=(getattr(args, "semantic", None) == "on"))  # v8.3.7 roles（v8.4.3：文件色不阻断角色，CLI --palette 才阻断）
     if (args.type == "cluster_heatmap" and isinstance(data, dict)  # v3.1 降采样：>3000 自动 2000
             and isinstance(data.get("matrix"), list)):
         _m = data["matrix"]

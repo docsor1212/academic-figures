@@ -9,7 +9,7 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.4.3（当前）** | 2026-12-11 | 品牌/自定义配色 API：`--palette-file`（colors 基础板 + charts[type] 按图型 + roles 品牌角色 hex，优先级 CLI>charts>colors>主题）；`--export-palette` 导出色板+L*/对比/CVD 度量；角色层支持品牌色覆盖；新增 `references/branding.md`；783 测试 |
+| **v8.4.3（当前）** | 2026-12-11 | 品牌/自定义配色 API：`--palette-file`（colors 基础板 + charts[type] 按图型 + roles 品牌角色 hex，优先级 CLI>charts>colors>主题）；`--export-palette` 导出色板+L*/对比/CVD 度量；角色层支持品牌色覆盖；显式 `--palette` 时整份文件让位（含 roles）；新增 `references/branding.md`；783 测试 |
 | v8.4.2 | 2026-12-11 | 期刊预设 2026：新增 `preprint`（170mm/8pt）/`thesis`（150mm/10pt Times）/`poster`（841mm/24pt）三套；复核修正 NEJM 双栏 190→178mm（官方 7in 上限）；预设总数 9→12，A0 海报标题/边距/柱隙预设化，MCP/文档全链同步；780 测试 |
 | v8.4.1 | 2026-12-11 | 新图型批：第 43 号 `beeswarm` 蜂群散点（组内近邻水平错位+中位线，groups/sort/show_median）、第 44 号 `bump` 排名变迁（名次 1 顶部、两端直标，labels/ranks）；MCP/CHART_NOTES/demo/alt/--suggest 全链同步；776 测试 |
 | v8.4.0 | 2026-12-11 | 无障碍大版：`--a11y-report` 保存前审计图内文本对比（WCAG 4.5/3.0，近白字按深色填充标注豁免）、主题色板灰度最小 ΔL*、deutan/protan 色对；写 `<out>.a11y.json`+stderr 摘要；新增 `references/a11y-guide.md`；773 测试 |
@@ -120,7 +120,8 @@
 - **`--export-palette <json>`**：导出解析后的色板与度量（`colors`、全对灰度 `grayscale_min_delta_l`、deutan/protan/tritan `cvd` 最小 ΔE00/ΔE76、`roles` 表），可直接作为设计交接或 CI 核对输入，也可回灌为 palette-file。
 - **实现**：`af_shared.apply_palette_spec`（读取/优先级/导出，坏文件显式报错退出码 2）；`af_palette.semantic_colors(role_hex=, fallback=)` 支持品牌角色色与文件色板兜底。
 - **文档**：新增 `references/branding.md`（schema/优先级/角色覆盖/导出/边界，含「何时读我」块）；SKILL 双语参数表与文件索引、limits、cheatsheet 同步。
-- 测试：`TestV80403PaletteSpecApi` 3 项（colors+roles 品牌覆盖、charts.line 按图型覆盖、导出 schema 与度量）；**783 测试**。
+- **优先级修复**：显式 `--palette` 时整份 palette-file 让位（`roles` 也不再压 CLI 色板，stderr 双 `[ignored]` 提示）；补回归锁 `test_cli_palette_beats_file_roles`（数据 roles + 文件 roles + `--palette` → 品牌 hex 0px）。
+- 测试：`TestV80403PaletteSpecApi` 4 项（colors+roles 品牌覆盖、charts.line 按图型覆盖、导出 schema 与度量、CLI 覆盖文件 roles）；**783 测试**。
 
 ## 8.4.2 — 2026-12-11
 

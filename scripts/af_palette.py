@@ -396,7 +396,7 @@ def apply_semantic_theme(theme, data, theme_key=None, has_palette=False, auto=Fa
     if not roles and not auto:
         return t, 0, False
     _ro = t.get("role_overrides") if isinstance(t, dict) else None
-    if key != "atlas" or (has_palette and not _ro):
+    if key != "atlas" or has_palette:  # 显式 --palette 优先（文件 roles 也整体让位，v8.4.3 修复）
         if roles:
             print("[ignored] roles 仅在默认 atlas 主题下生效"
                   "（当前指定了其他主题或 --palette）", file=sys.stderr)

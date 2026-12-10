@@ -23,6 +23,7 @@
 
 优先级总序：`--palette`（CLI 显式）> `charts[当前图型]` > `colors` > 主题色板；`roles`
 仅在 `atlas` 默认主题下与语义角色层配合生效（显式 `--theme` 时角色层本就不启用）。
+显式 `--palette` 时**整份文件让位（`roles` 也不生效）**，stderr 打印 `[ignored]` 提示。
 
 ## 二、角色覆盖怎么用
 
