@@ -3034,15 +3034,7 @@ def main():
     _apply_data_legend_args(args, data)  # v8.3.4 AF100：模板级图例位置（CLI 优先）
     _fam_keep = bool(_pal) or bool(getattr(args, "alternate", False))  # --alternate 需要 ≥2 色
     theme = afpal.apply_family_theme(theme, args.type, data, theme_key, _fam_keep)  # v8.3.6 族级默认
-    # v8.3.7 语义配色角色：数据 roles 映射（或 --semantic on 自动识别）优先于族级默认
-    theme, _sem_hit, _sem_ignored = afpal.apply_semantic_theme(
-        theme, data, theme_key, _fam_keep, auto=(getattr(args, "semantic", None) == "on"))
-    if _sem_hit:
-        print(f"[semantic] 已按语义角色取色 {_sem_hit} 个系列（对照=灰/处理=主色/疾病=玫瑰/获益=深青）",
-              file=sys.stderr)
-    if _sem_ignored:
-        print("[ignored] roles 仅在默认 atlas 主题下生效（当前指定了其他主题或 --palette）",
-              file=sys.stderr)
+    theme, _, _ = afpal.apply_semantic_theme(theme, data, theme_key, _fam_keep, auto=(getattr(args, "semantic", None) == "on"))  # v8.3.7 roles
     if (args.type == "cluster_heatmap" and isinstance(data, dict)  # v3.1 降采样：>3000 自动 2000
             and isinstance(data.get("matrix"), list)):
         _m = data["matrix"]

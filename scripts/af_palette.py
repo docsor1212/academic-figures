@@ -11,6 +11,7 @@
 命名空间：oklch / hex / contrast / delta_e / simulate 六组纯函数。
 """
 import math
+import sys
 
 # ── sRGB / OKLab 基础 ────────────────────────────────────────────────
 _M1 = ((0.4122214708, 0.5363325363, 0.0514459929),
@@ -381,6 +382,9 @@ def apply_semantic_theme(theme, data, theme_key=None, has_palette=False, auto=Fa
     if not roles and not auto:
         return t, 0, False
     if key != "atlas" or has_palette:
+        if roles:
+            print("[ignored] roles 仅在默认 atlas 主题下生效"
+                  "（当前指定了其他主题或 --palette）", file=sys.stderr)
         return t, 0, bool(roles)
     ser = data.get("series") or data.get("datasets") or {}
     if not isinstance(ser, dict) or not ser:
@@ -389,6 +393,8 @@ def apply_semantic_theme(theme, data, theme_key=None, has_palette=False, auto=Fa
     hit = [n for n in names if role_of(n, roles=roles, auto=auto)]
     if hit:
         t["colors"] = semantic_colors(names, "atlas", roles=roles, auto=auto)
+        print(f"[semantic] 已按语义角色取色 {len(hit)} 个系列"
+              "（对照=灰/处理=主色/疾病=玫瑰/获益=深青）", file=sys.stderr)
     return t, len(hit), False
 
 
