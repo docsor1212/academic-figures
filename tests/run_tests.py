@@ -3392,11 +3392,12 @@ class TestV30901(unittest.TestCase):
         cls.REF = os.path.join(cls.root, "references")
 
     def test_type_table_complete_22(self):
-        """类型表须含全部 22 图型（v3.9.0 曾缺 5 种=docQuality 病灶）。"""
+        """类型表须含全部 22 图型（v3.9.0 曾缺 5 种=docQuality 病灶）。
+        v8.3.4 渐进披露后详表在 references/chart-types.md（双语同文件）。"""
+        ct = io.open(os.path.join(self.REF, "chart-types.md"), encoding="utf-8").read()
         for flag in ("-t grouped_bar", "-t paired", "-t bland_altman",
                      "-t pca", "-t funnel"):
-            self.assertIn(flag, self.zh)
-            self.assertIn(flag, self.en)
+            self.assertIn(flag, ct)
 
     def test_limits_flag_behavior_aligned(self):
         """limits §二行为列须与 [ignored] 透明化机制一致（boundary 靶点）。"""
