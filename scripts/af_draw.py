@@ -808,8 +808,15 @@ def gen_line(data, ax, theme, cjk_fp, **kwargs):
         _annotate_peak(ax, list(x), labels, series[_best_n], False, theme, cjk_fp,
                        series_name=_best_n if len(series) > 1 else None)
 
-    ax.set_xticks(x if not any(isinstance(l, (int, float)) for l in labels) else range(len(labels)))
-    if not any(isinstance(l, (int, float)) for l in labels):
+    # AF96（R6 实锤）：数值型 labels（如年份 2019/2020）此前 x=labels 而刻度设
+    # range(len)——末点/年份全被静默丢弃。数值态改为刻度=真实 x、标签=数值字符串。
+    _num_labels = any(isinstance(l, (int, float)) for l in labels)
+    ax.set_xticks(x)
+    if _num_labels:
+        ax.set_xticklabels([("%g" % l) for l in labels],
+                           fontsize=theme["font_size"] - 1, rotation=45 if len(labels) > 10 else 0,
+                           ha='right' if len(labels) > 10 else 'center')
+    else:
         use_cjk = cjk_fp and any(has_cjk(l) for l in labels)
         rot = 45 if len(labels) > 10 else 0
         ax.set_xticklabels(labels, fontsize=theme["font_size"] - 1,

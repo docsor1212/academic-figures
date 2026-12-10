@@ -6,9 +6,27 @@
 # Changelog / 版本历史（完整存档）
 
 > **何时读我**：查某个版本改了什么。Ctrl-F 版本号。
-> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.3.0、v8.2.9、v8.2.8。
+> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.3.1、v8.3.0、v8.2.9。
 > **回 INDEX**：SKILL.md「版本历史」。
 
+
+
+
+## 8.2.8 — 2026-12-05
+
+skill_eval_7 实测反馈修复批次 9 项（每项一 commit + 回归锁 TestV80208 九锁）：
+
+1. **AF53 PDF/EPS 中文 TrueType 嵌入**：`pdf.fonttype/ps.fonttype=42`——此前 CJK 嵌 Type 3，PDF 文本层不可提取（查重/读屏/复制数值失效，audit 字号闸对中文图空转）；端到端锁：CJK 标题 PDF 文本层可提取。
+2. **PRISMA 画布文字**：`--title/--subtitle/--source` 此前对 prisma 静默无效（自管路径跳过通用画布文字），补 transAxes 自绘分支；`--summary` 自动摘要副标题同步生效。
+3. **PRISMA 追加源增池**：新增 `records_identified_other`——「数据库 n + 其他来源 m → 合池初筛」真实综述流程数字自洽闭合（守恒基线=ident+other−dup），识别框三行布局；无此键行为逐位不变。
+4. **slope 副标题避让**：1.012→1.075 让位时点角标带。
+5. **forest measure 披露**：未声明时 stderr 点名「默认按 OR 口径」，防 HR/MD 静默错标。
+6. **--explain roc schema 对齐引擎**：curves=[{fpr,tpr,label}] 或 fpr+tpr，按文档构造喂回实测出图。
+7. **三别名 explain 补全**：boxplot/survival/horizontal_bar 由 9 字空壳改指向 canonical schema。
+8. **图型口径 45 种全线对齐**：CHART_NOTES 42→45=CLI 枚举=SKILL/overview/MCP 文案（差集锁）。
+9. **--demo 非 TTY** 显式报错指路替代入口；limits.md 登记 --gate strict 数值口径。
+
+721 测试。
 
 
 ## 8.2.7 — 2026-12-05

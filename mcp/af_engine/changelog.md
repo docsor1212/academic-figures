@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.3.0（当前）** | 2026-12-10 | nomogram 结局标尺全程对齐 Total Points（AF92/AF26 P2）：标尺线段 0→tmax 与总积分尺同长（高积分区直尺可读）、刻度限定 points_at 有效域、越界 points_at 校验拦截；732 测试 |
+| **v8.3.1（当前）** | 2026-12-10 | 细元素对比度自适应（AF93/AF54/AF42）：线/散点/误差棒/图例手柄按白底 WCAG≥3.0 且 L*≤55 自动等亮度压暗（保持色相），柱/块面积填充豁免；stderr 披露变换；120 模板预览随版重建；738 测试 |
+| v8.3.0 | 2026-12-10 | nomogram 结局标尺全程对齐 Total Points（AF92/AF26 P2）：标尺线段 0→tmax 与总积分尺同长（高积分区直尺可读）、刻度限定 points_at 有效域、越界 points_at 校验拦截；732 测试 |
 | v8.2.9 | 2026-12-10 | PRISMA 2020「其他方法」独立评估通道（`reports_assessed_other`/`studies_included_other`，官方双列形态+纳入框拆分明示）；venn 集合失衡 ≥2× 自动按面积比例（Euler）绘制（`equal_circles` 可关）；103/104 临床案例补 NA 完整病例口径图注；729 测试 |
 | v8.2.8 | 2026-12-05 | skill_eval_7 实测反馈修复批次：PDF/EPS 中文 TrueType 嵌入（文本层可提取）；PRISMA 补画画布文字与 records_identified_other 追加源增池通道；slope 副标题避让；forest measure 缺省披露；--explain roc schema 对齐引擎；boxplot/survival/horizontal_bar 三别名补 explain；图型口径 45 种全线对齐；--demo 非 TTY 显式报错；721 测试 |
 | v8.2.7 | 2026-12-05 | 案例库总集成收口（模板 120 终态）：MCP `query_case` 成品图预览随包发版（af_engine/previews 120 张，1.3.0）；SKILL 双语「一次出图」价值口径与真实案例数（62/120）全链对齐；trunk 清理（v2.6 时代双语备份文件移除）；712 测试 |
@@ -99,6 +100,18 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.3.1 — 2026-12-10
+
+**细元素对比度自适应（AF93 = AF54/AF42 收口）**：
+
+- **保存前机械后处理**：遍历图内细元素（Line2D 线、LineCollection 误差棒/区间线、PathCollection 散点面/边、图例中的线/点手柄），对白底 WCAG 对比 <3.0 或 CIELAB L*>55 的颜色按亮度等比压暗（保持色相），直到两项同时达标；`#FFB627`（L* 79、对比 1.75）→`#ac7b1a`（L* 55、对比 3.75）为例。
+- **面积元素豁免**：柱/带/块填充与矩形图例手柄不变（大面积色块按填充用途评价，不受细线亮度门约束）。
+- **披露**：发生变换时 stderr 一行列出「原色→新色（L* 变化）」；灰阶（轴线/网格/参考线）与已达标深色不动。
+- **AF95 P0 回归修复**（R6 二轮评审顺藤查出）：8.2.8a 把通用 `xlabel/ylabel/colorbar/legend/legend_audit` 块误嵌进 `if args.type == "prisma"` 分支——自 8.2.8 起**所有非 prisma 图型丢失图例、热图丢失 colorbar**（v8.2.7 对照为正常）。本版恢复 v8.2.7 结构（`if not is_self_managed`），热图 colorbar 与折线/柱图图例回归；端到端锁：折线图例文字入 PDF 文本层、热图 colorbar 刻度 0.75 出现。
+- **AF93b 多色保序**（R6 实锤灰度不可分）：超标色不再统一压到 L*55，而按原始 L* 在 [25,55] 内等比落位（保留色间亮度差；例：yellow 55 / sage 34 / blue 39）。
+- **AF96 数值 labels 刻度错位**（R6 顺带实锤）：折线 labels 为数值（年份等）时 x=真实值而刻度却设 range(len)——x 轴显示 0..n-1、末点无标签；改刻度=真实 x、标签=数值字符串。
+- 测试：`TestV80301ContrastStroke` 6 项（阈值/幂等、面积豁免+线变换、CLI 披露、多色保序、图例/colorbar 回归、数值刻度）；**738 测试**。
+
 ## 8.3.0 — 2026-12-10
 
 **nomogram 结局标尺根治（AF92 = AF26 P2 收口）**：
@@ -118,19 +131,3 @@
 - **103/104 临床案例 NA 口径图注**：补 `_caption_template`，显式声明完整病例口径（字段缺失者不入对应集合、不插补）与 top_n 披露；104 `_note` 同步。
 - **AF91 未获取计数+入射箭头修复**（评审 R1 实锤，06 模板同根旧疾）：未获取框底边钉在排除原因框顶上方、箭头跟随原因框；
 - 测试：新增 `TestV80209PrismaDualVennArea`（8 项：双通道校验/中英渲染/单通道兼容/NA 图注/自动面积三态/侧框几何锁）；**729 测试**。
-
-## 8.2.8 — 2026-12-05
-
-skill_eval_7 实测反馈修复批次 9 项（每项一 commit + 回归锁 TestV80208 九锁）：
-
-1. **AF53 PDF/EPS 中文 TrueType 嵌入**：`pdf.fonttype/ps.fonttype=42`——此前 CJK 嵌 Type 3，PDF 文本层不可提取（查重/读屏/复制数值失效，audit 字号闸对中文图空转）；端到端锁：CJK 标题 PDF 文本层可提取。
-2. **PRISMA 画布文字**：`--title/--subtitle/--source` 此前对 prisma 静默无效（自管路径跳过通用画布文字），补 transAxes 自绘分支；`--summary` 自动摘要副标题同步生效。
-3. **PRISMA 追加源增池**：新增 `records_identified_other`——「数据库 n + 其他来源 m → 合池初筛」真实综述流程数字自洽闭合（守恒基线=ident+other−dup），识别框三行布局；无此键行为逐位不变。
-4. **slope 副标题避让**：1.012→1.075 让位时点角标带。
-5. **forest measure 披露**：未声明时 stderr 点名「默认按 OR 口径」，防 HR/MD 静默错标。
-6. **--explain roc schema 对齐引擎**：curves=[{fpr,tpr,label}] 或 fpr+tpr，按文档构造喂回实测出图。
-7. **三别名 explain 补全**：boxplot/survival/horizontal_bar 由 9 字空壳改指向 canonical schema。
-8. **图型口径 45 种全线对齐**：CHART_NOTES 42→45=CLI 枚举=SKILL/overview/MCP 文案（差集锁）。
-9. **--demo 非 TTY** 显式报错指路替代入口；limits.md 登记 --gate strict 数值口径。
-
-721 测试。

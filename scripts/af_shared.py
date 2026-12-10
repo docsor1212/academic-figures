@@ -486,3 +486,203 @@ def list_flags_query(chart_type, valid_types):
 
 
 _FLAG_CHART_TYPES = tuple({t for dom, _ in _FLAG_DOMAINS.values() for t in dom})
+
+
+# ── v8.3.1 AF93：细元素对比度自适应（AF54/AF42，单一真源） ─────────────
+def _rgb01(color):
+    """hex/#rgb/(r,g,b) → 0~1 三元组；不可解析返回 None。"""
+    if isinstance(color, str):
+        c = color.strip()
+        if c.startswith("#"):
+            if len(c) == 4:
+                c = "#" + "".join(ch * 2 for ch in c[1:])
+            if len(c) >= 7:
+                try:
+                    return tuple(int(c[i:i + 2], 16) / 255.0 for i in (1, 3, 5))
+                except ValueError:
+                    return None
+        return None
+    try:
+        return tuple(float(v) for v in color[:3])
+    except (TypeError, ValueError):
+        return None
+
+
+def _rel_lum(rgb):
+    def _lin(c):
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (_lin(max(0.0, min(1.0, c))) for c in rgb)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def lstar_of(color):
+    """CIELAB L*（0~100，D65）；用于 AF54 细元素亮度门。"""
+    rgb = _rgb01(color)
+    if rgb is None:
+        return None
+    y = _rel_lum(rgb)
+    return 116.0 * (y ** (1.0 / 3.0)) - 16.0 if y > 0.008856 else 903.3 * y
+
+
+def white_contrast(color):
+    """对白底 WCAG 对比度（1~21）；不可解析返回 None。"""
+    rgb = _rgb01(color)
+    if rgb is None:
+        return None
+    return 1.05 / (_rel_lum(rgb) + 0.05)
+
+
+def stroke_safe(color, bg="#FFFFFF", min_ratio=3.0, max_l=55.0, target_l=None):
+    """AF93：细元素（线/点/误差棒）用色对比度自适应——对底色 WCAG <min_ratio
+    或 L*>max_l 时按亮度等比压暗（保持色相），直到两项同时达标；灰阶/不可解析
+    原样返回。target_l 指定时压到该目标亮度（保序压缩，见 apply_stroke_contrast）。
+    面积元素（柱/带/块填充）不调用本函数（豁免）。"""
+    rgb = _rgb01(color)
+    if rgb is None:
+        return color
+    if max(rgb) - min(rgb) < 0.06:  # 灰阶（轴线/网格/参考线）不动
+        return color
+    _tgt = max_l if target_l is None else max(0.0, min(float(max_l), float(target_l)))
+    if (lstar_of(color) or 0) <= _tgt + 0.1 and (white_contrast(color) or 21) >= min_ratio:
+        return color
+    lo, hi = 0.0, 1.0  # 求「L* 恰为 _tgt 的最大亮度系数」
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        if lstar_of(tuple(c * mid for c in rgb)) <= _tgt:
+            lo = mid
+        else:
+            hi = mid
+    return "#%02x%02x%02x" % tuple(int(round(c * lo * 255)) for c in rgb)
+
+
+def apply_stroke_contrast(fig, min_ratio=3.0, max_l=55.0, disclose=True):
+    """AF93：保存前机械后处理——把图内所有「细元素」颜色（Line2D 线、LineCollection
+    误差棒/区间线、PathCollection 散点面/边、图例中的线/点手柄）压暗到白底
+    WCAG>=min_ratio 且 L*<=max_l；面积元素（Patch 填充/矩形图例手柄）豁免。
+    多色保序：超标色按原始 L* 在 [25,55] 内等比落位（保留色间亮度差，防多色同压到
+    55 后灰度不可分）。返回 {原色: 新色}；disclose=True 时向 stderr 打一行披露。"""
+    from matplotlib.collections import LineCollection, PathCollection
+    from matplotlib.colors import to_hex
+    from matplotlib.lines import Line2D as _L2D
+    changed = {}
+
+    def _hexof(c):
+        try:
+            return (c if isinstance(c, str) else to_hex(c))
+        except Exception:
+            return None
+
+    def _chromatic(h):
+        rgb = _rgb01(h)
+        return rgb is not None and max(rgb) - min(rgb) >= 0.06
+
+    cand = set()
+
+    def _add(c):
+        h = _hexof(c)
+        if h and _chromatic(h):
+            cand.add(h)
+
+    for ax in getattr(fig, "axes", []):
+        for ln in ax.lines:
+            _add(ln.get_color())
+        for col in getattr(ax, "collections", []):
+            try:
+                if isinstance(col, LineCollection):
+                    for c in col.get_colors():
+                        _add(c)
+                elif isinstance(col, PathCollection):
+                    for c in list(col.get_facecolor()) + list(col.get_edgecolor()):
+                        _add(c)
+            except Exception:
+                pass
+        leg = ax.get_legend()
+        if leg is not None:
+            for h in (getattr(leg, "legend_handles", None) or getattr(leg, "legendHandles", []) or []):
+                try:
+                    if isinstance(h, _L2D):
+                        _add(h.get_color())
+                    elif isinstance(h, (LineCollection, PathCollection)):
+                        for c in list(h.get_facecolor()):
+                            _add(c)
+                except Exception:
+                    pass
+
+    above = [h for h in cand if (lstar_of(h) or 0) > max_l
+             or (white_contrast(h) or 21) < min_ratio]
+    targets = {}
+    if above:
+        ls = [lstar_of(h) for h in above]
+        lo, hi = min(ls), max(ls)
+        for h, l in zip(above, ls):
+            targets[h.lower()] = (max_l if hi - lo < 1e-6
+                                  else 25.0 + (l - lo) / (hi - lo) * (max_l - 25.0))
+
+    def _fix(c):
+        h = _hexof(c)
+        if not h or not _chromatic(h):
+            return None
+        new = stroke_safe(h, min_ratio=min_ratio, max_l=max_l,
+                          target_l=targets.get(h.lower()))
+        return new if new != h else None
+
+    def _fix_list(colors):
+        out, hit = [], False
+        for c in colors:
+            n = _fix(c)
+            if n:
+                changed[_hexof(c) or "#?"] = n
+                out.append(n); hit = True
+            else:
+                out.append(c)
+        return out, hit
+
+    for ax in getattr(fig, "axes", []):
+        for ln in ax.lines:
+            try:
+                c = ln.get_color(); n = _fix(c)
+                if n:
+                    ln.set_color(n); changed[_hexof(c) or "#?"] = n
+            except Exception:
+                pass
+        for col in getattr(ax, "collections", []):
+            try:
+                if isinstance(col, LineCollection):
+                    colors, hit = _fix_list(list(col.get_colors()))
+                    if hit:
+                        col.set_color(colors)
+                elif isinstance(col, PathCollection):
+                    fc, hit_f = _fix_list(list(col.get_facecolor()))
+                    if hit_f:
+                        col.set_facecolor(fc)
+                    ec, hit_e = _fix_list(list(col.get_edgecolor()))
+                    if hit_e:
+                        col.set_edgecolor(ec)
+            except Exception:
+                pass
+        leg = ax.get_legend()
+        if leg is not None:
+            for h in (getattr(leg, "legend_handles", None) or getattr(leg, "legendHandles", []) or []):
+                try:
+                    if isinstance(h, _L2D):
+                        c = h.get_color(); n = _fix(c)
+                        if n:
+                            h.set_color(n); changed[_hexof(c) or "#?"] = n
+                    elif isinstance(h, (LineCollection, PathCollection)):
+                        fc, hit_f = _fix_list(list(h.get_facecolor()))
+                        if hit_f:
+                            h.set_facecolor(fc)
+                except Exception:
+                    pass
+
+    if disclose and changed:
+        import sys as _sys
+        _parts = []
+        for _o, _n in list(changed.items())[:4]:
+            _lo, _ln = lstar_of(_o), lstar_of(_n)
+            _parts.append(f"{_o}→{_n}"
+                          + (f"（L* {_lo:.0f}→{_ln:.0f}）" if _lo is not None and _ln is not None else ""))
+        print("细元素对比度自适应：" + "，".join(_parts)
+              + ("…" if len(changed) > 4 else "") + "（白底 WCAG≥3.0、L*≤55；面积元素豁免）",
+              file=_sys.stderr)
+    return changed

@@ -2584,8 +2584,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.3.0", self.zh)
-        self.assertIn("version: 8.3.0", self.en)
+        self.assertIn("version: 8.3.1", self.zh)
+        self.assertIn("version: 8.3.1", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2682,8 +2682,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.3.0", self.zh)
-        self.assertIn("version: 8.3.0", self.en)
+        self.assertIn("version: 8.3.1", self.zh)
+        self.assertIn("version: 8.3.1", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2716,8 +2716,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.3.0", self.zh)
-        self.assertIn("version: 8.3.0", self.en)
+        self.assertIn("version: 8.3.1", self.zh)
+        self.assertIn("version: 8.3.1", self.en)
 
 
 
@@ -2784,7 +2784,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.3.0", zh)
+        self.assertIn("version: 8.3.1", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2957,7 +2957,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.0", t, name)
+            self.assertIn("version: 8.3.1", t, name)
 
 
 
@@ -3048,7 +3048,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.0", t, name)
+            self.assertIn("version: 8.3.1", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3169,7 +3169,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.0", t, name)
+            self.assertIn("version: 8.3.1", t, name)
 
 
 
@@ -3238,7 +3238,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.0", t, name)
+            self.assertIn("version: 8.3.1", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -11877,6 +11877,109 @@ class TestV80300NomogramRuler(unittest.TestCase):
 def af_draw_validate_nomogram(data):
     import af_draw
     return af_draw.validate_nomogram(data)
+
+
+class TestV80301ContrastStroke(unittest.TestCase):
+    """v8.3.1：细元素对比度自适应（AF93/AF54/AF42）——线/点/误差棒颜色在白底
+    WCAG<3.0 或 L*>55 时按亮度压暗；柱/块等面积填充豁免；stderr 披露。"""
+
+    def test_stroke_safe_thresholds(self):
+        import af_shared
+        for c in ("#FFB627", "#6BA776", "#9B7BB8", "#D79D55"):
+            n = af_shared.stroke_safe(c)
+            self.assertNotEqual(n, c, c)
+            self.assertLessEqual(af_shared.lstar_of(n), 55.5, (c, n))
+            self.assertGreaterEqual(af_shared.white_contrast(n), 3.0 - 1e-6, (c, n))
+            self.assertEqual(af_shared.stroke_safe(n), n, "幂等")
+        # 已达标的深色与灰阶不动
+        self.assertEqual(af_shared.stroke_safe("#2E5E8F"), "#2E5E8F")
+        self.assertEqual(af_shared.stroke_safe("#7A7A7A"), "#7A7A7A")
+
+    def test_area_fill_exempt_line_changed(self):
+        import af_shared
+        fig, ax = plt.subplots(figsize=(4, 3))
+        try:
+            ax.plot([1, 2, 3], [1, 2, 3], color="#FFB627", lw=2)
+            ax.bar([1], [2], color="#FFB627")
+            af_shared.apply_stroke_contrast(fig, disclose=False)
+            self.assertEqual(ax.lines[0].get_color(), "#ac7b1a")
+            fill = tuple(round(v, 4) for v in af_shared._rgb01(ax.patches[0].get_facecolor()))
+            self.assertEqual(fill, tuple(round(v, 4) for v in af_shared._rgb01("#FFB627")),
+                             "柱填充必须豁免")
+        finally:
+            plt.close(fig)
+
+    def test_af93_multi_color_luminance_order(self):
+        # 多色不得全部压到同一 L*（否则灰度打印不可分）：保序压缩后亮度应互不相同
+        import af_shared
+        fig, ax = plt.subplots(figsize=(4, 3))
+        try:
+            for c in ("#FFB627", "#6BA776", "#2E5E8F", "#9B7BB8"):
+                ax.plot([0, 1], [0, 1], color=c, lw=2)
+            af_shared.apply_stroke_contrast(fig, disclose=False)
+            ls = sorted(af_shared.lstar_of(l.get_color()) for l in ax.lines)
+            self.assertGreaterEqual(ls[-1] - ls[0], 15.0, ls)
+            self.assertGreaterEqual(ls[-1] - ls[-2], 4.0, ls)
+        finally:
+            plt.close(fig)
+
+    def test_af95_legend_and_colorbar_restored(self):
+        # 8.2.8a 回归：通用 legend/colorbar 曾被误嵌 prisma 分支 → 非 prisma 全丢。
+        # 端到端锁：折线 PDF 文本层出现图例文字；热图 PDF 出现 colorbar 专属刻度 0.75。
+        import fitz
+        td = tempfile.mkdtemp(prefix="af95_")
+        line = {"labels": ["第1周", "第2周", "第3周"],
+                "series": {"对照组": [1, 2, 3], "治疗组": [2, 3, 4]}}
+        lp = os.path.join(td, "line.json")
+        with io.open(lp, "w", encoding="utf-8") as f:
+            json.dump(line, f, ensure_ascii=False)
+        lop = os.path.join(td, "line.pdf")
+        r = subprocess.run([sys.executable, "-B", GEN, "-t", "line", "-d", lp, "-o", lop],
+                           capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        ltxt = fitz.open(lop)[0].get_text()
+        self.assertIn("对照组", ltxt, "折线图例缺失（AF95 回归）")
+        self.assertIn("治疗组", ltxt)
+        hop = os.path.join(td, "heat.pdf")
+        r2 = subprocess.run([sys.executable, "-B", GEN, "-t", "heatmap",
+                             "-d", os.path.join(SCRIPT_DIR, "..", "templates",
+                                                "05-correlation-heatmap.json"),
+                             "-o", hop],
+                            capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertEqual(r2.returncode, 0, (r2.stderr or "")[-300:])
+        htxt = fitz.open(hop)[0].get_text()
+        self.assertIn("0.75", htxt, "heatmap colorbar 缺失（AF95 回归）")
+
+    def test_af96_numeric_labels_ticks(self):
+        # 数值型 labels（年份等）刻度必须落在真实 x 上并显示数值（此前 0..n-1 错位）
+        import af_draw
+        fig, ax = plt.subplots(figsize=(4, 3))
+        try:
+            af_draw.gen_line({"labels": [2019, 2020, 2021],
+                              "series": {"A": [1, 2, 3]}}, ax,
+                             {"colors": ["#111111"], "font_size": 9}, None)
+            self.assertEqual([float(v) for v in ax.get_xticks()], [2019.0, 2020.0, 2021.0])
+            self.assertEqual([t.get_text() for t in ax.get_xticklabels()],
+                             ["2019", "2020", "2021"])
+        finally:
+            plt.close(fig)
+
+    def test_cli_disclosure_and_darkening(self):
+        data = {"labels": [1, 2, 3, 4],
+                "series": {"A": [1, 2, 3, 4], "B": [2, 3, 4, 5], "C": [0, 1, 2, 3]}}
+        td = tempfile.mkdtemp(prefix="af831_")
+        dp = os.path.join(td, "d.json")
+        with io.open(dp, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False)
+        op = os.path.join(td, "out.png")
+        r = subprocess.run(
+            [sys.executable, "-B", GEN, "-t", "line", "-d", dp, "-o", op,
+             "--theme", "glm-brand", "--dpi", "80"],
+            capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        self.assertIn("细元素对比度自适应", r.stderr)
+        self.assertIn("#FFB627→", r.stderr)
+        self.assertTrue(os.path.exists(op))
 
 
 if __name__ == "__main__":
