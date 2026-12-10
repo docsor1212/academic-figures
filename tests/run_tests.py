@@ -5500,7 +5500,7 @@ class TestV50600(unittest.TestCase):
         """计数锁收口：模板 37 / realworld 12 / 新字段白名单（v5.7 起 cif+mgus2 入列）。"""
         root = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
         tpls = [x for x in os.listdir(os.path.join(root, "templates")) if x.endswith(".json")]
-        self.assertEqual(len(tpls), 120, f"模板应 120 个 (+16 临床/统计 v8.2.4 +16 组学/流程 v8.2.5 +10 第二变体 v8.2.6): {len(tpls)}")
+        self.assertEqual(len(tpls), 122, f"模板应 122 个 (+16 临床/统计 v8.2.4 +16 组学/流程 v8.2.5 +10 第二变体 v8.2.6 +2 v8.4.4 蜂群/排名): {len(tpls)}")
         rws = os.listdir(os.path.join(root, "examples", "realworld"))
         self.assertEqual(len([x for x in rws if x.endswith(".json")]), 18,
                          f"realworld 应 14 个: {rws}")
@@ -10433,7 +10433,7 @@ class TestV80200Lollipop(unittest.TestCase):
         self.assertEqual(len(_sh.CHART_NOTES), 44)
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         tpls = glob.glob(os.path.join(root, "templates", "*.json"))
-        self.assertEqual(len(tpls), 120)
+        self.assertEqual(len(tpls), 122)
 
     def test_validate_cases(self):
         """校验：缺 values/非数值/sizes 非正/sort 非法/group 长度不符 全拦截；合法数据放行。"""
@@ -10521,7 +10521,7 @@ class TestV80203ClinicalCases(unittest.TestCase):
         """78 套模板；20 套新临床案例全部带真实数据溯源声明（R survival::）。"""
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         tpls = sorted(glob.glob(os.path.join(root, "templates", "*.json")))
-        self.assertEqual(len(tpls), 120)
+        self.assertEqual(len(tpls), 122)
         for stem in self._NEW:
             with io.open(os.path.join(root, "templates", stem + ".json"), encoding="utf-8") as f:
                 d = json.load(f)
@@ -10583,7 +10583,7 @@ class TestV80202CaseLayer(unittest.TestCase):
         """58 套模板全部带非空 _insight（何时用/误用警示/要点，≥20 字符）。"""
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         tpls = sorted(glob.glob(os.path.join(root, "templates", "*.json")))
-        self.assertEqual(len(tpls), 120)
+        self.assertEqual(len(tpls), 122)
         for p in tpls:
             with io.open(p, encoding="utf-8") as f:
                 d = json.load(f)
@@ -10621,9 +10621,9 @@ class TestV80202CaseLayer(unittest.TestCase):
         self.assertTrue(os.path.isfile(doc))
         with io.open(doc, encoding="utf-8") as f:
             txt = f.read()
-        self.assertIn("共 **120** 个案例", txt)
+        self.assertIn("共 **122** 个案例", txt)
         rows = [ln for ln in txt.splitlines() if ln.startswith("| `")]
-        self.assertEqual(len(rows), 120, f"案例索引行数 {len(rows)} ≠ 120")
+        self.assertEqual(len(rows), 122, f"案例索引行数 {len(rows)} ≠ 122")
         tdir = os.path.join(root, "templates")
         for p2 in glob.glob(os.path.join(tdir, "*.json")):
             self.assertIn(os.path.splitext(os.path.basename(p2))[0], txt,
@@ -10633,7 +10633,7 @@ class TestV80202CaseLayer(unittest.TestCase):
         """MCP 分发形态随包携带案例库（af_engine/templates 与 trunk 数量一致+声明在 package-data）。"""
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         mirror = os.path.join(root, "mcp", "af_engine", "templates")
-        self.assertEqual(len(glob.glob(os.path.join(mirror, "*.json"))), 120)
+        self.assertEqual(len(glob.glob(os.path.join(mirror, "*.json"))), 122)
         with io.open(os.path.join(root, "mcp", "pyproject.toml"), encoding="utf-8") as f:
             pp = f.read()
         self.assertIn('"templates/*.json"', pp)
@@ -11379,7 +11379,7 @@ class TestV80205OmicsFlowCases(unittest.TestCase):
         """110 套模板；16 套新案例全部带真实数据溯源声明与 _insight 解读。"""
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         tpls = sorted(glob.glob(os.path.join(root, "templates", "*.json")))
-        self.assertEqual(len(tpls), 120)
+        self.assertEqual(len(tpls), 122)
         for stem in self._NEW:
             with io.open(os.path.join(root, "templates", stem + ".json"), encoding="utf-8") as f:
                 d = json.load(f)
@@ -11478,7 +11478,7 @@ class TestV80206SecondVariants(unittest.TestCase):
     def test_count_and_provenance(self):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         tpls = sorted(glob.glob(os.path.join(root, "templates", "*.json")))
-        self.assertEqual(len(tpls), 120)
+        self.assertEqual(len(tpls), 122)
         for stem in self._NEW:
             with io.open(os.path.join(root, "templates", stem + ".json"), encoding="utf-8") as f:
                 d = json.load(f)
