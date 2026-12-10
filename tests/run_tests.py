@@ -2687,6 +2687,10 @@ class TestV30000Docs(unittest.TestCase):
         skill_zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         for doc in (skill, skill_zh):
             self.assertIn("references/chart-types.md", doc)
+        # 全表完整性（R11 实锤：EN 缺 roc / ZH 缺 lollipop / EN subgroup 重复）
+        self.assertIn("`-t roc`", ref)
+        self.assertIn("`-t lollipop`", ref)
+        self.assertEqual(ref.count("`-t subgroup`"), 2, "EN/ZH 各一行，不得重复")
         # 主文档显著瘦身（原 ~33KB 压线 → 详表下沉后应 <30KB）
         self.assertLess(len(skill.encode()), 30000)
         self.assertLess(len(skill_zh.encode()), 30000)
