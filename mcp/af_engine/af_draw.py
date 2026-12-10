@@ -3998,10 +3998,6 @@ def gen_ridgeline(data, ax, theme, cjk_fp, **kwargs):
             continue
         kde = gaussian_kde(v)
         dens[k] = kde(grid)
-    hmax = max((d.max() for d in dens.values() if d is not None), default=1.0)
-    if hmax <= 0:
-        hmax = 1.0
-
     fs = theme["font_size"]
     fs_s = max(5.0, fs - 1.5)
     n = len(names)
@@ -4021,7 +4017,10 @@ def gen_ridgeline(data, ax, theme, cjk_fp, **kwargs):
                     solid_capstyle="butt", alpha=0.95, zorder=z)
             degenerate.append(k)
             continue
-        d = dens[k] / hmax
+        # v8.3.5：峰高按行距归一（行内形状完整、顶部绝不越过上一排基线）——
+        # 全局 hmax 归一会让高峰被上排基线裁成平顶（R14 实锤数据形状丢失）
+        _pk = float(dens[k].max())
+        d = (dens[k] / _pk * 0.92 * step) if _pk > 0 else np.zeros_like(grid)
         ax.fill_between(grid, base, base + d, facecolor=color, alpha=1.0,
                         edgecolor="none", zorder=z)
         ax.plot(grid, base + d, color=color, lw=1.0, zorder=z + 0.01)

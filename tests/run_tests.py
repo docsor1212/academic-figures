@@ -12183,6 +12183,29 @@ class TestV80305PaletteEngine(unittest.TestCase):
         finally:
             plt.close(fig)
 
+    def test_ridge_peaks_fit_row_band(self):
+        # v8.3.5：峰高按行距归一，任何组不得越过上一排基线（防数据形状被裁平）
+        import af_draw
+        data = {"labels": ["一组", "二组", "三组", "四组"],
+                "series": {"一组": [1, 2, 3, 4, 5], "二组": [2, 3, 4, 5, 6],
+                           "三组": [0, 1, 3, 4, 6], "四组": [1, 2, 2, 4, 7]}}
+        fig, ax = plt.subplots(figsize=(6, 4))
+        try:
+            af_draw.gen_ridgeline(dict(data), ax,
+                                  {"colors": ["#333333"], "font_size": 9,
+                                   "grid_alpha": 0.1, "spines": ["top", "right"]}, None)
+            ys = sorted(ax.get_yticks())
+            step = abs(ys[1] - ys[0])
+            self.assertGreater(step, 0)
+            polys = [p for p in ax.collections if hasattr(p, "get_paths")]
+            self.assertGreaterEqual(len(polys), 4)
+            for poly in polys:
+                v = poly.get_paths()[0].vertices
+                h = float(v[:, 1].max() - v[:, 1].min())
+                self.assertLessEqual(h, 0.95 * step + 1e-6, (h, step))
+        finally:
+            plt.close(fig)
+
     def test_size_does_not_mutate_global_theme(self):
         src = io.open(os.path.join(SCRIPT_DIR, "gen_figure.py"),
                       encoding="utf-8").read()

@@ -9,7 +9,7 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.3.5（当前）** | 2026-12-10 | 配色引擎 v2：`af_palette.py`（OKLCH/色盲模拟/ΔE00/色带生成）；新默认主题 `atlas`（8 色亮度阶梯、色盲可辨、无斜纹）；内置色带 `af_fjord/af_ember/af_moss/af_dusk/af_ordinal`；热图默认换新色带、`--palette` 对热图真正生效；752 测试 |
+| **v8.3.5（当前）** | 2026-12-10 | 配色引擎 v2：`af_palette.py`（OKLCH/色盲模拟/ΔE00/色带生成）；新默认主题 `atlas`（8 色亮度阶梯、色盲可辨、无斜纹）；内置色带 `af_fjord/af_ember/af_moss/af_dusk/af_ordinal`；热图默认换新色带、`--palette` 对热图真正生效；journal 主题低饱和重做；ridge 峰高行距归一；753 测试 |
 | v8.3.4 | 2026-12-10 | 文档渐进披露：Chart Types 详表下沉 `references/chart-types.md`（SKILL 32948→26019B、SKILL_ZH 33000→26381B）；105 图例外置（数据级 legend_loc/legend_outside，CLI 优先）；96 百分制措辞统一；746 测试 |
 | v8.3.3 | 2026-12-10 | 资产与版本卫生批：预览/示例 PNG 调色板优化（130 张 -64.5%，previews 2.8MB→0.98MB）、`scripts/version_audit.py` 版本对拍脚本（SKILL/SKILL_ZH/evals/头部/changelog/镜像 sha/预览预算）+测试锁（AF99）；743 测试 |
 | v8.3.2 | 2026-12-10 | 热图有序离散批：--discrete 相邻档 ΔL* 自检（<22 告警、有序 1/2/3 恰为最佳）、--vmax 超数据上限时 colorbar 截到数据范围（AF97/AF98）；741 测试 |
@@ -114,7 +114,9 @@
 - **热图默认色带**：发散→`af_dusk`、全正→`af_fjord`（原 RdBu_r/YlOrRd 保留为显式选项）；`--palette` 注入对热图真正生效（此前 help/limits 承诺无实现，构建连续色阶）。
 - **缺陷修复**：`--size` 曾写穿全局 `THEMES`（改为主题副本）；SKILL 双语主题计数与默认口径对齐。
 - 文档：`references/color-guide.md` 重写（色带库/色盲门禁/语义角色表对齐 atlas）。
-- 测试：新增 `TestV80305PaletteEngine`（6 项：OKLCH 往返/atlas 体检/色带注册与单调/默认主题与热图默认/热图 palette 注入/主题防写穿）；**752 测试**。
+- **journal 主题低饱和重做**：nature/lancet/nejm/science 的系列色由高饱和原色（如亮红/亮绿/纯蓝）改为低饱和编辑风（藏蓝/砖红/鼠尾草绿/赭金），保持期刊色相识别度；105/02 等模板预览同步更新。
+- **ridge 峰高行距归一**：原全局 hmax 归一会让高峰被上排基线裁成平顶（数据形状丢失）——改为行内归一 × 0.92 行距，任何组不越过上一排基线；补几何锁。
+- 测试：`TestV80305PaletteEngine` 7 项（OKLCH 往返/atlas 体检/色带注册与单调/默认主题与热图默认/热图 palette 注入/主题防写穿/山脊峰高带）；**753 测试**。
 
 ## 8.3.4 — 2026-12-10
 
