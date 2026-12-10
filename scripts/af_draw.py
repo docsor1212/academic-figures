@@ -705,7 +705,7 @@ def gen_scatter(data, ax, theme, cjk_fp, **kwargs):
     if groups is None:
         ax.scatter(x_data, y_data, s=60 if not _raster else 12,
                    rasterized=_raster, color=theme["colors"][0],
-                   edgecolors='white', linewidth=0.5, alpha=0.7, zorder=3)
+                   edgecolors='white', linewidth=0.5, alpha=0.85, zorder=3)
     else:
         # Validate groups length matches x/y data length
         n = min(len(x_data), len(y_data))
@@ -717,7 +717,7 @@ def gen_scatter(data, ax, theme, cjk_fp, **kwargs):
             c = theme["colors"][i % len(theme["colors"])]
             ax.scatter(x_data[mask], y_data[mask], s=60 if not _raster else 12,
                        rasterized=_raster, c=c,
-                       edgecolors='white', linewidth=0.5, alpha=0.7,
+                       edgecolors='white', linewidth=0.5, alpha=0.85,
                        label=g, zorder=3)
 
     # Point labels (data["labels"] — one per (x, y) point)
@@ -741,7 +741,7 @@ def gen_scatter(data, ax, theme, cjk_fp, **kwargs):
         z = np.polyfit(x_data, y_data, 1)
         p = np.poly1d(z)
         x_line = np.linspace(x_data.min(), x_data.max(), 100)
-        ax.plot(x_line, p(x_line), '--', color='gray', alpha=0.6, linewidth=1.2,
+        ax.plot(x_line, p(x_line), '--', color='#6f6f6f', alpha=0.9, linewidth=1.2,
                 zorder=2, label='Linear trend')
         r = np.corrcoef(x_data, y_data)[0, 1]
         ax.text(0.95, 0.05, f'r = {r:.3f}', transform=ax.transAxes,
@@ -4017,14 +4017,14 @@ def gen_ridgeline(data, ax, theme, cjk_fp, **kwargs):
         z = 2.0 + (n - 1 - names.index(k))  # names 自上而下：顶排 z 最大，整层覆盖下排
         if dens[k] is None:
             v0 = float(np.asarray([float(x) for x in series[k]], dtype=float)[0])
-            ax.plot([v0, v0], [base, base + 0.45], color=color, lw=3.5,
-                    solid_capstyle="butt", alpha=0.85, zorder=z)
+            ax.plot([v0, v0], [base, base + 0.45], color=color, lw=3.2,
+                    solid_capstyle="butt", alpha=0.95, zorder=z)
             degenerate.append(k)
             continue
         d = dens[k] / hmax
-        ax.fill_between(grid, base, base + d, facecolor=color, alpha=0.85,
+        ax.fill_between(grid, base, base + d, facecolor=color, alpha=1.0,
                         edgecolor="none", zorder=z)
-        ax.plot(grid, base + d, color=color, lw=1.3, zorder=z + 0.01)
+        ax.plot(grid, base + d, color=color, lw=1.0, zorder=z + 0.01)
         ax.plot([grid[0], grid[-1]], [base, base], color="#4A4A4A", lw=0.7,
                 alpha=0.65, zorder=z + 0.01)
     ax.set_yticks([bases[k] for k in names])
