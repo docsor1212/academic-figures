@@ -18,7 +18,7 @@ try:
 except ImportError:  # 统计模块不在同目录时降级（标注函数自行判 None 提示）
     _afstats = None
 from af_shared import (has_cjk, HATCH_PATTERNS, _STYLE_NO_GRID, _ensure_ylabel_clear,
-                       _SKETCH_MODE, hero_panel_mode, fmt_ratio_ci, cell_text_color)
+                       _SKETCH_MODE, hero_panel_mode, fmt_ratio_ci, cell_text_color, lstar_of)
 
 # v7.9.1 AF40：定性色阶名单（承载有序/数值标度时 colorbar 语义易误读）
 _QUALITATIVE_CMAPS = {"Set1", "Set2", "Set3", "Pastel1", "Pastel2", "Accent",
@@ -610,6 +610,14 @@ def gen_heatmap(data, ax, theme, cjk_fp, **kwargs):
             vmin = vmin if vmin is not None else float(matrix.min())
             vmax = vmax if vmax is not None else float(matrix.max())
 
+    # v8.3.2 AF98：--vmax 超出数据上限 → 截到数据范围（colorbar 不留空档；
+    # 跨图统一色标应把上限纳入数据域，而不是让 colorbar 出现无数据色带）
+    if kwargs.get("vmax") is not None and float(vmax) > float(matrix.max()) + 1e-12:
+        print(f"NOTICE: --vmax {float(vmax):g} 超出数据上限 {float(matrix.max()):g}——"
+              f"已截到数据范围（colorbar 不留无数据空档；统一色标请把上限纳入数据域）",
+              file=sys.stderr)
+        vmax = float(matrix.max())
+
     # v7.9.1 AF40：定性色阶承载数值标度 → 提示（--discrete 才是正解）
     _cmap_name = str(kwargs.get("cmap") or ("RdBu_r" if has_neg else "YlOrRd"))
     if _cmap_name.split("_r")[0] in _QUALITATIVE_CMAPS and not kwargs.get("discrete"):
@@ -624,6 +632,12 @@ def gen_heatmap(data, ax, theme, cjk_fp, **kwargs):
         _bounds = np.linspace(float(vmin), float(vmax), _nd + 1)
         cmap = plt.get_cmap(cmap, _nd)
         _norm = BoundaryNorm(_bounds, cmap.N)
+        # v8.3.2 AF97：有序档位亮度分离自检——3 档有序应 ΔL*≥22；多档偏低给出告警
+        _ls = [lstar_of(cmap(k)) for k in range(_nd)]
+        _dl = [abs(a - b) for a, b in zip(_ls, _ls[1:]) if a is not None and b is not None]
+        if _dl and min(_dl) < 22:
+            print(f"NOTICE: --discrete 相邻档最小亮度差 {min(_dl):.1f}（<22）——档位灰度辨识度"
+                  f"偏低；建议减少档数（有序 1/2/3 恰为佳）或换 --cmap", file=sys.stderr)
         im = ax.imshow(matrix, cmap=cmap, norm=_norm, aspect='auto')
     else:
         im = ax.imshow(matrix, cmap=cmap, vmin=vmin, vmax=vmax, aspect='auto')
