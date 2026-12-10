@@ -451,7 +451,7 @@ _FLAGS_UNIVERSAL = ("--title --xlabel --ylabel --subtitle --source --style --the
                     "--column --size --width --height --dpi --format --multi-format --cjk "
                     "--legend/--no-legend --legend-loc --legend-outside --show-values --summary "
                     "--verify --doctor --audit --repro --pub-ready --timeout --retries --debug --palette "
-                    "--semantic "
+                    "--semantic --font "
                     "--explain --suggest --list-types --list-themes --batch --pipeline")
 
 
@@ -487,6 +487,54 @@ def list_flags_query(chart_type, valid_types):
 
 
 _FLAG_CHART_TYPES = tuple({t for dom, _ in _FLAG_DOMAINS.values() for t in dom})
+
+
+# ── v8.3.8 字体栈与字号层级 ──────────────────────────────────────────
+# 字体家族按「优先→度量兼容回退」顺序解析；--font 只改家族，不改字号。
+FONT_STACKS = {
+    "sans": ["DejaVu Sans", "Noto Sans", "Liberation Sans"],
+    "helvetica": ["Helvetica", "Nimbus Sans", "Liberation Sans", "DejaVu Sans"],
+    "arial": ["Arial", "Liberation Sans", "Nimbus Sans", "DejaVu Sans"],
+    "serif": ["DejaVu Serif", "Liberation Serif", "Times New Roman"],
+}
+
+
+def resolve_font_family(name):
+    """返回 (可用家族, 回退链, 是否发生回退)。matplotlib 缺字体时 findfont 会告警。"""
+    from matplotlib import font_manager as fm
+    key = str(name or "sans").strip().lower()
+    stack = FONT_STACKS.get(key, FONT_STACKS["sans"])
+    for i, fam in enumerate(stack):
+        try:
+            fm.findfont(fam, fallback_to_default=False)
+            return fam, stack, i > 0
+        except Exception:
+            continue
+    return "DejaVu Sans", stack, True
+
+
+def apply_font_choice(font):
+    """v8.3.8：--font 落地（auto/None 不动作）；自动首选缺失时回退并 stderr 披露。"""
+    if not font or str(font).strip().lower() == "auto":
+        return None, False
+    import matplotlib.pyplot as plt
+    fam, stack, fell = resolve_font_family(font)
+    if fam in FONT_STACKS["serif"]:
+        cur = [f for f in plt.rcParams.get("font.serif", []) if f != fam]
+        plt.rcParams["font.serif"] = [fam] + cur
+        plt.rcParams["font.family"] = ["serif"]
+    else:
+        cur = [f for f in plt.rcParams.get("font.sans-serif", []) if f != fam]
+        plt.rcParams["font.sans-serif"] = [fam] + cur
+    if fell:
+        print(f"[font] {font} 首选不可用，回退 {fam}（{'→'.join(stack)}）", file=sys.stderr)
+    return fam, fell
+
+
+def type_scale(base):
+    """v8.3.8 字号令牌：标题 +1 / 轴题 = base / 刻度与图例 −1 / 注释 ≥5.5。"""
+    return {"title": base + 1.0, "axis": base, "tick": max(5.0, base - 1.0),
+            "legend": max(5.0, base - 1.0), "annot": max(5.5, base - 1.0)}
 
 
 # ── v8.3.1 AF93：细元素对比度自适应（AF54/AF42，单一真源） ─────────────

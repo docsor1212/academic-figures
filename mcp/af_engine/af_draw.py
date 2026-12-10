@@ -17,7 +17,7 @@ try:
     import af_v23_stats as _afstats
 except ImportError:  # 统计模块不在同目录时降级（标注函数自行判 None 提示）
     _afstats = None
-from af_shared import (has_cjk, HATCH_PATTERNS, _STYLE_NO_GRID, _ensure_ylabel_clear,
+from af_shared import (has_cjk, HATCH_PATTERNS, _STYLE_NO_GRID, _ensure_ylabel_clear, type_scale,
                        _SKETCH_MODE, hero_panel_mode, fmt_ratio_ci, cell_text_color, lstar_of)
 
 # v7.9.1 AF40：定性色阶名单（承载有序/数值标度时 colorbar 语义易误读）
@@ -258,14 +258,15 @@ def _hatch_edgecolor(theme, fill_color):
 
 def apply_base_style(ax, theme):
     """Apply common styling to axes."""
+    _tk = type_scale(theme["font_size"])["tick"]  # v8.3.8 字号令牌（数值同 base-1）
     for spine in theme["spines"]:
         ax.spines[spine].set_visible(False)
     if _STYLE_NO_GRID[0]:
         ax.grid(False)
-        ax.tick_params(labelsize=theme["font_size"] - 1, length=3, width=1.0)
+        ax.tick_params(labelsize=_tk, length=3, width=1.0)
         return
     ax.yaxis.grid(True, alpha=theme["grid_alpha"], linestyle='--')
-    ax.tick_params(labelsize=theme["font_size"] - 1)
+    ax.tick_params(labelsize=_tk)
 
 
 def apply_sketch_style():

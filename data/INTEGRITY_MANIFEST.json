@@ -13,12 +13,12 @@
    "sha256": "aa6595a8cb69feafb3d9ed7c67ec9a178eb3f5335c382156d62eab7f2e6ccfac"
   },
   "references/changelog-full.md": {
-   "bytes": 190344,
-   "sha256": "39a035594095bd6c9e61c7e9e3aa5105ecd6097505985524a20200807abeccb0"
+   "bytes": 192333,
+   "sha256": "541ad82808538fb4e3fa91851bbaa37c7b1338dbd36e3893dddbdc45ea031aea"
   },
   "references/changelog.md": {
-   "bytes": 34161,
-   "sha256": "72866c809d7c30c2af361d4a4f3a274963a9b2a833a459fc67da4ca010dda5ba"
+   "bytes": 34023,
+   "sha256": "b673645fe8f3bb930686138b8e2d595ba3896264c0e89c0e2f3f56340d0308f4"
   },
   "references/chart-types.md": {
    "bytes": 14522,
@@ -53,8 +53,8 @@
    "sha256": "3ef1f11e8befa3d901a309cd4e17c29aec7f5a20d035c15852766c134973a893"
   },
   "references/limits.md": {
-   "bytes": 18147,
-   "sha256": "a05be0a1cf45cb4d7391973dcd845fedb02db076db24f085a38a56a38653ef2d"
+   "bytes": 18437,
+   "sha256": "9987058a476b3df0c23ce0bb7e253312dda00803a26c8552ba2d1bdda74216ea"
   },
   "references/pitfalls.md": {
    "bytes": 22868,
@@ -84,11 +84,15 @@
    "bytes": 8864,
    "sha256": "64927d4c0855d19327a12934cdf0b4e27acf287a5602c966ca0c165d0d0387ac"
   },
+  "references/typography.md": {
+   "bytes": 2281,
+   "sha256": "3e92d2f8cc9c49d249cd4a2a5cf921fedf71d10b12bf86806a3110816cea7696"
+  },
   "references/v1.5-upgrade-analysis.md": {
    "bytes": 4725,
    "sha256": "5e901931348c7cb3510b3c1a1c8f112b85415a881cb7e996ed406b63251d251a"
   }
  },
- "generated_by": "af release pipeline v8.3.7",
+ "generated_by": "af release pipeline v8.3.8",
  "scope": "data/ + references/ only (v7.9.0 semantic lock)"
 }
