@@ -13,8 +13,8 @@
    "sha256": "c36e81eaf56fe0229f4bf2fa69291b7dcb0cb4d46672b9bd602f7e57ab01a48a"
   },
   "references/branding.md": {
-   "bytes": 3054,
-   "sha256": "ae7853518b98505fbcb5348d63a365d46e13f09c53c8e878e8e744c6508c226b"
+   "bytes": 3163,
+   "sha256": "e4b34ad7c2809ef657afea6da9bf56bb4dd2c72a9922776f9e0fa70f4ed850fe"
   },
   "references/case-gallery.md": {
    "bytes": 52675,
@@ -25,8 +25,8 @@
    "sha256": "807a462b9ba1d9429ab8e8d04500f10b157f33b2706bff78ab341da82ab12957"
   },
   "references/changelog.md": {
-   "bytes": 34088,
-   "sha256": "1515bcf890d570cc1b7960991517399fb1c8777ed8240f11349f4e96d0560920"
+   "bytes": 34433,
+   "sha256": "1cedd139953d5f747620cab29266a9e430b71b29654b86667dd4c2ff1a7b5a15"
   },
   "references/chart-types.md": {
    "bytes": 15071,
