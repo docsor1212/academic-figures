@@ -531,6 +531,21 @@ def apply_font_choice(font):
     return fam, fell
 
 
+def apply_xtick_rotation(fig, rot):
+    """v8.3.9：--xtick-rotate 固定 x 刻度角度（auto=不动作）；锁定后禁用自动降级。"""
+    if rot in (None, "", "auto"):
+        return
+    try:
+        r = int(rot)
+    except (TypeError, ValueError):
+        return
+    for ax in getattr(fig, "axes", []):
+        for l in ax.get_xticklabels():
+            l.set_rotation(r)
+            l.set_ha("right" if r in (30, 45) else "center")
+        ax._af_xtick_locked = True
+
+
 def type_scale(base):
     """v8.3.8 字号令牌：标题 +1 / 轴题 = base / 刻度与图例 −1 / 注释 ≥5.5。"""
     return {"title": base + 1.0, "axis": base, "tick": max(5.0, base - 1.0),
