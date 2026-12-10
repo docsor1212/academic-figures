@@ -24,7 +24,7 @@ when_to_use: >-
 ZCode 技能自动发现只读 frontmatter 白名单键（name/description/when_to_use/
 license/metadata），description 超 1024 字符被静默丢弃（v2.x 失效根因）。
 移出键（信息不丢失）：
-  version: 8.3.6
+  version: 8.3.7
   date: 2026-12-10
   author: docsor1212
   lang: zh
@@ -234,6 +234,7 @@ python3 scripts/gen_figure.py -t cluster_heatmap --data big.json --downsample 20
 |------|------|
 | `--journal` / `--column` | 期刊预设 / 栏位（⚠ 锁定宽度，见上） |
 | `--stats auto\|multi\|cox\|bootstrap` | box/violin/raincloud 显著性标注 / forest 多因素回归 |
+| `--semantic [on\|off]` | 语义配色角色（v8.3.7）：数据 `roles` 映射（系列→对照/处理/疾病/获益）在默认 `atlas` 主题下生效；`--semantic on` 另按名称自动识别；显式主题/色板优先 |
 | `--arena [on\|名称\|off]` | 基准对比竞技场风格（bar 单系列）：`atlas` 默认主题下默认关闭（v8.3.6，编辑风净柱），其他主题仍默认启用（v7.7）；`--arena on` 启用每柱异质填充循环，冠军柱（=最高柱）深青绿+金色皇冠+数值加粗；负面指标（最高=最差）用 `--arena off` 关闭；`--arena "名称"` 按标签指定；榜单图用 `--arena on --style sketch` |
 | `--order "C,A,B" \| auto` | 类别顺序重排（bar/box/violin/line；显式列表须覆盖全部标签；auto=按值/中位数降序） |
 | `--normalize baseline\|pct100` | 归一化：各系列÷对照均值（对照=1）/ 自身首点=100（bar 系/line；误差棒同步缩放） |

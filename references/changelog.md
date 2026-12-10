@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.3.6（当前）** | 2026-12-10 | 分图型默认色板：有序族（山脊/堆积柱）默认 `af_ordinal` 明度阶梯、单序列图（柱/横条/折线/棒棒糖）默认主色一色到底（atlas 下关闭冠军高亮与默认竞技场）、flow 角色色、堆积柱浅段标签自适应、棒棒糖分组色/茎杆对比、流程汇流路由、山脊顶线豁免；预览 100dpi；759 测试 |
+| **v8.3.7（当前）** | 2026-12-10 | 语义配色角色：数据 `roles`（系列→control/treatment/disease/benefit）在 atlas 默认主题下自动应用，`--semantic on` 按名称关键词自动识别；跨面板一色一义；显式主题/色板优先；763 测试 |
+| v8.3.6 | 2026-12-10 | 分图型默认色板：有序族（山脊/堆积柱）默认 `af_ordinal` 明度阶梯、单序列图（柱/横条/折线/棒棒糖）默认主色一色到底（atlas 下关闭冠军高亮与默认竞技场）、flow 角色色、堆积柱浅段标签自适应、棒棒糖分组色/茎杆对比、流程汇流路由、山脊顶线豁免；预览 100dpi；759 测试 |
 | v8.3.5 | 2026-12-10 | 配色引擎 v2：`af_palette.py`（OKLCH/色盲模拟/ΔE00/色带生成）；新默认主题 `atlas`（8 色亮度阶梯、色盲可辨、无斜纹）；内置色带 `af_fjord/af_ember/af_moss/af_dusk/af_ordinal`；热图默认换新色带、`--palette` 对热图真正生效；journal 主题低饱和重做；ridge 峰高行距归一；753 测试 |
 | v8.3.4 | 2026-12-10 | 文档渐进披露：Chart Types 详表下沉 `references/chart-types.md`（SKILL 32948→26019B、SKILL_ZH 33000→26381B）；105 图例外置（数据级 legend_loc/legend_outside，CLI 优先）；96 百分制措辞统一；746 测试 |
 | v8.3.3 | 2026-12-10 | 资产与版本卫生批：预览/示例 PNG 调色板优化（130 张 -64.5%，previews 2.8MB→0.98MB）、`scripts/version_audit.py` 版本对拍脚本（SKILL/SKILL_ZH/evals/头部/changelog/镜像 sha/预览预算）+测试锁（AF99）；743 测试 |
@@ -105,6 +106,17 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.3.7 — 2026-12-10
+
+**语义配色角色（跨面板一色一义）**：
+
+- **数据契约**：JSON 顶层 `"roles": {"Treatment": "treatment", "Control": "control"}`（系列名→角色）；默认 `atlas` 主题下引擎按角色替换系列色，不用手写 hex。
+- **角色表**（`af_palette.SEMANTIC_ROLES`）：control 中性灰 `#8a8a8a`、treatment 主色钢蓝 `#2c6194`、disease 玫瑰 `#c05b6e`、benefit 深青 `#005956`、secondary 深赭 `#8a6430`（线稿安全，白底 5.3:1）、tertiary 深紫、muted 浅灰；别名（treat/intervention/对照/干预/患者…）归一。
+- **自动识别**：`--semantic on` 时按中英文关键词（对照/基线/安慰剂、治疗/干预/处理、疾病/患者、获益/保护）自动分配角色，未命中系列保持分类板顺位色。
+- **作用域**：仅 `atlas` 且未显式 `--palette`；其他主题/显式色板 `[ignored]` 提示；命中时 stderr 披露系列数。
+- 文档：`color-guide.md` §八 升级为「引擎可执行」契约；SKILL 双语/limits/cheatsheet 参数表同步。
+- 测试：`TestV80307SemanticRoles` 4 项（角色归一与识别/作用域与优先序/出图像素验证/角色色线稿安全锁）；**763 测试**。
+
 ## 8.3.6 — 2026-12-10
 
 **分图型默认色板（族级默认，配色引擎 v2 第二步）**：
@@ -135,12 +147,3 @@
 - **journal 主题低饱和重做**：nature/lancet/nejm/science 的系列色由高饱和原色（如亮红/亮绿/纯蓝）改为低饱和编辑风（藏蓝/砖红/鼠尾草绿/赭金），保持期刊色相识别度；105/02 等模板预览同步更新。
 - **ridge 峰高行距归一**：原全局 hmax 归一会让高峰被上排基线裁成平顶（数据形状丢失）——改为行内归一 × 0.92 行距，任何组不越过上一排基线；补几何锁。
 - 测试：`TestV80305PaletteEngine` 7 项（OKLCH 往返/atlas 体检/色带注册与单调/默认主题与热图默认/热图 palette 注入/主题防写穿/山脊峰高带）；**753 测试**。
-
-## 8.3.4 — 2026-12-10
-
-**文档渐进披露与图例打磨批（AF100/AF101）**：
-
-- **渐进披露**：SKILL.md 与 SKILL_ZH.md 的「Chart Types / 图表类型」逐图型详表（EN 7.1KB+ZH 6.8KB）下沉至 `references/chart-types.md`（双语全表），主文档保留 42 canonical（+3 aliases）口径与路由指针；主文档体积 32948→26019B / 33000→26381B，腾出 ~7KB 披露余量。
-- **AF100 数据级图例位置**：模板可自带 `legend_loc`/`legend_outside`（CLI 显式值优先）；105-grouped-npk 外置图例，不再压第一组柱。
-- **AF101 措辞统一**：96-box-attitude 的 note/insight 统一为「百分制（0–100，Favorable 比例取整）」口径，案例索引同步重生成。
-- 测试：`TestV80304DocsDisclosure` 3 项（详表下沉/数据级图例注入与 CLI 优先/96 措辞）；**746 测试**。

@@ -451,6 +451,7 @@ _FLAGS_UNIVERSAL = ("--title --xlabel --ylabel --subtitle --source --style --the
                     "--column --size --width --height --dpi --format --multi-format --cjk "
                     "--legend/--no-legend --legend-loc --legend-outside --show-values --summary "
                     "--verify --doctor --audit --repro --pub-ready --timeout --retries --debug --palette "
+                    "--semantic "
                     "--explain --suggest --list-types --list-themes --batch --pipeline")
 
 
