@@ -533,6 +533,58 @@ def apply_font_choice(font):
     return fam, fell
 
 
+def apply_palette_spec(args, data, theme, pal):
+    """v8.4.3：--palette-file 品牌/自定义配色 + --export-palette 导出。
+
+    文件 schema：{"name": "...", "colors": ["#..", ...],
+                  "roles": {"treatment": "#..", ...},   # 角色→品牌 hex
+                  "charts": {"line": ["#.."], ...}}     # 按图型覆盖
+    优先级：显式 --palette > charts[当前图型] > colors > 主题；roles 作为
+    语义角色的品牌覆盖（仅 atlas 语义层使用）。导出写 `<file>` JSON（色板+度量）。"""
+    import json as _json
+    import os as _os
+    import sys as _sys
+    path = getattr(args, "palette_file", None)
+    if path:
+        if pal:
+            print("[ignored] --palette-file 被显式 --palette 覆盖（CLI 优先）", file=_sys.stderr)
+        try:
+            with open(path, encoding="utf-8") as f:
+                spec = _json.load(f)
+        except Exception as e:
+            print(f"ERROR: --palette-file 读取失败：{e}", file=_sys.stderr)
+            raise SystemExit(2)
+        charts = spec.get("charts") or {}
+        use = charts.get(getattr(args, "type", "")) or spec.get("colors")
+        if use and not pal:
+            pal = [str(c) for c in use]
+            theme = dict(theme)
+            theme["colors"] = pal
+            print(f"[palette-file] {spec.get('name', _os.path.basename(path))}："
+                  f"{getattr(args, 'type', '?')} 使用 {len(pal)} 色", file=_sys.stderr)
+        roles = spec.get("roles")
+        if isinstance(roles, dict) and roles:
+            theme = dict(theme)
+            theme["role_overrides"] = {str(k): str(v) for k, v in roles.items()}
+            print(f"[palette-file] 语义角色品牌覆盖 {len(roles)} 项", file=_sys.stderr)
+    exp = getattr(args, "export_palette", None)
+    if exp:
+        try:
+            import af_palette as _pf
+            cols = [str(c) for c in (pal or theme.get("colors") or [])]
+            _pm = _pf.palette_metrics(cols) if cols else {}
+            rep = {"name": theme.get("theme_key"), "colors": cols,
+                   "grayscale_min_delta_l": round(_pm["grayscale"]["delta_l"], 1) if _pm else None,
+                   "cvd": _pm.get("cvd", {}) if _pm else {},
+                   "roles": dict(_pf.SEMANTIC_ROLES, **(theme.get("role_overrides") or {}))}
+            with open(exp, "w", encoding="utf-8") as f:
+                _json.dump(rep, f, ensure_ascii=False, indent=1)
+            print(f"[palette-export] {exp}（{len(cols)} 色 + 度量）", file=_sys.stderr)
+        except Exception as e:
+            print(f"WARNING: --export-palette 写入失败：{e}", file=_sys.stderr)
+    return theme, pal, data
+
+
 def audit_accessibility(fig, theme, args=None):
     """v8.4.0：--a11y-report 可访问性报告（写 <out>.a11y.json + stderr 摘要）。
 

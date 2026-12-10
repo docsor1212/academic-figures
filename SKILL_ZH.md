@@ -24,7 +24,7 @@ when_to_use: >-
 ZCode 技能自动发现只读 frontmatter 白名单键（name/description/when_to_use/
 license/metadata），description 超 1024 字符被静默丢弃（v2.x 失效根因）。
 移出键（信息不丢失）：
-  version: 8.4.2
+  version: 8.4.3
   date: 2026-12-11
   author: docsor1212
   lang: zh
@@ -234,6 +234,8 @@ python3 scripts/gen_figure.py -t cluster_heatmap --data big.json --downsample 20
 |------|------|
 | `--journal` / `--column` | 期刊预设 / 栏位（⚠ 锁定宽度，见上） |
 | `--stats auto\|multi\|cox\|bootstrap` | box/violin/raincloud 显著性标注 / forest 多因素回归 |
+| `--palette-file <json>` | 品牌/自定义配色（v8.4.3）：`colors` 基础板 + `charts[type]` 按图型 + `roles` 品牌角色色；优先级 `--palette` > charts > colors > 主题；详见 `references/branding.md` |
+| `--export-palette <json>` | 导出解析后的色板与 L*/对比/CVD 度量及角色表（v8.4.3） |
 | `--a11y-report` | 可访问性审计（v8.4.0）：文本对比（WCAG 4.5/3.0）、色板灰度 ΔL*、色盲色对；写 `<out>.a11y.json`；详见 `references/a11y-guide.md` |
 | `--square-cells` | 热图格子等宽高（v8.3.9，`aspect=equal`）；相关矩阵/混淆矩阵等按格读的场景 |
 | `--xtick-rotate [0\|30\|45\|90\|auto]` | 固定 x 刻度角度并锁定（v8.3.9）；`auto` 恢复自动降级；详见 `references/layout-guide.md` |

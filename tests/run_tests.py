@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.4.2", self.zh)
-        self.assertIn("version: 8.4.2", self.en)
+        self.assertIn("version: 8.4.3", self.zh)
+        self.assertIn("version: 8.4.3", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.4.2", self.zh)
-        self.assertIn("version: 8.4.2", self.en)
+        self.assertIn("version: 8.4.3", self.zh)
+        self.assertIn("version: 8.4.3", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.4.2", self.zh)
-        self.assertIn("version: 8.4.2", self.en)
+        self.assertIn("version: 8.4.3", self.zh)
+        self.assertIn("version: 8.4.3", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.4.2", zh)
+        self.assertIn("version: 8.4.3", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.4.2", t, name)
+            self.assertIn("version: 8.4.3", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.4.2", t, name)
+            self.assertIn("version: 8.4.3", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.4.2", t, name)
+            self.assertIn("version: 8.4.3", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.4.2", t, name)
+            self.assertIn("version: 8.4.3", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -12819,6 +12819,72 @@ class TestV80402JournalPresets2026(unittest.TestCase):
         w_mm, h_mm = rect.width / 72 * 25.4, rect.height / 72 * 25.4
         self.assertAlmostEqual(w_mm, 841, delta=3.0, msg=f"poster 页宽 {w_mm:.1f}mm")
         self.assertAlmostEqual(h_mm, 1189, delta=3.0, msg=f"poster 页高 {h_mm:.1f}mm（A0 竖版）")
+
+
+class TestV80403PaletteSpecApi(unittest.TestCase):
+    """v8.4.3：品牌/自定义配色文件（colors/roles/charts 三层）与导出。"""
+
+    _SPEC = {"name": "acme-brand", "colors": ["#123456", "#778899", "#aa5500"],
+             "roles": {"treatment": "#0a7d5a"},
+             "charts": {"line": ["#8b0000", "#551a8b"]}}
+
+    def _run(self, td, data, out, extra):
+        dp = os.path.join(td, "d.json")
+        with io.open(dp, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        r = subprocess.run([sys.executable, "-B", GEN, "-t", data.pop("_t", "bar"),
+                            "-d", dp, "-o", out, "--dpi", "80"] + extra,
+                           capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        return r
+
+    def _count(self, path, hexc):
+        from collections import Counter
+        rgb = tuple(int(hexc[i:i + 2], 16) for i in (1, 3, 5))
+        c = Counter(_PILImage.open(path).convert("RGB").getdata())
+        return sum(n for x, n in c.items() if x == rgb)
+
+    def _spec_file(self, td):
+        sp = os.path.join(td, "brand.json")
+        with io.open(sp, "w", encoding="utf-8") as f:
+            json.dump(self._SPEC, f)
+        return sp
+
+    def test_colors_and_role_override(self):
+        td = tempfile.mkdtemp(prefix="af843a_")
+        sp = self._spec_file(td)
+        op = os.path.join(td, "bar.png")
+        data = {"labels": ["A", "B"], "series": {"Control": [1, 2], "Treatment": [2, 3]},
+                "roles": {"Treatment": "treatment"}}
+        r = self._run(td, data, op, ["--palette-file", sp])
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        self.assertIn("[palette-file]", r.stderr)
+        self.assertGreater(self._count(op, "#0a7d5a"), 3000, "角色品牌色未生效")
+        # 未映射系列走文件颜色
+        self.assertGreater(self._count(op, "#123456") + self._count(op, "#778899"), 3000)
+
+    def test_per_chart_override(self):
+        td = tempfile.mkdtemp(prefix="af843b_")
+        sp = self._spec_file(td)
+        op = os.path.join(td, "line.png")
+        data = {"_t": "line", "labels": ["t1", "t2"], "series": {"A": [1, 2], "B": [2, 1]}}
+        r = self._run(td, data, op, ["--palette-file", sp])
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        self.assertGreater(self._count(op, "#8b0000"), 300, "charts.line 覆盖未生效")
+        self.assertGreater(self._count(op, "#551a8b"), 300)
+
+    def test_export_palette(self):
+        td = tempfile.mkdtemp(prefix="af843c_")
+        ep = os.path.join(td, "out.json")
+        op = os.path.join(td, "o.png")
+        data = {"labels": ["A", "B"], "series": {"S": [1, 2]}}
+        r = self._run(td, data, op, ["--export-palette", ep])
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        rep = json.load(io.open(ep, encoding="utf-8"))
+        self.assertIn("colors", rep)
+        self.assertGreaterEqual(len(rep["colors"]), 8)
+        self.assertGreaterEqual(rep["grayscale_min_delta_l"], 5)
+        self.assertIn("treatment", rep["roles"])
+        self.assertIn("deutan", rep["cvd"])
 
 
 if __name__ == "__main__":

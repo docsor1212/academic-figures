@@ -35,7 +35,7 @@ ZCode skill auto-discovery reads ONLY the frontmatter whitelist keys
 (name / description / when_to_use / license / metadata); a description over
 1024 chars is silently dropped (root cause of the v2.x discovery failure).
 Keys moved out of frontmatter (info preserved):
-  version: 8.4.2
+  version: 8.4.3
   date: 2026-12-11
   author: docsor1212
   metadata: {clawdbot: {emoji: "📊", category: visualization}}
@@ -265,6 +265,8 @@ High-frequency flags (full cheatsheet: `references/cheatsheet.md`):
 |------|-------------|
 | `--journal` / `--column` | Journal presets / column layout (⚠ locks width, see above) |
 | `--stats auto\|multi\|cox\|bootstrap` | Significance brackets on box/violin/raincloud / Cox forest; `cox` × `-t subgroup` = one-command subgroup analysis (v5.8: `--subgroup-vars`/`--treatment`/`--cut`) |
+| `--palette-file <json>` | Brand/custom palette (v8.4.3): `colors` base + `charts[type]` per-chart + `roles` brand role hex; precedence `--palette` > charts > colors > theme; see `references/branding.md` |
+| `--export-palette <json>` | Export resolved palette with L*/contrast/CVD metrics and role table (v8.4.3) |
 | `--a11y-report` | Accessibility audit (v8.4.0): text contrast (WCAG 4.5/3.0), palette grayscale ΔL*, CVD pairs; writes `<out>.a11y.json`; see `references/a11y-guide.md` |
 | `--square-cells` | Heatmap cells equal width/height (v8.3.9, `aspect=equal`); for correlation/confusion matrices |
 | `--xtick-rotate [0\|30\|45\|90\|auto]` | Fix x tick angle and lock it (v8.3.9); `auto` keeps the degradation ladder; see `references/layout-guide.md` |
@@ -358,6 +360,7 @@ announced on stderr with an `[auto]` prefix. Debug switches and demo temp-dir de
 | Font family / size hierarchy | `references/typography.md` |
 | Tick rhythm / panel spacing / heatmap aspect | `references/layout-guide.md` |
 | Accessibility audit (contrast/grayscale/CVD) | `references/a11y-guide.md` |
+| Brand colors / palette file / export | `references/branding.md` |
 | Journal width/font/DPI presets (12) | `scripts/journal/`: nature.json, nejm.json, lancet.json, jama.json, science.json, cell.json, cma.json, cn-core.json, ieee.json, preprint.json, thesis.json, poster.json |
 | Call from Python | `references/python-api.md` |
 | Version history | `references/changelog.md` (version index + last-3 details; full archive in `references/changelog-full.md`) |

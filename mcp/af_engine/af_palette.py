@@ -370,13 +370,16 @@ def role_of(name, roles=None, auto=False):
     return None
 
 
-def semantic_colors(names, base="atlas", roles=None, auto=False):
-    """与 names 等长的语义色列表；未命中角色的系列按分类板顺位取色。"""
-    pal = list(PALETTES[base])
+def semantic_colors(names, base="atlas", roles=None, auto=False, role_hex=None, fallback=None):
+    """与 names 等长的语义色列表；未命中角色的系列按分类板顺位取色。
+
+    role_hex 可覆盖角色基准色（品牌 token：{control:"#..", treatment:"#.."}）。"""
+    pal = list(fallback or PALETTES[base])
+    tbl = dict(SEMANTIC_ROLES, **(role_hex or {}))
     out = []
     for i, n in enumerate(names):
         role = role_of(n, roles=roles, auto=auto)
-        out.append(SEMANTIC_ROLES.get(role) or pal[i % len(pal)])
+        out.append(tbl.get(role) or pal[i % len(pal)])
     return out
 
 
@@ -392,7 +395,8 @@ def apply_semantic_theme(theme, data, theme_key=None, has_palette=False, auto=Fa
     roles = data.get("roles") if isinstance(data.get("roles"), dict) else None
     if not roles and not auto:
         return t, 0, False
-    if key != "atlas" or has_palette:
+    _ro = t.get("role_overrides") if isinstance(t, dict) else None
+    if key != "atlas" or (has_palette and not _ro):
         if roles:
             print("[ignored] roles 仅在默认 atlas 主题下生效"
                   "（当前指定了其他主题或 --palette）", file=sys.stderr)
@@ -403,7 +407,8 @@ def apply_semantic_theme(theme, data, theme_key=None, has_palette=False, auto=Fa
     names = list(ser.keys())
     hit = [n for n in names if role_of(n, roles=roles, auto=auto)]
     if hit:
-        t["colors"] = semantic_colors(names, "atlas", roles=roles, auto=auto)
+        t["colors"] = semantic_colors(names, "atlas", roles=roles, auto=auto,
+                                      role_hex=_ro, fallback=t.get("colors"))
         print(f"[semantic] 已按语义角色取色 {len(hit)} 个系列"
               "（对照=灰/处理=主色/疾病=玫瑰/获益=深青）", file=sys.stderr)
     return t, len(hit), False

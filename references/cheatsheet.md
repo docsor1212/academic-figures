@@ -62,6 +62,8 @@ python3 scripts/gen_figure.py -t <类型> -d <数据.json> -o <输出.png> [参�
 | `--hatch` / `--style glm-hatch` / `--alternate` | 斜纹 / GLM 签名风格 / 交替配色 |
 | Beeswarm | `-t beeswarm -d '{"groups":{"A":[...],"B":[...]}}'` | 蜂群散点：近邻错位+中位线（v8.4.1） |
 | Bump | `-t bump -d '{"labels":[...],"ranks":{...}}'` | 排名变迁：名次 1 在顶部、两端直标（v8.4.1） |
+| `--palette-file brand.json` | 品牌配色：colors/charts/roles 三层（v8.4.3） |
+| `--export-palette out.json` | 导出色板+度量（L*/对比/CVD/角色） |
 | `--a11y-report` | 可访问性审计：文本对比/色板灰度/色盲检查，写 `<out>.a11y.json`（v8.4.0） |
 | `--semantic [on\|off]` | 语义配色角色（atlas）：数据 `roles` 映射或自动识别对照/处理/疾病/获益，跨面板一色一义（v8.3.7） |
 | `--arena [on\|名称\|off]` | 基准对比竞技场风格（bar 单系列）：atlas 默认关闭、其他主题默认启用（v7.7）；`--arena on` 启用异质填充+冠军皇冠；负面指标用 `--arena off` |
