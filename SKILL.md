@@ -9,7 +9,7 @@ description: >-
   PRISMA 2020 flow, funnel, Galbraith radial,
   Bland-Altman, PCA, venn 2-4 sets, upset (5+ sets), oncology waterfall
   (RECIST), raincloud, swimmer,
-  clustered heatmap, dual-axis), 11 themes (default Atlas editorial; colorblind-safe
+  clustered heatmap, dual-axis), 11 themes (Atlas default; colorblind-safe
   Okabe-Ito, NEJM/Lancet/Science), 9 journal presets, YAML
   pipeline, TIFF/PNG/PDF, Python API, --wizard,
   render watchdog, overlap gate, 600dpi. 100% local, data stays on machine. Use for — paper/submission figures, data files to
