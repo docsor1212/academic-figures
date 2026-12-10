@@ -52,7 +52,7 @@ except ImportError:  # pragma: no cover - 无 fastmcp 时仅暴露 impl（可测
     _MCP_OK = False
 
 CHARTS = [
-    "bar", "bland_altman", "box", "boxplot", "calibration",
+    "bar", "beeswarm", "bland_altman", "box", "boxplot", "bump", "calibration",
     "cif", "cluster_heatmap", "composite", "dca", "diagram",
     "dual_axis", "dumbbell", "forest", "funnel", "galbraith",
     "lollipop", "flow", "grouped_bar", "hbar", "heatmap", "horizontal_bar", "km",

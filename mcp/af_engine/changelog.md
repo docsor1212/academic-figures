@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.4.0（当前）** | 2026-12-11 | 无障碍大版：`--a11y-report` 保存前审计图内文本对比（WCAG 4.5/3.0，近白字按深色填充标注豁免）、主题色板灰度最小 ΔL*、deutan/protan 色对；写 `<out>.a11y.json`+stderr 摘要；新增 `references/a11y-guide.md`；773 测试 |
+| **v8.4.1（当前）** | 2026-12-11 | 新图型批：第 43 号 `beeswarm` 蜂群散点（组内近邻水平错位+中位线，groups/sort/show_median）、第 44 号 `bump` 排名变迁（名次 1 顶部、两端直标，labels/ranks）；MCP/CHART_NOTES/demo/alt/--suggest 全链同步；776 测试 |
+| v8.4.0 | 2026-12-11 | 无障碍大版：`--a11y-report` 保存前审计图内文本对比（WCAG 4.5/3.0，近白字按深色填充标注豁免）、主题色板灰度最小 ΔL*、deutan/protan 色对；写 `<out>.a11y.json`+stderr 摘要；新增 `references/a11y-guide.md`；773 测试 |
 | v8.3.9 | 2026-12-11 | 布局与节奏：`--square-cells` 热图等格（相关/混淆矩阵）、组合面板数据级 `panel_wspace`/`panel_hspace`、`--xtick-rotate 0|30|45|90` 刻度角度锁定（禁用自动降级）；新增 `references/layout-guide.md`；770 测试 |
 | v8.3.8 | 2026-12-10 | 字体与层级：`--font` 家族选择+可用性回退链（Arial→Liberation Sans、Helvetica→Nimbus Sans、serif→DejaVu Serif，回退 stderr 披露）；字号令牌 `type_scale`（title base+1/axis/tick−1/legend−1/annot≥5.5）接入标题/刻度/图例（输出零变化）；新增 `references/typography.md`；标题字号回归修复；767 测试 |
 | v8.3.7 | 2026-12-10 | 语义配色角色：数据 `roles`（系列→control/treatment/disease/benefit）在 atlas 默认主题下自动应用，`--semantic on` 按名称关键词自动识别；跨面板一色一义；显式主题/色板优先；763 测试 |
@@ -109,6 +110,15 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.4.1 — 2026-12-11
+
+**新图型批（44 canonical：+beeswarm / +bump）**：
+
+- **`beeswarm`（第 43 号）蜂群散点**：`groups={组名:[数值...]}`；组内点按数值排布，近邻按标记直径水平错位（交替 ± 步长）避免重叠，`show_median` 画中位横线（zorder 在点下），`sort=median|name|none`；小样本分布对比保留全部原始点（优于箱线/雨云的信息密度）。
+- **`bump`（第 44 号）排名变迁**：`labels=[期...]` + `ranks={系列:[名次...]}`（1=顶部，y 轴反向）；折线+圆点、首末两端直接标注系列名（不用图例）；线色先过白底对比门（stroke_safe），避免 AF93 只改线不改标签。
+- **全链同步**：EXTRA_GENERATORS/校验分发/`--explain`（CHART_NOTES 44 键）/`--demo`（EXTRA_DEMO_DATA）/−alt 文本/MCP `CHARTS`；SKILL 双语、README、chart-types、cheatsheet、quickstart/case-gallery 口径 42→44；模板保持 120 套（新图型走命令行/API）。
+- 测试：`TestV80401NewCharts` 3 项（蜂群近邻错位/排名轴反向与两端直标/CLI+注册表）；**776 测试**。
+
 ## 8.4.0 — 2026-12-11
 
 **无障碍审计（major：可验证的可读性）**：
@@ -132,14 +142,3 @@
 - **`--xtick-rotate 0|30|45|90`**：固定 x 刻度角度并锁定为 `_af_xtick_locked`，跳过自动降级阶梯（45°→换行→缩字→90°→抽稀）；`auto`（默认）保持阶梯。PDF 文本方向实测一致且非水平。
 - **文档**：新增 `references/layout-guide.md`（刻度节奏/面板间距/热图比例/留白自检，含「何时读我」块）；SKILL 双语参数表与文件索引、limits、cheatsheet 同步。
 - 测试：`TestV80309Layout` 3 项（等格 PDF 比例/面板间距生效/刻度角度锁定）；**770 测试**。
-
-## 8.3.8 — 2026-12-10
-
-**字体与层级（可执行的排版接口）**：
-
-- **`--font [sans|helvetica|arial|serif]`**：按「首选→度量兼容回退」解析（Arial→Liberation Sans→Nimbus Sans、Helvetica→Nimbus Sans→Liberation Sans、serif→DejaVu Serif→Liberation Serif）；首选缺失走 stderr `[font] … 回退 …` 披露；只改家族不改字号，中文仍自动挂 CJK 字体。
-- **字号令牌**：`af_shared.type_scale(base)` 定义 title = base+1、axis = base、tick/legend = base−1（≥5）、annot = max(5.5, base−1）；标题、刻度、图例三处接入。
-- **标题字号回归修复（实锤）**：`set_title(..., fontproperties=None)` 会在属性更新时把字号重置回默认（标题长期停在 10pt，未吃到 +1 档）；改为仅在 CJK 标题时传 fontproperties，标题真正 12pt（PDF span 实测 10→12），补回归锁。
-- **文档**：新增 `references/typography.md`（家族回退表/层级令牌/数字与单位约定，含「何时读我」入口块）；SKILL 双语参数表与文件索引、limits 同步。
-- **验证**：PDF 嵌入字体实测（`--font serif` → DejaVuSerif；`--font arial` → LiberationSans 且披露回退）；模板渲染逐像素不变（无金标漂移）。
-- 测试：`TestV80308Typography` 4 项（字体栈解析与回退/字号令牌比例/CLI 出图与 PDF 嵌入字体/标题字号不被 fontproperties 重置）；**767 测试**。

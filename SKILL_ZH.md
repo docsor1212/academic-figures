@@ -2,7 +2,7 @@
 name: academic-figures
 description: >-
   论文配图一键生成：一条命令从 JSON/CSV/Excel 生成顶刊级学术图表，科研绘图
-  与期刊配图全场景覆盖。42 种图表（棒棒糖图/森林图/KM 生存曲线（自动风险表）/竞争风险累计发生率/ROC/校准
+  与期刊配图全场景覆盖。44 种图表（棒棒糖图/森林图/KM 生存曲线（自动风险表）/竞争风险累计发生率/ROC/校准
   曲线/决策曲线 DCA/列线图/RCS 非线性剂量反应/亚组分析森林图/RMST 限制平均生存时间/Galbraith 径向图/火山图/雨云图/山脊图/哑铃图/游泳图（逐例时长+里程碑）/
   肿瘤缓解瀑布图/UpSet 交集/PRISMA 流程图/漏斗/BA 一致性/PCA/热图/箱线/小提琴/
   组合图/Cox 多因素回归森林图等），11 套配色（含默认 Atlas 编辑风、色盲安全 Okabe-Ito 与期刊色板），9 种期刊投稿预设，
@@ -24,7 +24,7 @@ when_to_use: >-
 ZCode 技能自动发现只读 frontmatter 白名单键（name/description/when_to_use/
 license/metadata），description 超 1024 字符被静默丢弃（v2.x 失效根因）。
 移出键（信息不丢失）：
-  version: 8.4.0
+  version: 8.4.1
   date: 2026-12-11
   author: docsor1212
   lang: zh
@@ -56,7 +56,7 @@ python3 scripts/gen_figure.py -t bar -d data.json -o fig --pub-ready
 
 | 能力 | 做到什么 | 做不到/边界 | 详见 |
 |------|---------|-------------|------|
-| 图表引擎 | 42 种图型一条命令 600dpi；同输入同字节确定性输出 | 无交互式探索（只出静态文件）；无 3D 图 | 「图表类型」表 ↑ |
+| 图表引擎 | 44 种图型一条命令 600dpi；同输入同字节确定性输出 | 无交互式探索（只出静态文件）；无 3D 图 | 「图表类型」表 ↑ |
 | 预测模型评价 | calibration 分箱值∈[0,1]；dca 阈值严格升序 (0,1) 开区间、1~6 个模型；nomogram 1~12 变量+1~3 结局尺；rcs ≥5 个已拟合网格点；subgroup 1~12 变量×2~8 层；cif time+event 整数编码（0/1/2+）、单队列 | 无自动分箱；nomogram/rcs 只可视化已拟合模型（不拟合）；subgroup 同样如此——或用 `--stats cox` 一键拟合（逐层 Cox HR+似然比 P 交互，Efron 核，v5.8）；cif 不支持 groups 多臂（用 `-t km`）；rmst 恰好两臂、随访需覆盖 τ（不足则平尾外推并标注） | 「图表类型」表 ↑ |
 | Meta 分析 | funnel/galbraith 数据同 schema（studies name/effect/se，效应 log 尺度）；galbraith ≥3 研究，<5 统计效力警告 | 弧线仅对比率尺度（OR/HR/RR）；MD/SMD 自动关 | 「图表类型」表 ↑ |
 | 生存分析 | KM 风险表/log-rank/中位生存 CI；cif 竞争风险累计发生率（Aalen-Johansen）+1−KM 高估对照；km 逐例数据 events 含 ≥2 自动切 AJ 模式 | cif 单队列按事件原因分层（多臂用 km）；不做贝叶斯/参数模型 | 「图表类型」表 ↑ |
@@ -93,7 +93,7 @@ python3 scripts/gen_figure.py -t bar -d data.json -o fig --pub-ready
 
 ## 图表类型
 
-42 canonical 图型（+3 别名）。逐图型命令与要点详表已下沉至 `references/chart-types.md`（渐进式披露）；快速路由：`--list-types` 与下方选图决策树。
+44 canonical 图型（+3 别名）。逐图型命令与要点详表已下沉至 `references/chart-types.md`（渐进式披露）；快速路由：`--list-types` 与下方选图决策树。
 
 ## 选图决策树（精简版；完整版+上手四步见 references/quickstart.md）
 
@@ -304,7 +304,7 @@ matplotlib/numpy/pymupdf/scipy 四依赖并镜像回退）；自动行为（降�
 | 你的任务（30 秒到对的文档） | 读 |
 |------------------------------|-----|
 | 第一次用 / 不知道选哪种图 | `references/quickstart.md` |
-| 42 种图型一页命令骨架 | `references/cheatsheet.md` |
+| 44 种图型一页命令骨架 | `references/cheatsheet.md` |
 | 常见报错速答（FAQ） | `references/faq.md` |
 | 反模式集中页（应避免用法一览，交叉链接） | `references/antipatterns.md` |
 | 场景卡片（13 个完整工作流一文件跑通） | `references/scenario-cards.md` |

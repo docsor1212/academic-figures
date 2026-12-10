@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.4.0", self.zh)
-        self.assertIn("version: 8.4.0", self.en)
+        self.assertIn("version: 8.4.1", self.zh)
+        self.assertIn("version: 8.4.1", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.4.0", self.zh)
-        self.assertIn("version: 8.4.0", self.en)
+        self.assertIn("version: 8.4.1", self.zh)
+        self.assertIn("version: 8.4.1", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.4.0", self.zh)
-        self.assertIn("version: 8.4.0", self.en)
+        self.assertIn("version: 8.4.1", self.zh)
+        self.assertIn("version: 8.4.1", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.4.0", zh)
+        self.assertIn("version: 8.4.1", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2945,7 +2945,7 @@ class TestV30300(unittest.TestCase):
     def test_readme_official(self):
         self.assertTrue(os.path.isfile(self.readme), "README.md 缺失")
         t = io.open(self.readme, encoding="utf-8").read()
-        for kw in ("Quick Start", "42 chart types", "docsor.cn", "paper-polisher-pro",
+        for kw in ("Quick Start", "44 chart types", "docsor.cn", "paper-polisher-pro",
                    "zero telemetry", "setup_env.py"):
             self.assertIn(kw, t)
 
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.4.0", t, name)
+            self.assertIn("version: 8.4.1", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.4.0", t, name)
+            self.assertIn("version: 8.4.1", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.4.0", t, name)
+            self.assertIn("version: 8.4.1", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.4.0", t, name)
+            self.assertIn("version: 8.4.1", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -5729,7 +5729,7 @@ class TestV50700(unittest.TestCase):
             self.assertIn("antipatterns.md", s, f"{sk} 未链接反模式集中页")
 
     def test_v570_counts_and_docs(self):
-        """计数锁（v5.7.0 建锁 38；…v8.0 +flow=41；v8.2.0 +lollipop=42）：94 模板/注册表≥42/README 42 chart types/realworld 18。"""
+        """计数锁（v5.7.0 建锁 38；…v8.0 +flow=41；v8.2.0 +lollipop=42；v8.4.1 +beeswarm/bump=44）：94 模板/注册表≥44/README 44 chart types/realworld 18。"""
         root = os.path.join(SCRIPT_DIR, "..")
         jsons = glob.glob(os.path.join(root, "templates", "*.json"))
         self.assertEqual(len(jsons), 120, f"templates 应 120 (+16 clinical/stat v8.2.4 +16 omics/flow v8.2.5 +10 second-variants v8.2.6): {len(jsons)}")
@@ -5737,7 +5737,7 @@ class TestV50700(unittest.TestCase):
         import gen_figure
         self.assertGreaterEqual(len(gen_figure.GENERATORS) - 3, 40)
         readme = io.open(os.path.join(root, "README.md"), encoding="utf-8").read()
-        self.assertIn("42 chart types", readme)
+        self.assertIn("44 chart types", readme)
         rws = [x for x in os.listdir(os.path.join(root, "examples", "realworld"))
                if x.endswith(".json")]
         self.assertEqual(len(rws), 18, f"realworld 应 18: {rws}")
@@ -10426,11 +10426,11 @@ class TestV80200Lollipop(unittest.TestCase):
     _TPL = "22-enrichment-lollipop"
 
     def test_registry_counts(self):
-        """GENERATORS 去重 42 图型；CHART_NOTES 42 键且 lollipop 在册；模板 57 套。"""
+        """GENERATORS 去重 44 图型；CHART_NOTES 44 键且 lollipop/beeswarm/bump 在册；模板 57 套。"""
         import af_shared as _sh
         self.assertIn("lollipop", gen_figure.GENERATORS)
         self.assertIn("lollipop", _sh.CHART_NOTES)
-        self.assertEqual(len(_sh.CHART_NOTES), 42)
+        self.assertEqual(len(_sh.CHART_NOTES), 44)
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         tpls = glob.glob(os.path.join(root, "templates", "*.json"))
         self.assertEqual(len(tpls), 120)
@@ -11619,11 +11619,11 @@ class TestV80208EvalFixes(unittest.TestCase):
             if isinstance(node, ast.Assign) and any(
                     isinstance(t, ast.Name) and t.id == "CHART_NOTES" for t in node.targets):
                 notes = ast.literal_eval(node.value)
-        self.assertEqual(len(notes), 42)
-        self.assertEqual(len(gen_figure.GENERATORS) - 3, 42)
+        self.assertEqual(len(notes), 44)
+        self.assertEqual(len(gen_figure.GENERATORS) - 3, 44)
         skill = open(os.path.join(os.path.dirname(SCRIPT_DIR), "SKILL.md"),
                      encoding="utf-8").read()
-        self.assertIn("42 chart types (+3 aliases)", skill)
+        self.assertIn("44 chart types (+3 aliases)", skill)
         self.assertNotIn("45 chart types", skill)
         pypr = open(os.path.join(os.path.dirname(SCRIPT_DIR), "mcp", "pyproject.toml"),
                     encoding="utf-8").read()
@@ -12680,6 +12680,66 @@ class TestV80400A11y(unittest.TestCase):
         self.assertLessEqual(rep["unique_texts"], 30)
         self.assertTrue(any(u["contrast_white"] > 3 for u in rep["used_colors"]),
                         "used_colors 应含热图深色端格色")
+
+
+class TestV80401NewCharts(unittest.TestCase):
+    """v8.4.1：新图型批（beeswarm 蜂群散点 / bump 排名变迁）。"""
+
+    def test_beeswarm_offsets(self):
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import af_v23_charts as vc
+        fig, ax = plt.subplots()
+        theme = {"colors": ["#2c6194", "#c05b6e"], "font_size": 8, "figsize": (6, 4)}
+        data = {"groups": {"A": [10, 10.05, 10.1, 10.15, 10.2, 20, 30]}}
+        vc.gen_beeswarm(data, ax, theme, None)
+        xs = sorted({round(float(o[0]), 3) for col in ax.collections
+                     for o in col.get_offsets()})
+        plt.close(fig)
+        self.assertGreaterEqual(len(xs), 3, f"近邻点未错位: x={xs}")
+        self.assertIn(0.0, xs)
+
+    def test_bump_inverted_ranks_and_labels(self):
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import af_v23_charts as vc
+        fig, ax = plt.subplots()
+        theme = {"colors": ["#2c6194", "#c05b6e", "#005956"], "font_size": 8, "figsize": (6, 4)}
+        data = {"labels": ["2022", "2023", "2024"],
+                "ranks": {"A": [2, 1, 1], "B": [1, 2, 3], "C": [3, 3, 2]}}
+        vc.gen_bump(data, ax, theme, None)
+        y0, y1 = ax.get_ylim()
+        lines = len(ax.lines)
+        texts = [x.get_text() for x in ax.texts]
+        plt.close(fig)
+        self.assertGreater(y0, y1, "名次 1 必须在顶部（y 轴反向）")
+        self.assertEqual(lines, 3)
+        self.assertEqual(sorted(texts), ["A", "A", "B", "B", "C", "C"],
+                         "两端直标应各系列一次")
+
+    def test_cli_and_registry(self):
+        td = tempfile.mkdtemp(prefix="af841_")
+        for ctype, data in (
+            ("beeswarm", {"groups": {"A": [1, 2, 2.1, 3], "B": [2, 3, 4]}}),
+            ("bump", {"labels": ["t1", "t2"], "ranks": {"A": [1, 2], "B": [2, 1]}}),
+        ):
+            dp = os.path.join(td, f"{ctype}.json")
+            with io.open(dp, "w", encoding="utf-8") as f:
+                json.dump(data, f)
+            op = os.path.join(td, f"{ctype}.png")
+            r = subprocess.run([sys.executable, "-B", GEN, "-t", ctype, "-d", dp,
+                                "-o", op, "--dpi", "80"],
+                               capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+            self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+            self.assertTrue(os.path.getsize(op) > 2000)
+        sys.path.insert(0, SCRIPT_DIR)
+        import af_shared as sh
+        import gen_figure as gf
+        for ctype in ("beeswarm", "bump"):
+            self.assertIn(ctype, gf.GENERATORS)
+            self.assertIn(ctype, sh.CHART_NOTES)
 
 
 if __name__ == "__main__":
