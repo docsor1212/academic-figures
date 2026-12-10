@@ -1,5 +1,6 @@
 # Chart Types — full table / 图型全表（渐进式披露）
 
+> **何时读我**：查某图型的命令与要点、核对 42 canonical 图型全表时（主文档只留口径与路由指针）。
 > 本文件承接 SKILL.md / SKILL_ZH.md 原「Chart Types / 图表类型」详表（v8.3.4 渐进式披露下沉）。
 > 主文档只保留 42 canonical（+3 aliases）口径与路由指针；此处给出逐图型命令与要点。
 
