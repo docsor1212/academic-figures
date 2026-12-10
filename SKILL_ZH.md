@@ -5,7 +5,7 @@ description: >-
   与期刊配图全场景覆盖。42 种图表（棒棒糖图/森林图/KM 生存曲线（自动风险表）/竞争风险累计发生率/ROC/校准
   曲线/决策曲线 DCA/列线图/RCS 非线性剂量反应/亚组分析森林图/RMST 限制平均生存时间/Galbraith 径向图/火山图/雨云图/山脊图/哑铃图/游泳图（逐例时长+里程碑）/
   肿瘤缓解瀑布图/UpSet 交集/PRISMA 流程图/漏斗/BA 一致性/PCA/热图/箱线/小提琴/
-  组合图/Cox 多因素回归森林图等），9 套配色（含色盲安全 Okabe-Ito 与期刊色板），9 种期刊投稿预设，
+  组合图/Cox 多因素回归森林图等），11 套配色（含默认 Atlas 编辑风、色盲安全 Okabe-Ito 与期刊色板），9 种期刊投稿预设，
   YAML 流水线一条命令出全套论文图，一次渲染多格式导出（TIFF/PNG/PDF），
   PDF 重叠门禁，600dpi。纯本地运行，数据不出机，中文零配置。适用：写论文/
   投稿要配图、把数据变成可投稿图表、批量重出全套图。不适用：文本润色/翻译/
@@ -24,7 +24,7 @@ when_to_use: >-
 ZCode 技能自动发现只读 frontmatter 白名单键（name/description/when_to_use/
 license/metadata），description 超 1024 字符被静默丢弃（v2.x 失效根因）。
 移出键（信息不丢失）：
-  version: 8.3.4
+  version: 8.3.5
   date: 2026-12-10
   author: docsor1212
   lang: zh
@@ -34,7 +34,7 @@ license/metadata），description 超 1024 字符被静默丢弃（v2.x 失效�
 
 # Academic Figures — 论文配图一键生成工具
 
-> 📊 **42种图表 · 9套配色（含色盲安全+期刊色板） · 零配置中文 · 600dpi出版级输出 · PDF/TIFF/SVG全支持 · 渲染看门狗+中文诊断**
+> 📊 **42种图表 · 11套配色（含色盲安全+期刊色板） · 零配置中文 · 600dpi出版级输出 · PDF/TIFF/SVG全支持 · 渲染看门狗+中文诊断**
 > 纯本地运行 · 数据不出本机 · Python一条命令搞定 · 内置校验+验证门禁
 
 > ⚡ **三条最常用边界**：投稿 PDF 加 `--verify`（仅 PDF 生效）；`--journal` 会锁定图宽（`--width` 被忽略，`--height` 有效）；cluster_heatmap >3000 行自动降采样到 2000 行。
@@ -80,7 +80,7 @@ python3 scripts/gen_figure.py -t bar -d data.json -o fig --pub-ready
 | 特性 | 说明 |
 |------|------|
 | 📊 **42种图表** | 见下方「图表类型」全表；v8.2.0 加棒棒糖图 `lollipop`（排序数值展示：GO/KEGG 富集、特征重要性、发散对比），v5.6 加 Galbraith 径向图（Meta 异质性），v5.7 加 cif 竞争风险累计发生率（Aalen-Johansen+1−KM 高估对照） |
-| 🎨 **9套配色** | **Okabe-Ito色盲安全**（Nature Methods 金标准）、GLM 素雅莫兰迪、NEJM/Lancet/Science 期刊色板等 |
+| 🎨 **11套配色** | **默认 Atlas 编辑风**（OKLCH 亮度阶梯、色盲可辨）、**Okabe-Ito 色盲安全**（Nature Methods 金标准）、GLM 莫兰迪、NEJM/Lancet/Science 期刊色板等 |
 | 📐 **期刊预设** | `--journal nature/lancet/nejm/science/cma/cn-core`：官方栏宽、字号、字体族、600dpi 一键应用 |
 | 🧭 **上手向导** | `--wizard` 四问生成完整命令（非交互环境自动打印选图决策树） |
 | 🛡️ **数据校验** | 18种类型/别名全覆盖的结构校验；致命错误→exit 1 不落盘，警告→继续运行 |
@@ -134,7 +134,7 @@ python3 scripts/gen_figure.py --demo --cjk
 python3 scripts/gen_figure.py --explain bar
 # 0️⃣ Python 内调用引擎：见 references/python-api.md（subprocess 推荐；import 嵌入需自行 Agg）
 
-# 1️⃣ 柱状图（默认主题 = `glm-brand`：信号黄×深钢蓝，斜纹默认开启）
+# 1️⃣ 柱状图（默认主题 = `atlas`：钢蓝×玫瑰×深青，无斜纹；`--theme glm-brand` 可切品牌黄蓝斜纹风）
 色盲安全：`--theme okabe-ito`；另有 `glm` / `cool` / `nature` / `lancet` / `nejm` / `science` / `conservative`。
 python3 scripts/gen_figure.py -t bar -d data.json -o figure.png \
   --title "图2 主标题 / Subtitle" --ylabel "准确率 Accuracy (%)"
@@ -167,7 +167,7 @@ python3 scripts/gen_figure.py -t cluster_heatmap --data big.json --downsample 20
 
 ## 配色方案
 
-**默认 = `glm-brand`**（品牌视觉：信号黄×深钢蓝，斜纹默认开启）；单系列竖向 bar 另默认竞技场风格（冠军=最高柱+皇冠，负面指标用 `--arena off` 关闭，榜单图加 `--style sketch`）。投稿需色盲安全用 `--theme okabe-ito`（Nature Methods 金标准；
+**默认 = `atlas`**（编辑风：钢蓝/玫瑰/深青/赭金，OKLCH 亮度阶梯，无斜纹）；`--theme glm-brand` 切回品牌黄蓝斜纹风；单系列竖向 bar 另默认竞技场风格（冠军=最高柱+皇冠，负面指标用 `--arena off` 关闭，榜单图加 `--style sketch`）。投稿需色盲安全用 `--theme okabe-ito`（Nature Methods 金标准；
 红绿配色是常见退稿原因）。色板：`glm`/`okabe-ito`/`cool`（均色盲安全）+ `nature`/`lancet`/`nejm`/
 `science`/`conservative`/`classic`。`--style glm-hatch` 加黑色斜纹（打印友好）；`--style nature-clean`
 = 去顶右框线+无网格+无框图例；`--journal nejm|lancet|science|nature` 未显式 `--theme` 时自动联动。
@@ -258,7 +258,7 @@ python3 scripts/gen_figure.py -t cluster_heatmap --data big.json --downsample 20
 
 ## ♿ 无障碍 & Alt Text
 
-投稿需为图表提供 Alt Text（Springer Nature、NSF 等要求）。`--alt` 自动生成 `<输出>.alt.txt` 侧车；投稿场景建议 `--theme okabe-ito`（色盲安全；默认 glm-brand 亦为色盲安全轴色）。
+投稿需为图表提供 Alt Text（Springer Nature、NSF 等要求）。`--alt` 自动生成 `<输出>.alt.txt` 侧车；投稿场景建议 `--theme okabe-ito`（色盲安全；默认 atlas 亦按色盲可辨原则构建）。
 
 ## 数据输入
 

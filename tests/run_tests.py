@@ -492,14 +492,14 @@ class TestGenLegend(unittest.TestCase):
 # ── v2.0.1: theme system, style presets, demo/explain, setup_env ───────
 
 class TestV20001ThemeSystem(unittest.TestCase):
-    def test_default_theme_is_glm(self):
-        # v7.6 默认变更为 glm-brand（用户钦定品牌出图）；glm 降为显式主题，别名解析不变
-        self.assertEqual(gen_figure.resolve_theme(None), "glm-brand")
+    def test_default_theme_is_atlas(self):
+        # v8.3.5 默认变更为 atlas（OKLCH 亮度阶梯分类色板）；glm 系列保留为显式主题
+        self.assertEqual(gen_figure.resolve_theme(None), "atlas")
         self.assertEqual(gen_figure.resolve_theme("glm"), "glm")
 
     def test_classic_alias_kept(self):
-        # v7.7.1 起 default 别名跟随引擎默认（glm-brand）——别名表不得指回旧默认
-        self.assertEqual(gen_figure.resolve_theme("default"), "glm-brand")
+        # default 别名必须跟随引擎默认（v8.3.5 起=atlas）
+        self.assertEqual(gen_figure.resolve_theme("default"), "atlas")
         self.assertEqual(gen_figure.resolve_theme("classic"), "classic")
         self.assertIn("classic", gen_figure.THEMES)
 
@@ -671,20 +671,17 @@ class TestInvertedAxisTickPreservation(unittest.TestCase):
 # ── Heatmap default colormap regression ────────────────────────────────
 
 class TestHeatmapDefaultCmap(unittest.TestCase):
-    """Regression: kwargs.get("cmap", "RdBu_r") never applied its default
-    because main() always passes "cmap": args.cmap (None) — the key exists,
-    so .get() returned None and imshow fell through to matplotlib's default
-    viridis (yellow-green). The default must be RdBu_r unless overridden."""
+    """热图默认色带（v8.3.5 起）：发散=af_dusk、全正=af_fjord；显式 --cmap 优先。"""
 
-    def test_default_cmap_is_rdbu_r(self):
+    def test_default_cmap_is_af_dusk(self):
         fig, ax = plt.subplots(figsize=(8, 6))
         data = {"rows": ["A", "B"], "cols": ["A", "B"],
                 "matrix": [[1.0, -0.5], [-0.5, 1.0]]}
         kwargs = {"cmap": None}  # simulate main() always passing the key
         gen_figure.gen_heatmap(data, ax, gen_figure.THEMES["glm"], None, **kwargs)
         im = ax.images[0]
-        self.assertEqual(im.get_cmap().name, "RdBu_r",
-                         f"default cmap should be RdBu_r, got {im.get_cmap().name}")
+        self.assertEqual(im.get_cmap().name, "af_dusk",
+                         f"default cmap should be af_dusk, got {im.get_cmap().name}")
         plt.close(fig)
 
     def test_explicit_cmap_still_overrides(self):
@@ -697,28 +694,26 @@ class TestHeatmapDefaultCmap(unittest.TestCase):
         self.assertEqual(im.get_cmap().name, "YlOrRd")
         plt.close(fig)
 
-    def test_all_positive_data_uses_warm_cmap_not_rdbu(self):
-        """All-positive data must not render with RdBu_r — its white midpoint
-        makes low positive values look like a broken band (断层). The default
-        cmap switches to a warm sequential colormap for all-positive data."""
+    def test_all_positive_data_uses_sequential_cmap(self):
+        """全正数据 → 顺序色带 af_fjord（避免发散色带白中点造成断层）。"""
         fig, ax = plt.subplots(figsize=(8, 6))
         data = {"rows": ["A", "B"], "cols": ["A", "B"],
                 "matrix": [[1.0, 0.5], [0.5, 0.3]]}
         kwargs = {"cmap": None}  # default path
         gen_figure.gen_heatmap(data, ax, gen_figure.THEMES["glm"], None, **kwargs)
         im = ax.images[0]
-        self.assertEqual(im.get_cmap().name, "YlOrRd",
-                         f"all-positive default should be YlOrRd, got {im.get_cmap().name}")
+        self.assertEqual(im.get_cmap().name, "af_fjord",
+                         f"all-positive default should be af_fjord, got {im.get_cmap().name}")
         plt.close(fig)
 
-    def test_negative_data_keeps_diverging_rdbu(self):
+    def test_negative_data_keeps_diverging(self):
         fig, ax = plt.subplots(figsize=(8, 6))
         data = {"rows": ["A", "B"], "cols": ["A", "B"],
                 "matrix": [[1.0, -0.5], [-0.5, 1.0]]}
         kwargs = {"cmap": None}
         gen_figure.gen_heatmap(data, ax, gen_figure.THEMES["glm"], None, **kwargs)
         im = ax.images[0]
-        self.assertEqual(im.get_cmap().name, "RdBu_r")
+        self.assertEqual(im.get_cmap().name, "af_dusk")
         plt.close(fig)
 
 
@@ -2585,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.3.4", self.zh)
-        self.assertIn("version: 8.3.4", self.en)
+        self.assertIn("version: 8.3.5", self.zh)
+        self.assertIn("version: 8.3.5", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2706,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.3.4", self.zh)
-        self.assertIn("version: 8.3.4", self.en)
+        self.assertIn("version: 8.3.5", self.zh)
+        self.assertIn("version: 8.3.5", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2740,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.3.4", self.zh)
-        self.assertIn("version: 8.3.4", self.en)
+        self.assertIn("version: 8.3.5", self.zh)
+        self.assertIn("version: 8.3.5", self.en)
 
 
 
@@ -2808,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.3.4", zh)
+        self.assertIn("version: 8.3.5", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2981,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.4", t, name)
+            self.assertIn("version: 8.3.5", t, name)
 
 
 
@@ -3072,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.4", t, name)
+            self.assertIn("version: 8.3.5", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3193,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.4", t, name)
+            self.assertIn("version: 8.3.5", t, name)
 
 
 
@@ -3262,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.4", t, name)
+            self.assertIn("version: 8.3.5", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -7423,14 +7418,14 @@ class TestV70600(unittest.TestCase):
     def setUpClass(cls):
         cls.root = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
 
-    def test_default_theme_is_brand(self):
-        """resolve_theme(None)=glm-brand 机制锁（引擎默认承担品牌效果，不靠文档引导）。"""
+    def test_default_theme_is_atlas(self):
+        """resolve_theme(None)=atlas 机制锁（v8.3.5 起默认=Atlas 编辑风）。"""
         sys.path.insert(0, os.path.join(self.root, "scripts"))
         import gen_figure as _g
-        self.assertEqual(_g.resolve_theme(None), "glm-brand")
+        self.assertEqual(_g.resolve_theme(None), "atlas")
         src = io.open(os.path.join(self.root, "scripts", "gen_figure.py"),
                       encoding="utf-8").read()
-        self.assertIn('return "glm-brand"  # v7.6 默认', src)
+        self.assertIn('return "atlas"  # v8.3.5 默认', src)
 
     def test_brand_hatch_auto_and_render(self):
         """glm-brand 主题自动开斜纹（品牌斜纹=组成部分）+零参数真渲染 smoke。"""
@@ -7683,13 +7678,13 @@ class TestV70701(unittest.TestCase):
                          f"SKILL date {date} ≠ changelog {ver} 节日期 {m and m.group(1)}")
 
     def test_list_themes_single_default_marker(self):
-        """--list-themes 运行时输出恰一处「（默认）」且在 glm-brand 行（用户可见面终验）。"""
+        """--list-themes 运行时输出恰一处「（默认）」且在 atlas 行（用户可见面终验）。"""
         r = subprocess.run([sys.executable, GEN, "--list-themes"],
                            capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr[-300:])
         lines = [l for l in r.stdout.splitlines() if "（默认）" in l]
         self.assertEqual(len(lines), 1, f"「（默认）」标记 {len(lines)} 行: {lines}")
-        self.assertIn("glm-brand", lines[0])
+        self.assertIn("atlas", lines[0])
 
 
 class TestV70702(unittest.TestCase):
@@ -12111,6 +12106,87 @@ class TestV80304DocsDisclosure(unittest.TestCase):
         cg = io.open(os.path.join(root, "references", "case-gallery.md"),
                      encoding="utf-8").read()
         self.assertIn("百分制转换值", cg)
+
+
+class TestV80305PaletteEngine(unittest.TestCase):
+    """v8.3.5：配色引擎（OKLCH 色板/色带/默认主题/热图色带/--palette 热图注入）。"""
+
+    def test_oklch_math(self):
+        import af_palette as pf
+        L, C, H = pf.hex_to_oklch("#ff0000")
+        self.assertAlmostEqual(L, 0.628, places=2)
+        self.assertAlmostEqual(C, 0.258, places=2)
+        self.assertAlmostEqual(H, 29.23, places=1)
+        import random
+        rng = random.Random(7)
+        for _ in range(50):
+            h = "#%06x" % rng.randrange(1 << 24)
+            L, C, H = pf.hex_to_oklch(h)
+            self.assertEqual(pf.oklch_to_hex(L, C, H), h.lower())
+        self.assertEqual(pf.delta_e00("#2E5E8F", "#2E5E8F"), 0.0)
+
+    def test_atlas_palette_probe(self):
+        import af_palette as pf
+        pal = pf.PALETTES["atlas"]
+        self.assertEqual(len(pal), 8)
+        # 填充色板按 ΔE/色盲可辨判据；细线/点由 AF93 保存前自动压暗到 3:1
+        probs = pf.categorical_probe(pal, min_contrast=1.0, min_delta_e=9.0,
+                                     cvd=("deutan", "protan"))
+        self.assertEqual(probs, [], probs)
+        ls = sorted(pf.lstar(c) for c in pal)
+        self.assertGreaterEqual(min(b - a for a, b in zip(ls, ls[1:])), 5.0, ls)
+
+    def test_ramps_registered_and_monotonic(self):
+        import af_palette as pf
+        import matplotlib
+        pf.register_colormaps()
+        for name in ("af_fjord", "af_ember", "af_moss"):
+            self.assertIn(name, matplotlib.colormaps)
+            ls = [pf.lstar(c) for c in pf.cmap_colors(name, 9)]
+            mono = all(b >= a for a, b in zip(ls, ls[1:])) or all(
+                b <= a for a, b in zip(ls, ls[1:]))
+            self.assertTrue(mono, (name, ls))
+        d = [pf.lstar(c) for c in pf.cmap_colors("af_dusk", 9)]
+        self.assertLess(abs(d[0] - d[-1]), 4.0, d)
+
+    def test_default_theme_is_atlas_and_heatmap_defaults(self):
+        self.assertEqual(gen_figure.resolve_theme(None), "atlas")
+        self.assertEqual(gen_figure.THEMES["atlas"]["colors"],
+                         gen_figure.afpal.PALETTES["atlas"])
+        fig, ax = plt.subplots(figsize=(6, 4))
+        try:
+            gen_figure.gen_heatmap({"matrix": [[1.0, 0.5], [0.5, 0.3]]},
+                                   ax, gen_figure.THEMES["atlas"], None, cmap=None)
+            self.assertEqual(ax.images[0].get_cmap().name, "af_fjord")
+        finally:
+            plt.close(fig)
+        fig, ax = plt.subplots(figsize=(6, 4))
+        try:
+            gen_figure.gen_heatmap({"matrix": [[1.0, -0.5], [-0.5, 1.0]]},
+                                   ax, gen_figure.THEMES["atlas"], None, cmap=None)
+            self.assertEqual(ax.images[0].get_cmap().name, "af_dusk")
+        finally:
+            plt.close(fig)
+
+    def test_palette_injection_heatmap(self):
+        # v8.3.5 修复：--palette 此前对热图无效（help/limits 承诺跳票）
+        fig, ax = plt.subplots(figsize=(6, 4))
+        try:
+            gen_figure.gen_heatmap(
+                {"matrix": [[0.1, 0.5], [0.9, 0.3]]}, ax,
+                gen_figure.THEMES["atlas"], None, cmap=None,
+                palette=["#111111", "#999999", "#eeeeee"])
+            cm = ax.images[0].get_cmap()
+            self.assertNotIn(cm.name, ("af_fjord", "af_dusk", "YlOrRd", "RdBu_r"))
+            self.assertLess(sum(cm(0.0)[:3]), 0.3)       # 首色深
+            self.assertGreater(sum(cm(1.0)[:3]), 2.0)    # 末色浅
+        finally:
+            plt.close(fig)
+
+    def test_size_does_not_mutate_global_theme(self):
+        src = io.open(os.path.join(SCRIPT_DIR, "gen_figure.py"),
+                      encoding="utf-8").read()
+        self.assertIn("theme = dict(THEMES[theme_key])", src)
 
 
 if __name__ == "__main__":

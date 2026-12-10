@@ -1584,7 +1584,7 @@ def gen_cluster_heatmap(data, ax, theme, cjk_fp, **kwargs):
     cl2 = [col_labels[i] if i < len(col_labels) else f"列{i+1}" for i in col_order]
 
     ax._af_category_axis = True  # 行列标签是数据：豁免 fix_tick_overlaps 降级
-    cmap = kwargs.get("cmap") or "RdBu_r"
+    cmap = kwargs.get("cmap") or "af_dusk"
     vmin = kwargs.get("vmin", None) or float(M2.min())
     vmax = kwargs.get("vmax", None) or float(M2.max())
     if vmin == vmax:

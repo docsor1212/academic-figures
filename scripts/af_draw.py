@@ -584,7 +584,11 @@ def gen_heatmap(data, ax, theme, cjk_fp, **kwargs):
         matrix = np.array(matrix)
     row_labels = data.get("row_labels", data.get("y_labels", data.get("rows", data.get("labels", []))))
     col_labels = data.get("col_labels", data.get("x_labels", data.get("cols", list(data.get("series", {}).keys()))))
-    cmap = kwargs.get("cmap") or "RdBu_r"
+    cmap = kwargs.get("cmap") or "af_dusk"  # v8.3.5：默认发散色带（OKLCH，CVD 友好）
+    _pal_inject = kwargs.get("palette") if not kwargs.get("cmap") else None
+    if _pal_inject:  # v8.3.5：--palette 对热图真正生效（构建连续色阶）
+        from af_palette import palette_cmap
+        cmap = palette_cmap(_pal_inject)
     vmin = kwargs.get("vmin", None)
     vmax = kwargs.get("vmax", None)
     annot_fmt = kwargs.get("annot_format", "{:+.1f}")
@@ -598,8 +602,8 @@ def gen_heatmap(data, ax, theme, cjk_fp, **kwargs):
     # (YlOrRd) — RdBu_r's white midpoint makes low positive values look like
     # a "broken band" (断层). Diverging colormaps are only sensible when the
     # data actually spans negative values.
-    if cmap == "RdBu_r" and not has_neg and kwargs.get("cmap") is None:
-        cmap = "YlOrRd"
+    if cmap == "af_dusk" and not has_neg and kwargs.get("cmap") is None and not _pal_inject:
+        cmap = "af_fjord"  # 全正数据：冷调顺序色带
 
     if vmin is None or vmax is None:
         if has_neg:
@@ -619,7 +623,7 @@ def gen_heatmap(data, ax, theme, cjk_fp, **kwargs):
         vmax = float(matrix.max())
 
     # v7.9.1 AF40：定性色阶承载数值标度 → 提示（--discrete 才是正解）
-    _cmap_name = str(kwargs.get("cmap") or ("RdBu_r" if has_neg else "YlOrRd"))
+    _cmap_name = str(kwargs.get("cmap") or ("af_dusk" if has_neg else "af_fjord"))
     if _cmap_name.split("_r")[0] in _QUALITATIVE_CMAPS and not kwargs.get("discrete"):
         print(f"NOTICE: 定性色阶 {_cmap_name} 用于数值标度——colorbar 语义易误读；"
               f"有序离散数据请加 --discrete（阶梯映射+离散色标）", file=sys.stderr)

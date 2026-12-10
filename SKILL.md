@@ -9,7 +9,7 @@ description: >-
   PRISMA 2020 flow, funnel, Galbraith radial,
   Bland-Altman, PCA, venn 2-4 sets, upset (5+ sets), oncology waterfall
   (RECIST), raincloud, swimmer,
-  clustered heatmap, dual-axis), 9 themes (colorblind-safe
+  clustered heatmap, dual-axis), 11 themes (default Atlas editorial; colorblind-safe
   Okabe-Ito, NEJM/Lancet/Science), 9 journal presets, YAML
   pipeline, TIFF/PNG/PDF, Python API, --wizard,
   render watchdog, overlap gate, 600dpi. 100% local, data stays on machine. Use for — paper/submission figures, data files to
@@ -35,7 +35,7 @@ ZCode skill auto-discovery reads ONLY the frontmatter whitelist keys
 (name / description / when_to_use / license / metadata); a description over
 1024 chars is silently dropped (root cause of the v2.x discovery failure).
 Keys moved out of frontmatter (info preserved):
-  version: 8.3.4
+  version: 8.3.5
   date: 2026-12-10
   author: docsor1212
   metadata: {clawdbot: {emoji: "📊", category: visualization}}
@@ -94,7 +94,7 @@ python3 scripts/setup_env.py
 # 0️⃣ Three ways to get unstuck: wizard / interactive demo / per-type usage
 python3 scripts/gen_figure.py --wizard            # 4 questions -> a ready command
 python3 scripts/gen_figure.py --quick -d data.csv # v3.1 one-command figure: auto-pick + render
-python3 scripts/gen_figure.py -t line -d series.json -o fig.png --direct-label  # v3.4 label series at line ends (default under glm-brand/nature-clean)
+python3 scripts/gen_figure.py -t line -d series.json -o fig.png --direct-label  # v3.4 label series at line ends (default under atlas/glm-brand/nature-clean)
 python3 scripts/gen_figure.py --demo --cjk        # pick a type, renders sample data
 python3 scripts/gen_figure.py --explain bar       # one type's usage & limits
 # 0️⃣ Call from Python: see references/python-api.md (subprocess recommended;
@@ -172,7 +172,7 @@ pitfalls live in **`references/quickstart.md`** (standalone getting-started guid
 
 ## Color Themes
 
-**Default = `glm-brand`** (signal yellow x deep steel blue, brand hatch on by default). Single-series vertical bar also defaults to arena style (champion = max bar + crown); `--arena off` disables it; leaderboard look: add `--style sketch`.
+**Default = `atlas`** (editorial palette: steel blue / rose / deep teal / ochre, OKLCH lightness ladder, no hatching; `--theme glm-brand` switches back to the signal-yellow brand style). Single-series vertical bar also defaults to arena style (champion = max bar + crown); `--arena off` disables it; leaderboard look: add `--style sketch`.
 Colorblind-safe: `--theme okabe-ito`; also `glm` / `cool` / `nature` / `lancet` / `nejm` / `science` / `conservative`.
 (Nature Methods standard; red-green schemes are a top rejection reason). Palettes: `glm` /
 `okabe-ito` / `cool` (all colorblind-safe); `nature` `lancet` `nejm` `science` `conservative`
