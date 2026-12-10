@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.3.2（当前）** | 2026-12-10 | 热图有序离散批：--discrete 相邻档 ΔL* 自检（<22 告警、有序 1/2/3 恰为最佳）、--vmax 超数据上限时 colorbar 截到数据范围（AF97/AF98）；741 测试 |
+| **v8.3.3（当前）** | 2026-12-10 | 资产与版本卫生批：预览/示例 PNG 调色板优化（130 张 -64.5%，previews 2.8MB→0.98MB）、`scripts/version_audit.py` 版本对拍脚本（SKILL/SKILL_ZH/evals/头部/changelog/镜像 sha/预览预算）+测试锁（AF99）；743 测试 |
+| v8.3.2 | 2026-12-10 | 热图有序离散批：--discrete 相邻档 ΔL* 自检（<22 告警、有序 1/2/3 恰为最佳）、--vmax 超数据上限时 colorbar 截到数据范围（AF97/AF98）；741 测试 |
 | v8.3.1 | 2026-12-10 | 细元素对比度自适应（AF93/AF54/AF42）：线/散点/误差棒/图例手柄按白底 WCAG≥3.0 且 L*≤55 自动等亮度压暗（保持色相），柱/块面积填充豁免；stderr 披露变换；120 模板预览随版重建；738 测试 |
 | v8.3.0 | 2026-12-10 | nomogram 结局标尺全程对齐 Total Points（AF92/AF26 P2）：标尺线段 0→tmax 与总积分尺同长（高积分区直尺可读）、刻度限定 points_at 有效域、越界 points_at 校验拦截；732 测试 |
 | v8.2.9 | 2026-12-10 | PRISMA 2020「其他方法」独立评估通道（`reports_assessed_other`/`studies_included_other`，官方双列形态+纳入框拆分明示）；venn 集合失衡 ≥2× 自动按面积比例（Euler）绘制（`equal_circles` 可关）；103/104 临床案例补 NA 完整病例口径图注；729 测试 |
@@ -101,6 +102,14 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.3.3 — 2026-12-10
+
+**资产与版本卫生批（AF99）**：
+
+- **资产压缩**：130 张预览/示例 PNG（mcp/af_engine/previews 120 张 + examples 10 张）统一 256 色调色板 + optimize 重编码，3.25MB→1.15MB（-64.5%），其中 previews 2.80MB→0.98MB；视觉抽检（火山/热图/流程）无可见劣化。
+- **版本对拍脚本化**：新增 `scripts/version_audit.py`——单一 registry=SKILL.md metadata version，对拍 SKILL/SKILL_ZH、evals.json skill_version、gen_figure.py 文件头、changelog 当前标记、mcp/af_engine 三文件镜像 sha、previews 体积预算（1.6MB）；问题列表非空 exit 1。
+- 测试：新增 `TestV80303AssetHygiene`（2 项：对拍零问题、previews 120 张且 ≤1.6MB）；**743 测试**。
+
 ## 8.3.2 — 2026-12-10
 
 **热图有序离散批（AF97/AF98）**：
@@ -121,13 +130,3 @@
 - **AF93b 多色保序**（R6 实锤灰度不可分）：超标色不再统一压到 L*55，而按原始 L* 在 [25,55] 内等比落位（保留色间亮度差；例：yellow 55 / sage 34 / blue 39）。
 - **AF96 数值 labels 刻度错位**（R6 顺带实锤）：折线 labels 为数值（年份等）时 x=真实值而刻度却设 range(len)——x 轴显示 0..n-1、末点无标签；改刻度=真实 x、标签=数值字符串。
 - 测试：`TestV80301ContrastStroke` 6 项（阈值/幂等、面积豁免+线变换、CLI 披露、多色保序、图例/colorbar 回归、数值刻度）；**738 测试**。
-
-## 8.3.0 — 2026-12-10
-
-**nomogram 结局标尺根治（AF92 = AF26 P2 收口）**：
-
-- **结局尺全程对齐**：结局概率标尺线段改为与 Total Points 同起止（0→total_points_max 全程），高积分区的直尺连续可读；此前线段只画到 points_at 最小/最大值，直尺在中途断开。
-- **刻度限定有效域**：结局尺刻度仅在 points_at 覆盖区间内绘制，超出模型拟合范围的区域保留标尺线但无刻度（不虚造概率）；变量尺仍按自身 points_at 范围。
-- **校验拦截**：points_at 超出 total_points_max 全程时报 ERROR 并点名结局尺与越界值（防刻度画到尺外）。
-- **AF94 画布文字补全**（同版二轮评审 FAIL 根因）：nomogram 自管路径此前静默丢弃模板 `title`、`--title` 被 [ignored]——补 JSON title 与 `--title/--subtitle/--source` 自绘；行名/CJK 文本改打 `_af_keep_fp` 豁免全局 CJK 兜底（此前兜底 set_fontproperties 把已设字号重置成 10pt、与刻度 6.5pt 不同级，标题粗体亦被抹）；标题字号 8.5pt、行名与刻度同级 6.5pt。
-- 测试：新增 `TestV80300NomogramRuler`（3 项：全程对齐几何锁/越界拒绝/模板渲染文本层+标题双通道）；**732 测试**。

@@ -2584,8 +2584,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.3.2", self.zh)
-        self.assertIn("version: 8.3.2", self.en)
+        self.assertIn("version: 8.3.3", self.zh)
+        self.assertIn("version: 8.3.3", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2682,8 +2682,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.3.2", self.zh)
-        self.assertIn("version: 8.3.2", self.en)
+        self.assertIn("version: 8.3.3", self.zh)
+        self.assertIn("version: 8.3.3", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2716,8 +2716,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.3.2", self.zh)
-        self.assertIn("version: 8.3.2", self.en)
+        self.assertIn("version: 8.3.3", self.zh)
+        self.assertIn("version: 8.3.3", self.en)
 
 
 
@@ -2784,7 +2784,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.3.2", zh)
+        self.assertIn("version: 8.3.3", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2957,7 +2957,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.2", t, name)
+            self.assertIn("version: 8.3.3", t, name)
 
 
 
@@ -3048,7 +3048,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.2", t, name)
+            self.assertIn("version: 8.3.3", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3169,7 +3169,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.2", t, name)
+            self.assertIn("version: 8.3.3", t, name)
 
 
 
@@ -3238,7 +3238,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.2", t, name)
+            self.assertIn("version: 8.3.3", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -12028,6 +12028,25 @@ class TestV80302HeatmapDiscrete(unittest.TestCase):
         im2, err2 = self._heat(data, vmin=0, vmax=10)
         self.assertEqual(float(im2.norm.vmax), 10.0)
         self.assertNotIn("超出数据上限", err2)
+
+
+class TestV80303AssetHygiene(unittest.TestCase):
+    """v8.3.3：版本号对拍脚本 + 资产体积预算（AF99）。"""
+
+    def test_version_audit_clean(self):
+        sys.path.insert(0, SCRIPT_DIR)
+        import version_audit
+        ver, probs = version_audit.audit()
+        self.assertIsNotNone(ver)
+        self.assertEqual(probs, [], probs)
+
+    def test_previews_compressed_within_budget(self):
+        root = os.path.dirname(SCRIPT_DIR)
+        pv = os.path.join(root, "mcp", "af_engine", "previews")
+        files = [f for f in os.listdir(pv) if f.endswith(".png")]
+        self.assertEqual(len(files), 120)
+        total = sum(os.path.getsize(os.path.join(pv, f)) for f in files)
+        self.assertLessEqual(total, 1_600_000, f"previews 总字节 {total} 超预算")
 
 
 if __name__ == "__main__":
