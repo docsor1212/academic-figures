@@ -31,6 +31,7 @@ import tempfile
 import unittest
 
 import numpy as np
+from PIL import Image as _PILImage  # v8.3.3：压缩预览有效性校验
 
 import matplotlib
 matplotlib.use('Agg')
@@ -11466,7 +11467,11 @@ class TestV80206SecondVariants(unittest.TestCase):
         pngs = {os.path.basename(p)[:-4] for p in glob.glob(os.path.join(pv, "*.png"))}
         self.assertEqual(tpls, pngs, "previews 与 templates 集合不一致")
         for stem in self._NEW:
-            self.assertGreater(os.path.getsize(os.path.join(pv, stem + ".png")), 8000, stem)
+            # v8.3.3 资产压缩：256 色调色板重编码后单张可低于旧 8000B 阈值；
+            # 仍须为有效非空 PNG（>2000B 且可解码）
+            _f = os.path.join(pv, stem + ".png")
+            self.assertGreater(os.path.getsize(_f), 2000, stem)
+            _PILImage.open(_f).verify()
 
     def test_clinical_sets_real_ids(self):
         """103/104 venn/upset 的集合成员=真实患者行号（互恰：104 四集合与 103 双集合同源）。"""
