@@ -362,6 +362,8 @@ def gen_bar(data, ax, theme, cjk_fp, **kwargs):
         # v7.5 --arena 基准对比竞技场风格（单系列竖向 bar）：per-bar 异质填充循环
         # （灰实心/橙白斜线/蓝白点纹）+冠军柱实心深青绿+金色皇冠+数值高亮。
         arena = kwargs.get("arena")
+        if isinstance(arena, str) and arena.strip().lower() in ("on", "auto"):
+            arena = "auto"  # v8.3.6：--arena on 显式启用（atlas 默认关闭后的入口）
         if isinstance(arena, str) and arena.strip().lower() == "off":
             arena = None  # v7.7 --arena off 显式逃生门（负面指标最高=最差，自动皇冠失义）
         _auto_arena = False
@@ -410,7 +412,8 @@ def gen_bar(data, ax, theme, cjk_fp, **kwargs):
         # ②斜纹豁免——斜纹是"系列区分"工具，单系列铺满=噪声
         # ③图例抑制——单系列图例=系列名复读（label 不设，图例自然消失）
         _single_enh = (n_series == 1 and len(values) >= 3
-                       and not kwargs.get("alternate", False))
+                       and not kwargs.get("alternate", False)
+                       and theme.get("theme_key") != "atlas")  # v8.3.6：atlas 单序列全柱主色
         if arena and n_series == 1:
             pass  # --arena：bar_colors 已在上方 arena 块赋值（per-bar 循环+冠军）
         elif kwargs.get("alternate", False) and n_series == 1:
@@ -1605,8 +1608,8 @@ def gen_stacked_bar(data, ax, theme, cjk_fp, **kwargs):
         for j, (v, total) in enumerate(zip(vals, totals)):
             if total > 0 and v / total > 0.05:  # only label segments > 5%
                 ax.text(x[j], bottoms[j] + v / 2, (f'{v:g}' if float(v).is_integer() else f'{v:.1f}') if not percentage else f'{v/total*100:.1f}%',
-                        ha='center', va='center', fontsize=7, color='white', fontweight='bold',
-                        zorder=3)
+                        ha='center', va='center', fontsize=7,
+                        color=cell_text_color(c), fontweight='bold', zorder=3)  # v8.3.6：按段底色选黑白（明度阶梯浅段可读）
 
         bottoms += vals
 
@@ -3249,7 +3252,17 @@ def gen_flow(data, ax, theme, cjk_fp, **kwargs):
     # --palette 时 [0]/[-1] 同规则生效——任意注入板自动获得角色化雅致分配。
     _FLOW_SERIES = ["#336672", "#A7C4C6", "#BF8078"]
     theme = dict(theme)
-    theme["colors"] = kwargs.get("palette") or _FLOW_SERIES
+    if kwargs.get("palette"):
+        theme["colors"] = kwargs["palette"]
+    elif theme.get("theme_key") == "atlas":
+        # v8.3.6：默认主题下角色化分配——主链基色=主色，终点强调=次色(玫瑰)，
+        # 分支浅填充=浅色（sky）
+        _c = list(theme.get("colors") or _FLOW_SERIES)
+        if len(_c) < 6:  # 短色板保底：补足角色序，防索引越界
+            _c += [x for x in _FLOW_SERIES if x not in _c]
+        theme["colors"] = [_c[0], _c[5], _c[1]]
+    else:
+        theme["colors"] = _FLOW_SERIES
     layout = str(data.get("layout", "chain")).strip().lower()
     if layout not in ("chain", "layered", "snake", "swimlane"):
         raise ValueError("flow: layout 只支持 'chain' | 'layered' | 'snake' | 'swimlane'")
@@ -4023,7 +4036,8 @@ def gen_ridgeline(data, ax, theme, cjk_fp, **kwargs):
         d = (dens[k] / _pk * 0.92 * step) if _pk > 0 else np.zeros_like(grid)
         ax.fill_between(grid, base, base + d, facecolor=color, alpha=1.0,
                         edgecolor="none", zorder=z)
-        ax.plot(grid, base + d, color=color, lw=1.0, zorder=z + 0.01)
+        _ln_ridge, = ax.plot(grid, base + d, color=color, lw=1.0, zorder=z + 0.01)
+        _ln_ridge._af_keep_color = True  # v8.3.6：与填充同色，禁 AF93 压暗（否则浅排出现深描边）
         ax.plot([grid[0], grid[-1]], [base, base], color="#4A4A4A", lw=0.7,
                 alpha=0.65, zorder=z + 0.01)
     ax.set_yticks([bases[k] for k in names])
@@ -5559,7 +5573,7 @@ def format_suggest_line(idx, score, ctype, why):
 def suggest_arena_note(best):
     """v7.7 --suggest 附属提示（返回 str，空串=不打印）：bar 默认竞技场+sketch 榜单配方。"""
     if best in ("bar", "hbar"):
-        return ("[arena] bar 单系列默认竞技场风格（冠军=最高柱；负面指标请 --arena off）；"
+        return ("[arena] bar 榜单配方：--arena on --style sketch（atlas 默认不开竞技场；负面指标 --arena off）；"
                 "基准榜单场景推荐加 --style sketch 手绘风。")
     return ""
 

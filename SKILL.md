@@ -35,7 +35,7 @@ ZCode skill auto-discovery reads ONLY the frontmatter whitelist keys
 (name / description / when_to_use / license / metadata); a description over
 1024 chars is silently dropped (root cause of the v2.x discovery failure).
 Keys moved out of frontmatter (info preserved):
-  version: 8.3.5
+  version: 8.3.6
   date: 2026-12-10
   author: docsor1212
   metadata: {clawdbot: {emoji: "📊", category: visualization}}
@@ -172,7 +172,7 @@ pitfalls live in **`references/quickstart.md`** (standalone getting-started guid
 
 ## Color Themes
 
-**Default = `atlas`** (editorial palette: steel blue / rose / deep teal / ochre, OKLCH lightness ladder, no hatching; `--theme glm-brand` switches back to the signal-yellow brand style). Single-series vertical bar also defaults to arena style (champion = max bar + crown); `--arena off` disables it; leaderboard look: add `--style sketch`.
+**Default = `atlas`** (editorial palette: steel blue / rose / deep teal / ochre, OKLCH lightness ladder, no hatching; family defaults: ordered charts use one hue's lightness ramp, single-series charts one accent color; `--theme glm-brand` switches back to the signal-yellow brand style). Single-series vertical bars are plain editorial by default; `--arena on` adds the leaderboard style (champion = max bar + crown); `--style sketch` for a hand-drawn look.
 Colorblind-safe: `--theme okabe-ito`; also `glm` / `cool` / `nature` / `lancet` / `nejm` / `science` / `conservative`.
 (Nature Methods standard; red-green schemes are a top rejection reason). Palettes: `glm` /
 `okabe-ito` / `cool` (all colorblind-safe); `nature` `lancet` `nejm` `science` `conservative`
@@ -265,7 +265,7 @@ High-frequency flags (full cheatsheet: `references/cheatsheet.md`):
 |------|-------------|
 | `--journal` / `--column` | Journal presets / column layout (⚠ locks width, see above) |
 | `--stats auto\|multi\|cox\|bootstrap` | Significance brackets on box/violin/raincloud / Cox forest; `cox` × `-t subgroup` = one-command subgroup analysis (v5.8: `--subgroup-vars`/`--treatment`/`--cut`) |
-| `--arena [name\|off]` | Benchmark-arena style, DEFAULT ON for single-series vertical bar (v7.7): per-bar fill cycle, champion (max bar) in teal with golden crown + bold value; negative metrics (highest = worst): `--arena off`; `--arena "Name"` pins by label; leaderboard look: add `--style sketch` |
+| `--arena [on\|name\|off]` | Benchmark-arena style for single-series vertical bar: OFF by default under the `atlas` theme (v8.3.6, clean editorial bars), still default-ON for other themes (v7.7); `--arena on` enables per-bar fill cycle with champion (max bar) in teal + golden crown + bold value; negative metrics: `--arena off`; `--arena "Name"` pins by label; leaderboard look: `--arena on --style sketch` |
 | `--order "C,A,B" \| auto` | Reorder categories (bar/box/violin/line; explicit list must cover all labels; auto = descending by value/median) |
 | `--normalize baseline\|pct100` | Normalize: divide by control mean (control = 1) / first point = 100 (bar family/line; error bars rescaled) |
 | `--doctor` | Pre-render parameter/environment check report (omit -o for check-only, exit 1 = findings) |

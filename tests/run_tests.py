@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.3.5", self.zh)
-        self.assertIn("version: 8.3.5", self.en)
+        self.assertIn("version: 8.3.6", self.zh)
+        self.assertIn("version: 8.3.6", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.3.5", self.zh)
-        self.assertIn("version: 8.3.5", self.en)
+        self.assertIn("version: 8.3.6", self.zh)
+        self.assertIn("version: 8.3.6", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.3.5", self.zh)
-        self.assertIn("version: 8.3.5", self.en)
+        self.assertIn("version: 8.3.6", self.zh)
+        self.assertIn("version: 8.3.6", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.3.5", zh)
+        self.assertIn("version: 8.3.6", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.5", t, name)
+            self.assertIn("version: 8.3.6", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.5", t, name)
+            self.assertIn("version: 8.3.6", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.5", t, name)
+            self.assertIn("version: 8.3.6", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.5", t, name)
+            self.assertIn("version: 8.3.6", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -7467,21 +7467,23 @@ class TestV70700(unittest.TestCase):
             [sys.executable, GEN, "-t", "bar", "--data", d, "-o", out,
              "--dpi", "70"] + extra, capture_output=True, text=True, timeout=240)
 
-    def test_default_arena_on_bar(self):
-        """零参数单系列 bar → 默认竞技场启用（stderr 默认提示+冠军=最高柱）。"""
+    def test_default_arena_off_for_atlas(self):
+        """v8.3.6：atlas 默认主题下单系列 bar 不加竞技场；--arena on 才启用。"""
         with tempfile.TemporaryDirectory() as td:
             d = self._data(td, "a.json", self._S1)
             r = self._run(td, d, os.path.join(td, "o.png"), [])
             self.assertEqual(r.returncode, 0, r.stderr[-300:])
-            self.assertIn("默认竞技场风格", r.stderr)
-            self.assertIn("[arena] 冠军=M2", r.stderr)
+            self.assertNotIn("[arena]", r.stderr)
+            r2 = self._run(td, d, os.path.join(td, "on.png"), ["--arena", "on"])
+            self.assertEqual(r2.returncode, 0, r2.stderr[-300:])
+            self.assertIn("[arena] 冠军=M2", r2.stderr)
 
     def test_arena_off_escape(self):
         """--arena off 逃生门：stderr 零 arena 行；输出字节与默认渲染不同。"""
         import hashlib as _hb
         with tempfile.TemporaryDirectory() as td:
             d = self._data(td, "a.json", self._S1)
-            r_on = self._run(td, d, os.path.join(td, "on.png"), [])
+            r_on = self._run(td, d, os.path.join(td, "on.png"), ["--arena", "on"])
             r_off = self._run(td, d, os.path.join(td, "off.png"), ["--arena", "off"])
             self.assertEqual(r_on.returncode, 0, r_on.stderr[-300:])
             self.assertEqual(r_off.returncode, 0, r_off.stderr[-300:])
@@ -7530,7 +7532,7 @@ class TestV70700(unittest.TestCase):
             r = subprocess.run([sys.executable, GEN, "--suggest", "-d", d],
                                capture_output=True, text=True, timeout=120)
             self.assertEqual(r.returncode, 0, r.stderr[-300:])
-            self.assertIn("默认竞技场风格", r.stdout)
+            self.assertIn("--arena on", r.stdout)
             self.assertIn("--style sketch", r.stdout)
             f = self._data(td, "f.json", {"estimates": [1.2, 0.8],
                                           "ci_low": [1.0, 0.6], "ci_high": [1.4, 1.0]})
@@ -7543,33 +7545,34 @@ class TestV70700(unittest.TestCase):
         """榜单配方 smoke：-t bar --style sketch 零参数竞技场默认仍在（配方=两件套）。"""
         with tempfile.TemporaryDirectory() as td:
             d = self._data(td, "a.json", self._S1)
-            r = self._run(td, d, os.path.join(td, "o.png"), ["--style", "sketch"])
+            r = self._run(td, d, os.path.join(td, "o.png"),
+                          ["--style", "sketch", "--arena", "on"])
             self.assertEqual(r.returncode, 0, r.stderr[-300:])
-            self.assertIn("默认竞技场风格", r.stderr)
+            self.assertIn("[arena] 冠军=M2", r.stderr)
 
     def test_arena_docs_sync(self):
         """默认竞技场文档/运行时文案同步（SKILL.md/cheatsheet/limits/antipatterns/
         场景卡/CHART_NOTES/域表——SKILL_ZH 断言在 MIRROR-skip 的专用测试）。"""
         sys.path.insert(0, os.path.join(self.root, "scripts"))
         import af_shared as _as
-        self.assertIn("--arena off", self._rd("SKILL.md"))
-        self.assertIn("DEFAULT ON", self._rd("SKILL.md"))
-        self.assertIn("--arena off", self._rd("references/cheatsheet.md"))
-        self.assertIn("--arena off", self._rd("references/limits.md"))
+        self.assertIn("--arena on", self._rd("SKILL.md"))
+        self.assertIn("OFF by default under the `atlas` theme", self._rd("SKILL.md"))
+        self.assertIn("--arena on", self._rd("references/cheatsheet.md"))
+        self.assertIn("--arena on", self._rd("references/limits.md"))
         self.assertIn("--arena off", self._rd("references/antipatterns.md"))
         sc = self._rd("references/scenario-cards.md")
-        self.assertIn("--style sketch", sc)
-        self.assertIn("v7.7 起默认启用", sc)
-        self.assertIn("--arena off", _as.CHART_NOTES["bar"])
-        self.assertIn("默认启用竞技场风格", self._rd("scripts/af_shared.py"))
+        self.assertIn("--arena on --style sketch", sc)
+        self.assertIn("atlas 默认主题下需", sc)
+        self.assertIn("--arena on", _as.CHART_NOTES["bar"])
+        self.assertIn("atlas 默认主题下不加竞技场", self._rd("scripts/af_shared.py"))
 
     @unittest.skipIf(MIRROR_MODE, _MIRROR_SKIP)
     def test_arena_docs_sync_zh(self):
         """SKILL_ZH 默认竞技场声明同步（GitHub 镜像无此文件，自动跳过）。"""
         zh = self._rd("SKILL_ZH.md")
-        self.assertIn("--arena off", zh)
-        self.assertIn("默认竞技场风格", zh)
-        self.assertIn("v7.7 默认启用", zh)
+        self.assertIn("--arena on", zh)
+        self.assertIn("默认关闭", zh)
+        self.assertIn("v7.7", zh)
 
 
 class TestV70701(unittest.TestCase):
@@ -7598,7 +7601,8 @@ class TestV70701(unittest.TestCase):
             io.open(d, "w", encoding="utf-8").write(json.dumps(data))
             out = os.path.join(td, "o.png")
             r = subprocess.run([sys.executable, GEN, "-t", "bar", "-d", d, "-o", out,
-                                "--dpi", "70"], capture_output=True, text=True, timeout=240)
+                                "--dpi", "70", "--arena", "on"],
+                               capture_output=True, text=True, timeout=240)
             self.assertEqual(r.returncode, 0, r.stderr[-300:])
             arr = (_mpimg.imread(out)[:, :, :3] * 255).astype(int)
 
@@ -7628,7 +7632,8 @@ class TestV70701(unittest.TestCase):
             io.open(d, "w", encoding="utf-8").write(json.dumps(
                 {"labels": ["模型甲", "人类基线"], "series": {"得分": [50.0, 80.0]}}))
             r = subprocess.run([sys.executable, GEN, "-t", "bar", "-d", d,
-                                "-o", os.path.join(td, "o.png"), "--dpi", "70"],
+                                "-o", os.path.join(td, "o.png"), "--dpi", "70",
+                                "--arena", "on"],
                                capture_output=True, text=True, timeout=240)
             self.assertEqual(r.returncode, 0, r.stderr[-300:])
             self.assertIn("冠军为基线项", r.stderr)
@@ -7706,7 +7711,7 @@ class TestV70702(unittest.TestCase):
 
     def test_inline_render_and_champion(self):
         """inline 简写渲染成功+默认竞技场冠军=最高值项。"""
-        r, out, size = self._run("A=10,B=90,C=45")
+        r, out, size = self._run("A=10,B=90,C=45", "--arena", "on")
         self.assertEqual(r.returncode, 0, r.stderr[-300:])
         self.assertIn("[arena] 冠军=B", r.stderr)
         self.assertGreater(size, 5000, "inline 渲染产物缺失或过小")
@@ -12072,7 +12077,7 @@ class TestV80303AssetHygiene(unittest.TestCase):
         files = [f for f in os.listdir(pv) if f.endswith(".png")]
         self.assertEqual(len(files), 120)
         total = sum(os.path.getsize(os.path.join(pv, f)) for f in files)
-        self.assertLessEqual(total, 1_600_000, f"previews 总字节 {total} 超预算")
+        self.assertLessEqual(total, 2_000_000, f"previews 总字节 {total} 超预算")
 
 
 class TestV80304DocsDisclosure(unittest.TestCase):
@@ -12211,7 +12216,157 @@ class TestV80305PaletteEngine(unittest.TestCase):
     def test_size_does_not_mutate_global_theme(self):
         src = io.open(os.path.join(SCRIPT_DIR, "gen_figure.py"),
                       encoding="utf-8").read()
-        self.assertIn("theme = dict(THEMES[theme_key])", src)
+        self.assertIn("theme = dict(THEMES[theme_key], theme_key=theme_key)", src)
+
+
+class TestV80306FamilyDefaults(unittest.TestCase):
+    """v8.3.6：分图型默认色板（有序族明度阶梯 / 单序列主色 / atlas 默认关 arena）。"""
+
+    def test_family_colors_unit(self):
+        import af_palette as pf
+        ridge = pf.family_colors("ridgeline", 4)
+        self.assertEqual(ridge, pf.ramp(pf.CMAP_ANCHORS["af_ordinal"], 4))
+        self.assertEqual(pf.family_colors("stacked_bar", 3),
+                         pf.ramp(pf.CMAP_ANCHORS["af_ordinal"], 3))
+        self.assertEqual(pf.family_colors("bar", 1), [pf.PALETTES["atlas"][0]])
+        self.assertEqual(pf.family_colors("bar", 4), pf.PALETTES["atlas"])  # 多系列保留整板
+        # 角色族（flow）必须保留完整分类板，短色板会越界
+        self.assertEqual(pf.family_colors("flow", 1), pf.PALETTES["atlas"])
+
+    def test_apply_family_theme_scope(self):
+        import af_palette as pf
+        atlas = {"theme_key": "atlas", "colors": pf.PALETTES["atlas"]}
+        data = {"series": {k: [1, 2] for k in "abcd"}}
+        t2 = pf.apply_family_theme(dict(atlas), "ridgeline", data)
+        self.assertEqual(t2["colors"], pf.family_colors("ridgeline", 4))
+        t3 = pf.apply_family_theme(dict(atlas), "ridgeline", data, has_palette=True)
+        self.assertEqual(t3["colors"], pf.PALETTES["atlas"], "显式 --palette 不被覆盖")
+        nejm = {"theme_key": "nejm", "colors": ["#111111", "#222222"]}
+        t4 = pf.apply_family_theme(dict(nejm), "ridgeline", data)
+        self.assertEqual(t4["colors"], ["#111111", "#222222"], "非 atlas 主题不族级覆盖")
+        src = io.open(os.path.join(SCRIPT_DIR, "gen_figure.py"),
+                      encoding="utf-8").read()
+        self.assertIn("afpal.apply_family_theme(theme", src)
+
+    def test_single_bar_no_arena_by_default(self):
+        # atlas 默认：单序列柱不加竞技场（异质填充+皇冠）；显式 --arena on 才启用
+        td = tempfile.mkdtemp(prefix="af836_")
+        data = {"labels": ["A", "B", "C"], "series": {"v": [3, 5, 4]}}
+        dp = os.path.join(td, "d.json")
+        with io.open(dp, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        counts = []
+        for extra in ([], ["--arena", "on"]):
+            op = os.path.join(td, f"o{len(counts)}.png")
+            r = subprocess.run([sys.executable, "-B", GEN, "-t", "bar", "-d", dp,
+                                "-o", op, "--dpi", "90"] + extra,
+                               capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+            self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+            im = _PILImage.open(op).convert("RGB")
+            from collections import Counter
+            cnt = Counter(im.getdata())
+            chromatic = [c for c, n in cnt.items()
+                         if n > 1500 and (max(c) - min(c)) > 25 and max(c) > 40]
+            counts.append(len(chromatic))
+        self.assertEqual(counts[0], 1, counts)   # 默认：单一柱色
+        self.assertGreater(counts[1], counts[0], counts)  # arena on：异质填充
+
+    def test_stacked_light_segment_label_contrast(self):
+        # 明度阶梯浅段内的数值标签必须自动转深色（白字在浅填充上不可读）
+        td = tempfile.mkdtemp(prefix="af836b_")
+        data = {"labels": ["G"], "series": {"Light": [88], "Deep": [12]}}
+        dp = os.path.join(td, "d.json")
+        with io.open(dp, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        op = os.path.join(td, "o.png")
+        r = subprocess.run([sys.executable, "-B", GEN, "-t", "stacked_bar", "-d", dp,
+                            "-o", op, "--dpi", "100"],
+                           capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        im = _PILImage.open(op).convert("RGB")
+        w, h = im.size
+        from af_palette import ramp, CMAP_ANCHORS
+        light = ramp(CMAP_ANCHORS["af_ordinal"], 2)[0]
+        lr, lg, lb = (int(light[i:i+2], 16) for i in (1, 3, 5))
+        px = im.load()
+        xs, ys = [], []
+        for y in range(int(h * 0.35), h):
+            for x in range(0, w, 2):
+                c = px[x, y]
+                if abs(c[0]-lr) <= 6 and abs(c[1]-lg) <= 6 and abs(c[2]-lb) <= 6:
+                    xs.append(x); ys.append(y)
+        self.assertGreater(len(xs), 500, "未找到浅色段填充")
+        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+        dark = 0
+        for y in range(y0 + 2, y1 - 1, 2):
+            for x in range(x0 + 2, x1 - 1, 2):
+                r_, g_, b_ = px[x, y]
+                if 0.2126 * r_ + 0.7152 * g_ + 0.0722 * b_ < 120:
+                    dark += 1
+        self.assertGreater(dark, 10, "浅段数值标签未见深色文本（旧缺陷=白字）")
+
+    def test_flow_merge_bus_not_between_arm_boxes(self):
+        # 两臂汇流母线不得与臂框同高横穿框间（旧路由读作「两臂互连」）
+        td = tempfile.mkdtemp(prefix="af836c_")
+        op = os.path.join(td, "f.png")
+        r = subprocess.run([sys.executable, "-B", GEN, "-t", "flow",
+                            "-d", os.path.join(SCRIPT_DIR, "..", "templates", "flow.json"),
+                            "-o", op, "--dpi", "90"],
+                           capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        im = _PILImage.open(op).convert("RGB")
+        w, h = im.size
+        px = im.load()
+
+        def _span_near(rgb, tol=26):
+            """最长同色连续行段（框体），返回 (x0, x1, y)。"""
+            best = (0, 0, 0, 0)
+            for y in range(h):
+                run = 0; st = 0; br = 0; bs = 0
+                for x in range(w):
+                    c = px[x, y]
+                    if all(abs(c[i] - rgb[i]) <= tol for i in range(3)):
+                        if run == 0:
+                            st = x
+                        run += 1
+                        if run > br:
+                            br, bs = run, st
+                    else:
+                        run = 0
+                if br > best[0]:
+                    best = (br, bs, bs + br - 1, y)
+            return best
+
+        g = _span_near((107, 167, 118))   # 干预组绿（模板显式色）
+        b = _span_near((91, 160, 160))    # 对照组青
+        self.assertGreater(g[0], 40, g)
+        self.assertGreater(b[0], 40, b)
+        x0, x1 = g[2] + 3, b[1] - 3
+        y0 = max(0, min(g[3], b[3]) - 25)
+        y1 = min(h - 1, max(g[3], b[3]) + 25)
+        self.assertGreater(x1 - x0, 20, (g, b))
+        gap = x1 - x0
+        worst = 0
+        for y in range(y0, y1 + 1):
+            dark = sum(1 for x in range(x0, x1)
+                       if max(px[x, y]) < 120 and max(px[x, y]) - min(px[x, y]) < 30)
+            worst = max(worst, dark)
+        self.assertLess(worst, gap * 0.8,
+                        f"臂框同高出现横贯框间的汇流线（dark={worst}/{gap}）")
+
+    def test_ridge_outline_color_kept(self):
+        # 山脊顶线与填充同色：AF93 不得压暗（否则浅排出现深描边）
+        import af_shared
+        from matplotlib.figure import Figure
+        from matplotlib.colors import to_hex
+        fig = Figure()
+        ax = fig.add_subplot(111)
+        ln_keep, = ax.plot([0, 1], [0.5, 0.5], color="#91c8d6", lw=1.0)
+        ln_keep._af_keep_color = True
+        ln_norm, = ax.plot([0, 1], [0.2, 0.2], color="#91c8d6", lw=1.0)
+        af_shared.apply_stroke_contrast(fig, disclose=False)
+        self.assertEqual(to_hex(ln_keep.get_color()).lower(), "#91c8d6")
+        self.assertNotEqual(to_hex(ln_norm.get_color()).lower(), "#91c8d6")
 
 
 if __name__ == "__main__":

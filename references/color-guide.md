@@ -31,6 +31,17 @@
 | 黑白打印必保清晰 | `--hatch`（斜纹填充）或明度阶梯色板 | `--hatch` |
 | 团队品牌统一 | `glm-brand`（信号黄×深钢蓝，同系斜纹） | `--theme glm-brand` |
 
+### 分图型默认（v8.3.6；仅 `atlas` 默认主题且未显式 `--palette` 时生效）
+
+| 图型族 | 默认取色 | 理由 |
+|---|---|---|
+| 有序族（ridgeline / stacked\_bar） | `af_ordinal` 单一色相明度阶梯 | 层级本身是信息，深浅即序 |
+| 单序列（bar / hbar / line / lollipop） | atlas 主色一色到底 | 单序列多色=噪声；atlas 下不再自动高亮冠军柱 |
+| flow 流程 | 角色色：起点=主色、终点=浅蓝、中段=深青 | 角色稳定、跨图一致 |
+| 其余分类图 | atlas 分类板（>8 类自动切明度阶梯） | 色相分离、灰度可分 |
+
+显式 `--theme`、显式 `--palette`、模板自带色均原样尊重，不被族级默认覆盖。
+
 期刊尺寸预设（9 种：nature/lancet/science/cell/nejm/jama/ieee/cma/cn-core）只锁**尺寸与字号**，配色仍由 `--theme` 决定，二者可组合：`--journal nejm --theme nejm`。
 
 ## 三、内置色带库（OKLCH 生成，感知均匀）

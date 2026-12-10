@@ -6,13 +6,22 @@
 # Changelog / 版本历史（完整存档）
 
 > **何时读我**：查某个版本改了什么。Ctrl-F 版本号。
-> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.3.5、v8.3.4、v8.3.3。
+> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.3.6、v8.3.5、v8.3.4。
 > **回 INDEX**：SKILL.md「版本历史」。
 
 
 
 
 
+
+
+## 8.3.3 — 2026-12-10
+
+**资产与版本卫生批（AF99）**：
+
+- **资产压缩**：130 张预览/示例 PNG（mcp/af_engine/previews 120 张 + examples 10 张）统一 256 色调色板 + optimize 重编码，3.25MB→1.15MB（-64.5%），其中 previews 2.80MB→0.98MB；视觉抽检（火山/热图/流程）无可见劣化。
+- **版本对拍脚本化**：新增 `scripts/version_audit.py`——单一 registry=SKILL.md metadata version，对拍 SKILL/SKILL_ZH、evals.json skill_version、gen_figure.py 文件头、changelog 当前标记、mcp/af_engine 三文件镜像 sha、previews 体积预算（1.6MB）；问题列表非空 exit 1。
+- 测试：新增 `TestV80303AssetHygiene`（2 项：对拍零问题、previews 120 张且 ≤1.6MB）；**743 测试**。
 
 
 ## 8.3.2 — 2026-12-10
