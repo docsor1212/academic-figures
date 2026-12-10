@@ -2585,8 +2585,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.3.3", self.zh)
-        self.assertIn("version: 8.3.3", self.en)
+        self.assertIn("version: 8.3.4", self.zh)
+        self.assertIn("version: 8.3.4", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2649,12 +2649,17 @@ class TestV30000Docs(unittest.TestCase):
         cls.cs = io.open(cs_p, encoding="utf-8").read() if os.path.isfile(cs_p) else ""
 
     def test_category_column(self):
-        self.assertIn("| 类别 | 类型 | 命令 |", self.zh)
-        self.assertIn("| Category | Type | Command |", self.en)
+        # v8.3.4 渐进式披露：逐图型详表下沉 references/chart-types.md，主文档保留指针
+        ct = io.open(os.path.join(os.path.dirname(SCRIPT_DIR), "references",
+                                  "chart-types.md"), encoding="utf-8").read()
+        self.assertIn("| 类别 | 类型 | 命令 |", ct)
+        self.assertIn("| Category | Type | Command |", ct)
         for cat in ("统计推断", "生存分析", "系统综述"):
-            self.assertIn(cat, self.zh)
+            self.assertIn(cat, ct)
         for cat in ("Inference", "Survival", "Review"):
-            self.assertIn(cat, self.en)
+            self.assertIn(cat, ct)
+        self.assertIn("references/chart-types.md", self.zh)
+        self.assertIn("references/chart-types.md", self.en)
 
     def test_cheatsheet_complete(self):
         for kw in ("速查卡", "图型命令骨架", "全量参数速查", "退出码", "边界 Top 5", "--journal"):
@@ -2672,6 +2677,20 @@ class TestV30000Docs(unittest.TestCase):
         self.assertTrue(callable(gen_figure._run_wizard))
         self.assertTrue(callable(gen_figure._diagnose_exception))
 
+    def test_chart_types_table_moved(self):
+        root = os.path.dirname(SCRIPT_DIR)
+        ref = io.open(os.path.join(root, "references", "chart-types.md"),
+                      encoding="utf-8").read()
+        self.assertIn("| Category | Type | Command |", ref)
+        self.assertIn("| 类别 | 类型 | 命令 |", ref)
+        skill = io.open(os.path.join(root, "SKILL.md"), encoding="utf-8").read()
+        skill_zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
+        for doc in (skill, skill_zh):
+            self.assertIn("references/chart-types.md", doc)
+        # 主文档显著瘦身（原 ~33KB 压线 → 详表下沉后应 <30KB）
+        self.assertLess(len(skill.encode()), 30000)
+        self.assertLess(len(skill_zh.encode()), 30000)
+
     def test_medwiki_section(self):
         """v3.1：MedWiki 导流节（v3.8.0 起并入『相关工具』中性节：免责+负向触发行保留）。"""
         self.assertIn("docsor.cn", self.zh)
@@ -2683,8 +2702,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.3.3", self.zh)
-        self.assertIn("version: 8.3.3", self.en)
+        self.assertIn("version: 8.3.4", self.zh)
+        self.assertIn("version: 8.3.4", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2717,8 +2736,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.3.3", self.zh)
-        self.assertIn("version: 8.3.3", self.en)
+        self.assertIn("version: 8.3.4", self.zh)
+        self.assertIn("version: 8.3.4", self.en)
 
 
 
@@ -2785,7 +2804,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.3.3", zh)
+        self.assertIn("version: 8.3.4", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2958,7 +2977,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.3", t, name)
+            self.assertIn("version: 8.3.4", t, name)
 
 
 
@@ -3049,7 +3068,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.3", t, name)
+            self.assertIn("version: 8.3.4", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3170,7 +3189,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.3", t, name)
+            self.assertIn("version: 8.3.4", t, name)
 
 
 
@@ -3239,7 +3258,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.3", t, name)
+            self.assertIn("version: 8.3.4", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -12052,6 +12071,41 @@ class TestV80303AssetHygiene(unittest.TestCase):
         self.assertEqual(len(files), 120)
         total = sum(os.path.getsize(os.path.join(pv, f)) for f in files)
         self.assertLessEqual(total, 1_600_000, f"previews 总字节 {total} 超预算")
+
+
+class TestV80304DocsDisclosure(unittest.TestCase):
+    """v8.3.4：文档渐进披露（Chart Types 详表下沉）+ 105 图例外置 + 96 措辞统一。"""
+
+    def test_af100_template_legend_outside(self):
+        root = os.path.dirname(SCRIPT_DIR)
+        d = json.loads(io.open(os.path.join(root, "templates", "105-grouped-npk.json"),
+                               encoding="utf-8").read())
+        self.assertTrue(d.get("legend_outside"), "105 模板应外置图例")
+        from types import SimpleNamespace
+        a = SimpleNamespace(legend_loc=None, legend_outside=False)
+        gen_figure._apply_data_legend_args(
+            a, {"legend_loc": "Upper_Right", "legend_outside": True})
+        self.assertEqual(a.legend_loc, "upper right")
+        self.assertTrue(a.legend_outside)
+        b = SimpleNamespace(legend_loc="best", legend_outside=True)
+        gen_figure._apply_data_legend_args(
+            b, {"legend_loc": "lower left", "legend_outside": True})
+        self.assertEqual(b.legend_loc, "best", "CLI 显式值优先")
+        c = SimpleNamespace(legend_loc=None, legend_outside=False)
+        gen_figure._apply_data_legend_args(c, {"labels": ["a"]})
+        self.assertIsNone(c.legend_loc)
+        self.assertFalse(c.legend_outside)
+
+    def test_96_percent_wording_unified(self):
+        root = os.path.dirname(SCRIPT_DIR)
+        d = json.loads(io.open(os.path.join(root, "templates", "96-box-attitude.json"),
+                               encoding="utf-8").read())
+        self.assertIn("百分制", d["_note"])
+        self.assertNotIn("百分位", d["_insight"])
+        self.assertIn("百分制转换值", d["_insight"])
+        cg = io.open(os.path.join(root, "references", "case-gallery.md"),
+                     encoding="utf-8").read()
+        self.assertIn("百分制转换值", cg)
 
 
 if __name__ == "__main__":
