@@ -12899,6 +12899,133 @@ class TestV80403PaletteSpecApi(unittest.TestCase):
         self.assertIn("deutan", rep["cvd"])
 
 
+class TestV80404PipelineCards(unittest.TestCase):
+    """v8.4.4：CJK 探测缓存 / 预览流水线脚本 / 渲染剖析脚本。"""
+
+    def test_cjk_font_cached(self):
+        """load_cjk_font 两次调用返回同一 FontProperties（进程内缓存，MCP 多图提速）。"""
+        import importlib.util as _ilu
+        sp = _ilu.spec_from_file_location("af_shared_t80404",
+                                          os.path.join(SCRIPT_DIR, "af_shared.py"))
+        md = _ilu.module_from_spec(sp)
+        sys.path.insert(0, SCRIPT_DIR)
+        try:
+            sp.loader.exec_module(md)
+        finally:
+            sys.path.pop(0)
+        a = md.load_cjk_font()
+        b = md.load_cjk_font()
+        if a[0] is None:
+            self.skipTest("系统无 CJK 字体")
+        self.assertIs(a[0], b[0], "缓存未命中：两次返回不同 FontProperties")
+
+    def test_build_previews_parse_command(self):
+        """build_previews.parse_command：-t 解析与 -d/-o/--verify 剔除。"""
+        import importlib.util as _ilu
+        sp = _ilu.spec_from_file_location(
+            "af_build_previews", os.path.join(SCRIPT_DIR, "build_previews.py"))
+        md = _ilu.module_from_spec(sp)
+        sp.loader.exec_module(md)
+        ctype, extra = md.parse_command(
+            "python3 scripts/gen_figure.py -t bump -d templates/x.json -o y.pdf "
+            "--journal nejm --verify")
+        self.assertEqual(ctype, "bump")
+        self.assertEqual(extra, ["--journal", "nejm"])
+
+    def test_quantize_keeps_exact_colors(self):
+        """256 色保真量化：高频精确色必须仍在结果图中（否则回退原图）。"""
+        import importlib.util as _ilu
+        from PIL import Image as _Img
+        sp = _ilu.spec_from_file_location(
+            "af_build_previews_q", os.path.join(SCRIPT_DIR, "build_previews.py"))
+        md = _ilu.module_from_spec(sp)
+        sp.loader.exec_module(md)
+        td = tempfile.mkdtemp(prefix="af844q_")
+        src = os.path.join(td, "src.png")
+        dst = os.path.join(td, "dst.png")
+        im = _Img.new("RGB", (60, 40), (255, 255, 255))
+        for x in range(0, 20):
+            for y in range(0, 40):
+                im.putpixel((x, y), (10, 125, 90))
+        for x in range(20, 40):
+            for y in range(0, 40):
+                im.putpixel((x, y), (170, 85, 0))
+        im.save(src)
+        md.quantize_png(src, dst)
+        from collections import Counter
+        cnt = Counter(_Img.open(dst).convert("RGB").getdata())
+        self.assertGreater(cnt.get((10, 125, 90), 0), 0, "量化丢失品牌绿")
+        self.assertGreater(cnt.get((170, 85, 0), 0), 0, "量化丢失赭色")
+
+
+class TestV80404PaletteValidation(unittest.TestCase):
+    """v8.4.4：palette-file 加载期校验与提示补全。"""
+
+    def _gen(self, spec_txt, extra=None, ctype="bar"):
+        td = tempfile.mkdtemp(prefix="af844v_")
+        sp = os.path.join(td, "p.json")
+        with io.open(sp, "w", encoding="utf-8") as f:
+            f.write(spec_txt)
+        dp = os.path.join(td, "d.json")
+        with io.open(dp, "w", encoding="utf-8") as f:
+            json.dump({"labels": ["A", "B"], "series": {"S": [1, 2]}}, f)
+        return subprocess.run(
+            [sys.executable, "-B", GEN, "-t", ctype, "-d", dp,
+             "-o", os.path.join(td, "o.png"), "--dpi", "80",
+             "--palette-file", sp] + (extra or []),
+            capture_output=True, text=True, timeout=180, cwd=SCRIPT_DIR)
+
+    def test_non_dict_top_level_exit2(self):
+        r = self._gen("[1, 2]")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("顶层必须是 JSON 对象", r.stderr)
+
+    def test_invalid_colors_exit2(self):
+        r = self._gen('{"colors": ["red", "#123456"]}')
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("colors 必须是 #RRGGBB 列表", r.stderr)
+
+    def test_invalid_roles_exit2(self):
+        r = self._gen('{"roles": {"treatment": "not-a-color"}}')
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("roles 必须是", r.stderr)
+
+    def test_charts_alias_miss_notice(self):
+        r = self._gen('{"charts": {"line": ["#8b0000", "#551a8b"]}}')
+        self.assertEqual(r.returncode, 0, r.stderr[-200:])
+        self.assertIn("charts 无 bar 键", r.stderr)
+
+    def test_semantic_plus_cli_palette_ignored_notice(self):
+        r = self._gen('{"roles": {"treatment": "#0a7d5a"}}',
+                      extra=["--palette", "#111,#222", "--semantic", "on"])
+        self.assertEqual(r.returncode, 0, r.stderr[-200:])
+        self.assertIn("语义角色层（roles/--semantic）仅在默认 atlas 主题", r.stderr)
+
+
+class TestV80404GalleryCoverage(unittest.TestCase):
+    """v8.4.4：44/44 图型画廊覆盖与计数锁。"""
+
+    def test_all_44_chart_types_have_templates(self):
+        import glob as _glob
+        types = set()
+        files = _glob.glob(os.path.join(SCRIPT_DIR, "..", "templates", "*.json"))
+        self.assertEqual(len(files), 122, "模板数应为 122")
+        for f in files:
+            d = json.load(io.open(f, encoding="utf-8"))
+            types.add(d.get("_chart_type"))
+        self.assertEqual(len(types), 44, f"图型覆盖 {len(types)}/44")
+        self.assertIn("beeswarm", types)
+        self.assertIn("bump", types)
+
+    def test_gallery_header_matches_disk(self):
+        p = os.path.join(SCRIPT_DIR, "..", "references", "case-gallery.md")
+        s = io.open(p, encoding="utf-8").read()
+        self.assertIn("共 **122** 个案例", s)
+        self.assertIn("覆盖 44 种图型", s)
+        self.assertIn("106-beeswarm-toothgrowth", s)
+        self.assertIn("107-bump-chickweight-diets", s)
+
+
 if __name__ == "__main__":
     # v7.7.2 AF2（测试线差量方案）：--verbose 里程碑输出——全量 548 项 ~460s
     # 无阶段感（PP1 同源，横向共性①的 AF 侧落地）；默认行为不变（CI 兼容）。

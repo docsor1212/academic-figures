@@ -2489,7 +2489,7 @@ def gen_bump(data, ax, theme, cjk_fp, **kwargs):
                 markerfacecolor=c, markeredgecolor="white", markeredgewidth=1.0,
                 zorder=3, solid_capstyle="round")
         # 两端直标（避免图例）：左端右对齐、右端左对齐
-        ax.text(-0.12, arr[0], name, ha="right", va="center",
+        ax.text(-0.28, arr[0], name, ha="right", va="center",
                 fontsize=theme["font_size"] - 0.5, color=c, fontweight="bold",
                 fontproperties=cjk_fp if cjk_fp and _has_cjk(str(name)) else None)
         ax.text(len(arr) - 1 + 0.12, arr[-1], name, ha="left", va="center",
@@ -2501,7 +2501,7 @@ def gen_bump(data, ax, theme, cjk_fp, **kwargs):
     ax.set_yticks(range(1, int(rmax) + 1))
     ax.set_yticklabels([str(i) for i in range(1, int(rmax) + 1)], fontsize=theme["font_size"])
     ax.set_ylim(int(rmax) + 0.5, 0.5)     # 名次 1 在顶部
-    ax.set_xlim(-0.55, len(labels) - 0.45)
+    ax.set_xlim(-1.15, len(labels) - 0.45)     # 左净空容纳两端直标，避免压 y 刻度
     ax.set_ylabel(str(data.get("y_label", "") or ("名次" if cjk_fp else "Rank")),
                   fontsize=theme["font_size"],
                   fontproperties=cjk_fp if cjk_fp and _has_cjk(str(data.get("y_label", ""))) else None)

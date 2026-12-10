@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.4.3（当前）** | 2026-12-11 | 品牌/自定义配色 API：`--palette-file`（colors 基础板 + charts[type] 按图型 + roles 品牌角色 hex，优先级 CLI>charts>colors>主题）；`--export-palette` 导出色板+L*/对比/CVD 度量；角色层支持品牌色覆盖；显式 `--palette` 时整份文件让位（含 roles）；新增 `references/branding.md`；784 测试 |
+| **v8.4.4（当前）** | 2026-12-11 | 性能/包体/画廊收口：CJK 字体探测进程内缓存；`scripts/build_previews.py` 预览流水线（100dpi/256 色保真量化/2.0MB 预算闸/--check）；`scripts/profile_render.py` 渲染剖析；画廊 44/44 全覆盖（106 beeswarm ToothGrowth/107 bump ChickWeight）；palette-file 加载期校验（顶层/colors/charts/roles 非法 exit 2）与 charts 别名未命中提示；bump 左端标签净空；794 测试 |
+| v8.4.3 | 2026-12-11 | 品牌/自定义配色 API：`--palette-file`（colors 基础板 + charts[type] 按图型 + roles 品牌角色 hex，优先级 CLI>charts>colors>主题）；`--export-palette` 导出色板+L*/对比/CVD 度量；角色层支持品牌色覆盖；显式 `--palette` 时整份文件让位（含 roles）；新增 `references/branding.md`；784 测试 |
 | v8.4.2 | 2026-12-11 | 期刊预设 2026：新增 `preprint`（170mm/8pt）/`thesis`（150mm/10pt Times）/`poster`（841mm/24pt）三套；复核修正 NEJM 双栏 190→178mm（官方 7in 上限）；预设总数 9→12，A0 海报标题/边距/柱隙预设化，MCP/文档全链同步；780 测试 |
 | v8.4.1 | 2026-12-11 | 新图型批：第 43 号 `beeswarm` 蜂群散点（组内近邻水平错位+中位线，groups/sort/show_median）、第 44 号 `bump` 排名变迁（名次 1 顶部、两端直标，labels/ranks）；MCP/CHART_NOTES/demo/alt/--suggest 全链同步；776 测试 |
 | v8.4.0 | 2026-12-11 | 无障碍大版：`--a11y-report` 保存前审计图内文本对比（WCAG 4.5/3.0，近白字按深色填充标注豁免）、主题色板灰度最小 ΔL*、deutan/protan 色对；写 `<out>.a11y.json`+stderr 摘要；新增 `references/a11y-guide.md`；773 测试 |
@@ -112,6 +113,18 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.4.4 — 2026-12-11
+
+**性能、包体与画廊收口（十版冲刺 III 终版）**：
+
+- **CJK 字体探测缓存**：`load_cjk_font` 进程内缓存（同一 `FontProperties` 复用），MCP 常驻进程多图渲染不再重复 importlib/fc-match 扫描；无字体失败不缓存（保留重试）。
+- **预览流水线脚本化**：新增 `scripts/build_previews.py`——解析模板 `_command` 渲染 100dpi 预览，256 色 FASTOCTREE 量化并设**保真门**（原图 top-10 精确色必须仍在，否则回退无损 PNG），总预算闸 2.0MB（与 version_audit 同值），支持 `--check/--only`；替换此前散落在 /tmp 的一次性脚本。
+- **渲染剖析**：新增 `scripts/profile_render.py`——8 张代表图型逐张计时 + 冷启动导入计时，输出 JSON（本机基线：普通图 ~0.9-1.0s、composite ~2.1s、flow ~1.8s）。
+- **画廊 44/44 全覆盖**：新增第 121/122 套案例——`106-beeswarm-toothgrowth`（R datasets::ToothGrowth n=60 真实观测）与 `107-bump-chickweight-diets`（ChickWeight n=578 真实体重名次变迁）；case-gallery 覆盖计数改为按模板实际图型数生成。
+- **palette-file 加载期校验**：顶层非对象/`colors` 非 #RRGGBB 列表/`charts[type]` 非法/`roles` 非法 hex 一律 `exit 2` + ERROR（此前部分延后到渲染期 rc=3）；`charts` 有键但当前图型未命中时 stderr 提示可用键并说明回落 `colors`（别名场景不再静默）。
+- **提示补全**：`--semantic on` + 显式 `--palette` 现在会给 `[ignored] 语义角色层…` 提示（此前静默）；bump 左端直标左移 + xlim 左净空，避免压 y 刻度。
+- 测试：`TestV80404PipelineCards` 3 项、`TestV80404PaletteValidation` 5 项、`TestV80404GalleryCoverage` 2 项；**794 测试**。
+
 ## 8.4.3 — 2026-12-11
 
 **品牌与自定义配色 API**：
@@ -133,12 +146,3 @@
 - **复核修正**：NEJM 双栏宽 190→178mm（官方规定图宽 ≤7in=177.8mm，190 会越版）；其余 8 套按 2025–26 作者指南复核无改动（Nature 89/183·7pt、Science 55/120·7pt、Cell 85/176·8pt Arial、Lancet 85/183·8pt、JAMA 89/183·8pt、IEEE 89/181·8pt Times、CMA/CN-core 80/170）。
 - **全链**：`--journal` 选项自动来自 `scripts/journal/*.json`；SKILL 双语、color-guide、limits、cheatsheet、MCP 提交稿与 README 计数 9→12；`references/limitations` 口径同步。
 - 测试：`TestV80402JournalPresets2026` 4 项（12 套 schema/关键宽度、preprint/thesis/nejm PDF 页宽实测、poster 841×1189mm、poster 柱隙几何锁）；**780 测试**。
-
-## 8.4.1 — 2026-12-11
-
-**新图型批（44 canonical：+beeswarm / +bump）**：
-
-- **`beeswarm`（第 43 号）蜂群散点**：`groups={组名:[数值...]}`；组内点按数值排布，近邻按标记直径水平错位（交替 ± 步长）避免重叠，`show_median` 画中位横线（zorder 在点下），`sort=median|name|none`；小样本分布对比保留全部原始点（优于箱线/雨云的信息密度）。
-- **`bump`（第 44 号）排名变迁**：`labels=[期...]` + `ranks={系列:[名次...]}`（1=顶部，y 轴反向）；折线+圆点、首末两端直接标注系列名（不用图例）；线色先过白底对比门（stroke_safe），避免 AF93 只改线不改标签。
-- **全链同步**：EXTRA_GENERATORS/校验分发/`--explain`（CHART_NOTES 44 键）/`--demo`（EXTRA_DEMO_DATA）/−alt 文本/MCP `CHARTS`；SKILL 双语、README、chart-types、cheatsheet、quickstart/case-gallery 口径 42→44；模板保持 120 套（新图型走命令行/API）。
-- 测试：`TestV80401NewCharts` 3 项（蜂群近邻错位/排名轴反向与两端直标/CLI+注册表）；**776 测试**。

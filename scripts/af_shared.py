@@ -48,6 +48,7 @@ def has_cjk(text):
 
 # v7.9.0 AF3：CJK 探测脚本路径（与 af_shared 同目录；gen_figure 委托本模块加载）
 DETECT_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "detect_cjk_font.py")
+_CJK_CACHE = None  # v8.4.4：进程内缓存（MCP 常驻多图渲染免重复探测/扫描）
 
 
 def load_cjk_font(font_path=None):
@@ -57,6 +58,9 @@ def load_cjk_font(font_path=None):
     sys.executable 可能为空串，旧 subprocess 路径失败曾被 except 静默吞掉→rc=0 中文
     全豆腐块）；进程内失败再回退子进程（sys.executable 非空 → python3）。"""
     if font_path is None:
+        global _CJK_CACHE
+        if _CJK_CACHE is not None:
+            return _CJK_CACHE
         try:
             import importlib.util as _ilu
             _sp = _ilu.spec_from_file_location("af_detect_cjk", DETECT_SCRIPT)
@@ -81,7 +85,8 @@ def load_cjk_font(font_path=None):
         from matplotlib import font_manager as _fm
         _fm.fontManager.addfont(font_path)
         fp = _fm.FontProperties(fname=font_path)
-        return fp, fp.get_name()
+        _CJK_CACHE = (fp, fp.get_name())
+        return _CJK_CACHE
     return None, None
 
 
@@ -555,15 +560,40 @@ def apply_palette_spec(args, data, theme, pal):
         except Exception as e:
             print(f"ERROR: --palette-file 读取失败：{e}", file=_sys.stderr)
             raise SystemExit(2)
+        _re = __import__("re")
+        _hexok = lambda c: isinstance(c, str) and bool(_re.fullmatch(r"#[0-9a-fA-F]{6}", c))
+        if not isinstance(spec, dict):
+            print("ERROR: --palette-file 顶层必须是 JSON 对象", file=_sys.stderr)
+            raise SystemExit(2)
         charts = spec.get("charts") or {}
-        use = charts.get(getattr(args, "type", "")) or spec.get("colors")
+        if not isinstance(charts, dict):
+            print("ERROR: --palette-file 的 charts 必须是对象（{图型: [hex,...]}）", file=_sys.stderr)
+            raise SystemExit(2)
+        for _k, _v in charts.items():
+            if not isinstance(_v, list) or not _v or not all(_hexok(c) for c in _v):
+                print(f"ERROR: --palette-file 的 charts.{_k} 必须是 #RRGGBB 列表", file=_sys.stderr)
+                raise SystemExit(2)
+        _cols = spec.get("colors")
+        if _cols is not None and (not isinstance(_cols, list) or not _cols
+                                  or not all(_hexok(c) for c in _cols)):
+            print("ERROR: --palette-file 的 colors 必须是 #RRGGBB 列表", file=_sys.stderr)
+            raise SystemExit(2)
+        use = charts.get(getattr(args, "type", "")) or _cols
         if use and not cli_pal:
             pal = [str(c) for c in use]
             theme = dict(theme)
             theme["colors"] = pal
             print(f"[palette-file] {spec.get('name', _os.path.basename(path))}："
                   f"{getattr(args, 'type', '?')} 使用 {len(pal)} 色", file=_sys.stderr)
+        if charts and not cli_pal and getattr(args, "type", "") not in charts:
+            print(f"[palette-file] charts 无 {getattr(args, 'type', '?')} 键"
+                  f"（可用: {', '.join(sorted(charts))}），回落 colors", file=_sys.stderr)
         roles = spec.get("roles")
+        if roles is not None:
+            if not isinstance(roles, dict) or not all(
+                    isinstance(k, str) and _hexok(v) for k, v in roles.items()):
+                print("ERROR: --palette-file 的 roles 必须是 {角色: #RRGGBB}", file=_sys.stderr)
+                raise SystemExit(2)
         if isinstance(roles, dict) and roles and not cli_pal:
             theme = dict(theme)
             theme["role_overrides"] = {str(k): str(v) for k, v in roles.items()}
