@@ -531,6 +531,187 @@ def apply_font_choice(font):
     return fam, fell
 
 
+def audit_accessibility(fig, theme, args=None):
+    """v8.4.0：--a11y-report 可访问性报告（写 <out>.a11y.json + stderr 摘要）。
+
+    文本对比：渲染一次画布，按文本 bbox **外扩 3px 的外环**采样真实底色再算
+    WCAG（外环避开字形笔画；白底 4.5:1；≥18pt 或 ≥14pt 粗体 3:1）。
+    文本按 (内容, 颜色, 位置) 去重；画布外的幻影文本跳过。
+    色板：主题声明色板的全对灰度最小 ΔL* 与 CVD 最小 ΔE00（Machado-2009 模拟）；
+    `used_colors` 列本图数据层实际颜色（patch/collection/LineCollection + 图像
+    按格采样），热图另报 `cmap`。"""
+    if args is None or not getattr(args, "a11y_report", False):
+        return None
+    import json as _json
+    import os as _os
+    import sys as _sys
+    from matplotlib.text import Text as _Txt
+    from matplotlib.colors import to_hex
+    import numpy as _np
+    try:
+        import af_palette as _pf
+    except ImportError:
+        return None
+    arr = None
+    renderer = None
+    try:
+        fig.canvas.draw()
+        renderer = fig.canvas.get_renderer()
+        arr = _np.asarray(fig.canvas.buffer_rgba())[:, :, :3].astype(float) / 255.0
+    except Exception:
+        arr = None
+    fw, fh = (fig.get_size_inches() * fig.dpi) if renderer is not None else (0, 0)
+
+    def _sample_bg(tx):
+        if arr is None or renderer is None:
+            return None
+        try:
+            bb = tx.get_window_extent(renderer)
+        except Exception:
+            return None
+        h, w = arr.shape[0], arr.shape[1]
+        pts = []
+        pad = 3.0
+        for fx in (0.0, 0.25, 0.5, 0.75, 1.0):
+            for fy in (0.0, 0.5, 1.0):
+                px = int(bb.x0 - pad + (bb.x1 - bb.x0 + 2 * pad) * fx)
+                py = int(h - (bb.y0 - pad + (bb.y1 - bb.y0 + 2 * pad) * fy))
+                if 0 <= px < w and 0 <= py < h:
+                    patch = arr[max(0, py - 1):py + 2, max(0, px - 1):px + 2].reshape(-1, 3)
+                    pts.append(_np.median(patch, axis=0))
+        if not pts:
+            return None
+        med = _np.median(_np.array(pts), axis=0)
+        return "#%02x%02x%02x" % tuple(int(round(v * 255)) for v in med)
+
+    probs, texts, seen = [], [], set()
+    for ax in getattr(fig, "axes", []):
+        try:
+            _fc = ax.get_facecolor()
+            axbg = to_hex(_fc) if _fc[3] > 0.1 else "#ffffff"
+        except Exception:
+            axbg = "#ffffff"
+        for tx in ax.findobj(_Txt):
+            s = (tx.get_text() or "").strip()
+            if not s or not tx.get_visible():
+                continue   # 空文本 / 隐藏刻度（matplotlib 预置的不可见 label）
+            try:
+                bb = tx.get_window_extent(renderer) if renderer is not None else None
+            except Exception:
+                bb = None
+            if bb is not None and (bb.width <= 0.1 or bb.height <= 0.1):
+                continue   # 未渲染/零尺寸文本（matplotlib 内部占位）
+            if bb is not None and fw > 0 and (bb.x1 < 0 or bb.y1 < 0 or bb.x0 > fw or bb.y0 > fh):
+                continue   # 画布外幻影文本（被裁掉的刻度等）
+            key = (s, str(tx.get_color()), round((bb.x0 if bb else 0) / 4), round((bb.y0 if bb else 0) / 4))
+            if key in seen:
+                continue
+            seen.add(key)
+            try:
+                c = to_hex(tx.get_color())
+            except Exception:
+                continue
+            bg = _sample_bg(tx) or axbg
+            cr = _pf.contrast_ratio(c, bg)
+            fs = float(tx.get_fontsize())
+            _fw = tx.get_fontweight()
+            bold = str(_fw).lower() in ("bold", "heavy", "black")
+            if not bold and isinstance(_fw, (int, float)):
+                bold = _fw >= 600
+            need = 3.0 if (fs >= 18 or (fs >= 14 and bold)) else 4.5
+            rec = {"text": s[:40], "color": c, "bg": bg, "size": round(fs, 1),
+                   "contrast": round(cr, 2), "need": need,
+                   "x": round(bb.x0, 1) if bb else None, "y": round(bb.y0, 1) if bb else None}
+            if _pf._rel_lum(c) > 0.8:
+                rec["on_dark_fill"] = True
+            texts.append(rec)
+            if cr < need:
+                probs.append(f"文本 {s[:24]!r} 对比 {cr:.2f} < {need}（{c} on {bg}）")
+    pal_stats = {}
+    key = theme.get("theme_key") if isinstance(theme, dict) else None
+    pal = (_pf.PALETTES.get(key) if key else None)
+    if pal:
+        _pm = _pf.palette_metrics(pal)
+        pal_stats = {"scope": "theme", "grayscale_min_delta_l": round(_pm["grayscale"]["delta_l"], 1),
+                     "grayscale_worst_pair": _pm["grayscale"]["pair"],
+                     "grayscale_warning": _pm["grayscale"]["delta_l"] < 6.0,
+                     "cvd_problems": _pm["cvd_problems"], "cvd": _pm["cvd"],
+                     "cvd_metric": _pm["cvd_metric"]}
+        if pal_stats["grayscale_min_delta_l"] < 5.0:
+            probs.append(f"色板全对灰度最小 ΔL* {pal_stats['grayscale_min_delta_l']} < 5")
+    used, cmap_name = [], None
+    for ax in getattr(fig, "axes", []):
+        for im in getattr(ax, "images", []):
+            try:
+                cmap_name = getattr(im.get_cmap(), "name", cmap_name)
+            except Exception:
+                pass
+            if arr is None:
+                continue
+            try:
+                _ext = im.get_extent()
+                (_x0, _y0) = ax.transData.transform((_ext[0], _ext[2]))
+                (_x1, _y1) = ax.transData.transform((_ext[1], _ext[3]))
+                h, w = arr.shape[0], arr.shape[1]
+                nx = min(6, max(2, int(abs(_x1 - _x0) // 30)))
+                ny = min(4, max(2, int(abs(_y1 - _y0) // 30)))
+                for i in range(nx):
+                    for j in range(ny):
+                        px = int(min(_x0, _x1) + abs(_x1 - _x0) * (i + 0.5) / nx)
+                        py = int(h - (min(_y0, _y1) + abs(_y1 - _y0) * (j + 0.5) / ny))
+                        if 0 <= px < w and 0 <= py < h:
+                            v = arr[py, px]
+                            used.append("#%02x%02x%02x" % tuple(int(round(t * 255)) for t in v))
+            except Exception:
+                continue
+        for pt in getattr(ax, "patches", []):
+            try:
+                used.append(to_hex(pt.get_facecolor()))
+            except Exception:
+                pass
+        for col in getattr(ax, "collections", []):
+            try:
+                for fc in list(col.get_facecolor()):
+                    used.append(to_hex(fc))
+            except Exception:
+                pass
+        for ln in getattr(ax, "lines", []):
+            try:
+                used.append(to_hex(ln.get_color()))
+            except Exception:
+                pass
+    seen_u, used_list = set(), []
+    for hx in used:
+        if hx in seen_u:
+            continue
+        seen_u.add(hx)
+        try:
+            if _pf._rel_lum(hx) > 0.97:
+                continue
+        except Exception:
+            continue
+        used_list.append({"color": hx, "contrast_white": round(_pf.white_contrast(hx), 2)})
+    rep = {"version": (args.__dict__.get("version") if hasattr(args, "__dict__") else None),
+           "theme": key, "unique_texts": len(texts), "texts": texts[:300],
+           "palette": pal_stats, "used_colors": used_list[:40], "cmap": cmap_name,
+           "problems": probs,
+           "note": "文本对比按渲染后 bbox 外环采样底色（避开字形）；已按内容/颜色/位置去重并跳过画布外幻影文本；palette.scope=theme 为声明色板（未必全部用在本图）"}
+    out = getattr(args, "out", None)
+    path = None
+    if out:
+        path = _os.path.splitext(out)[0] + ".a11y.json"
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                _json.dump(rep, f, ensure_ascii=False, indent=1)
+        except OSError:
+            path = None
+    print(f"[a11y] {len(texts)} 处文本审计，{len(probs)} 个问题"
+          + (f"；报告 {path}" if path else ""), file=_sys.stderr)
+    for p in probs[:6]:
+        print(f"[a11y] {p}", file=_sys.stderr)
+    return rep
+
+
 def apply_xtick_rotation(fig, rot):
     """v8.3.9：--xtick-rotate 固定 x 刻度角度（auto=不动作）；锁定后禁用自动降级。"""
     if rot in (None, "", "auto"):

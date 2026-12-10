@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.3.9", self.zh)
-        self.assertIn("version: 8.3.9", self.en)
+        self.assertIn("version: 8.4.0", self.zh)
+        self.assertIn("version: 8.4.0", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.3.9", self.zh)
-        self.assertIn("version: 8.3.9", self.en)
+        self.assertIn("version: 8.4.0", self.zh)
+        self.assertIn("version: 8.4.0", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.3.9", self.zh)
-        self.assertIn("version: 8.3.9", self.en)
+        self.assertIn("version: 8.4.0", self.zh)
+        self.assertIn("version: 8.4.0", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.3.9", zh)
+        self.assertIn("version: 8.4.0", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.9", t, name)
+            self.assertIn("version: 8.4.0", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.9", t, name)
+            self.assertIn("version: 8.4.0", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.9", t, name)
+            self.assertIn("version: 8.4.0", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.9", t, name)
+            self.assertIn("version: 8.4.0", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -12603,6 +12603,83 @@ class TestV80309Layout(unittest.TestCase):
         self.assertEqual(len(set(dirs)), 1, f"刻度角度不一致: {set(dirs)}")
         dx, dy = dirs[0]
         self.assertGreater(abs(dy), 0.5, f"刻度未旋转: {dirs[0]}")
+
+
+class TestV80400A11y(unittest.TestCase):
+    """v8.4.0：--a11y-report 可访问性审计（文本对比/色板灰度/CVD/白字豁免）。"""
+
+    def test_text_contrast_flagged(self):
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import af_shared as afsh
+        from types import SimpleNamespace
+        td = tempfile.mkdtemp(prefix="af84a_")
+        fig, ax = plt.subplots()
+        ax.plot([0, 1], [0, 1])
+        ax.text(0.2, 0.8, "LOW CONTRAST", color="#dddddd")
+        ax.text(0.2, 0.2, "OK TEXT", color="#222222")
+        out = os.path.join(td, "x.png")
+        args = SimpleNamespace(a11y_report=True, out=out)
+        rep = afsh.audit_accessibility(fig, {"theme_key": "atlas"}, args)
+        plt.close(fig)
+        self.assertIsNotNone(rep)
+        self.assertTrue(any("LOW CONTRAST" in p for p in rep["problems"]), rep["problems"])
+        self.assertFalse(any("OK TEXT" in p for p in rep["problems"]))
+        self.assertTrue(os.path.exists(os.path.join(td, "x.a11y.json")))
+
+    def test_default_report_clean(self):
+        td = tempfile.mkdtemp(prefix="af84b_")
+        dp = os.path.join(td, "d.json")
+        with io.open(dp, "w", encoding="utf-8") as f:
+            json.dump({"labels": ["A", "B"], "series": {"S": [3, 5]}}, f)
+        op = os.path.join(td, "o.png")
+        r = subprocess.run([sys.executable, "-B", GEN, "-t", "bar", "-d", dp,
+                            "-o", op, "--dpi", "90", "--a11y-report"],
+                           capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        self.assertIn("[a11y]", r.stderr)
+        jp = os.path.join(td, "o.a11y.json")
+        self.assertTrue(os.path.exists(jp), "未生成 a11y 报告")
+        rep = json.load(io.open(jp, encoding="utf-8"))
+        self.assertEqual(rep["problems"], [])
+        self.assertGreaterEqual(rep["palette"]["grayscale_min_delta_l"], 4.0)
+        self.assertEqual(rep["theme"], "atlas")
+        import itertools
+        import af_palette as pf
+        pal = pf.PALETTES["atlas"]
+        brute = min(abs(pf.lstar(a) - pf.lstar(b)) for a, b in itertools.combinations(pal, 2))
+        self.assertAlmostEqual(rep["palette"]["grayscale_min_delta_l"], round(brute, 1), delta=0.15,
+                               msg="灰度统计必须是全对最小值，不是声明顺序邻居")
+        self.assertEqual(len(rep["palette"]["grayscale_worst_pair"]), 2)
+        self.assertEqual(set(rep["palette"]["cvd"]), {"deutan", "protan", "tritan"})
+        self.assertIn("CIEDE2000", rep["palette"]["cvd_metric"])
+        self.assertEqual(rep["palette"]["scope"], "theme")
+        self.assertTrue(rep["used_colors"], "used_colors 不应为空")
+        self.assertTrue(all("contrast_white" in u for u in rep["used_colors"]))
+        self.assertEqual(rep["unique_texts"], len(rep["texts"]), "同一文本不得重复登记")
+        self.assertFalse(any(x["text"] == "70" for x in rep["texts"]), "画布外幻影刻度不应入报告")
+
+    def test_heatmap_white_annotations_exempt(self):
+        td = tempfile.mkdtemp(prefix="af84c_")
+        dp = os.path.join(td, "d.json")
+        with io.open(dp, "w", encoding="utf-8") as f:
+            json.dump({"matrix": [[0, 9], [9, 0]], "row_labels": ["A", "B"],
+                       "col_labels": ["x", "y"]}, f)
+        op = os.path.join(td, "h.png")
+        r = subprocess.run([sys.executable, "-B", GEN, "-t", "heatmap", "-d", dp,
+                            "-o", op, "--dpi", "90", "--a11y-report"],
+                           capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        rep = json.load(io.open(os.path.join(td, "h.a11y.json"), encoding="utf-8"))
+        self.assertEqual(rep["problems"], [], rep["problems"])
+        self.assertTrue(any(x.get("on_dark_fill") for x in rep["texts"]))
+        self.assertEqual(rep["cmap"], "af_fjord")
+        self.assertTrue(any(x["bg"] != "#ffffff" for x in rep["texts"]),
+                        "热图标注应按采样底色计算，而非白底占位")
+        self.assertLessEqual(rep["unique_texts"], 30)
+        self.assertTrue(any(u["contrast_white"] > 3 for u in rep["used_colors"]),
+                        "used_colors 应含热图深色端格色")
 
 
 if __name__ == "__main__":

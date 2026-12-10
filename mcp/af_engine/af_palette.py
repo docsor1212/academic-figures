@@ -129,6 +129,17 @@ def lstar(h):
     return hex_to_lab(h)[0]
 
 
+def _rel_lum(h):
+    r, g, b = (_lin(c) for c in hex_to_rgb(h))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast_ratio(h1, h2):
+    """WCAG 2.x 任意两色对比（对称；返回 ≥1）。"""
+    l1, l2 = sorted((_rel_lum(h1), _rel_lum(h2)), reverse=True)
+    return (l1 + 0.05) / (l2 + 0.05)
+
+
 def white_contrast(h):
     """WCAG 2.x 相对亮度对比（白底）。"""
     def _lin2(c):
@@ -183,7 +194,7 @@ def delta_e00(h1, h2):
                      + Rt * (dCp / Sc) * (dHp / Sh))
 
 
-# ── 色盲模拟（Viénot–Brettel 线性矩阵近似） ──────────────────────────
+# ── 色盲模拟（Machado 2009 severity-1.0 线性矩阵；含 tritan） ────────
 _CVD = {
     "protan": ((0.152286, 1.052583, -0.204868),
                (0.114503, 0.786281, 0.099216),
@@ -411,6 +422,38 @@ def categorical(n, base="atlas"):
         return PALETTES[base][:n]
     # >8 类：单一色相明度阶梯（避免色相堆叠与灰度塌陷）
     return ramp(CMAP_ANCHORS["af_ordinal"], n)
+
+
+def palette_metrics(pal):
+    """v8.4.0：色板可访问性度量（全对最小灰度差 + CVD 最小 ΔE00/ΔE76）。
+
+    灰度=任意两色 L* 差的最小值（并给最差对）；CVD 门禁用 CIEDE2000
+    （内建 Viénot 线性矩阵模拟），ΔE76 仅作信息值（非门禁）。"""
+    import itertools
+    pairs = list(itertools.combinations([str(c) for c in pal], 2))
+    if not pairs:
+        return {}
+    def _dl(a, b):
+        return abs(lstar(a) - lstar(b))
+    gp = min(pairs, key=lambda ab: _dl(*ab))
+    best = {"delta_l": _dl(*gp), "pair": list(gp)}
+    cvd = {}
+    for kind in ("deutan", "protan", "tritan"):
+        sims = [(c, simulate_cvd(c, kind)) for c in pal]
+        mins = None
+        for (a, sa), (b, sb) in itertools.combinations(sims, 2):
+            d00 = delta_e00(sa, sb)
+            if mins is None or d00 < mins[0]:
+                mins = (d00, (a, b), sa, sb)
+        if mins:
+            lab_a, lab_b = hex_to_lab(mins[2]), hex_to_lab(mins[3])
+            d76 = sum((x - y) ** 2 for x, y in zip(lab_a, lab_b)) ** 0.5
+            cvd[kind] = {"min_delta_e00": round(mins[0], 1),
+                         "min_delta_e76": round(d76, 1),
+                         "pair": list(mins[1])}
+    return {"grayscale": best, "cvd": cvd,
+            "cvd_problems": sum(1 for v in cvd.values() if v["min_delta_e00"] < 10.0),
+            "cvd_metric": "CIEDE2000 on Machado-2009 severity-1.0 simulation"}
 
 
 def palette_cmap(colors, name="af_custom"):

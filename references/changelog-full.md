@@ -6,13 +6,25 @@
 # Changelog / 版本历史（完整存档）
 
 > **何时读我**：查某个版本改了什么。Ctrl-F 版本号。
-> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.3.9、v8.3.8、v8.3.7。
+> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.4.0、v8.3.9、v8.3.8。
 > **回 INDEX**：SKILL.md「版本历史」。
 
 
 
 
 
+
+
+## 8.3.7 — 2026-12-10
+
+**语义配色角色（跨面板一色一义）**：
+
+- **数据契约**：JSON 顶层 `"roles": {"Treatment": "treatment", "Control": "control"}`（系列名→角色）；默认 `atlas` 主题下引擎按角色替换系列色，不用手写 hex。
+- **角色表**（`af_palette.SEMANTIC_ROLES`）：control 中性灰 `#8a8a8a`、treatment 主色钢蓝 `#2c6194`、disease 玫瑰 `#c05b6e`、benefit 深青 `#005956`、secondary 深赭 `#8a6430`（线稿安全，白底 5.3:1）、tertiary 深紫、muted 浅灰；别名（treat/intervention/对照/干预/患者…）归一。
+- **自动识别**：`--semantic on` 时按中英文关键词（对照/基线/安慰剂、治疗/干预/处理、疾病/患者、获益/保护）自动分配角色，未命中系列保持分类板顺位色。
+- **作用域**：仅 `atlas` 且未显式 `--palette`；其他主题/显式色板 `[ignored]` 提示；命中时 stderr 披露系列数。
+- 文档：`color-guide.md` §八 升级为「引擎可执行」契约；SKILL 双语/limits/cheatsheet 参数表同步。
+- 测试：`TestV80307SemanticRoles` 4 项（角色归一与识别/作用域与优先序/出图像素验证/角色色线稿安全锁）；**763 测试**。
 
 
 ## 8.3.6 — 2026-12-10

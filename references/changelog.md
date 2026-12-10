@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.3.9（当前）** | 2026-12-11 | 布局与节奏：`--square-cells` 热图等格（相关/混淆矩阵）、组合面板数据级 `panel_wspace`/`panel_hspace`、`--xtick-rotate 0|30|45|90` 刻度角度锁定（禁用自动降级）；新增 `references/layout-guide.md`；770 测试 |
+| **v8.4.0（当前）** | 2026-12-11 | 无障碍大版：`--a11y-report` 保存前审计图内文本对比（WCAG 4.5/3.0，近白字按深色填充标注豁免）、主题色板灰度最小 ΔL*、deutan/protan 色对；写 `<out>.a11y.json`+stderr 摘要；新增 `references/a11y-guide.md`；773 测试 |
+| v8.3.9 | 2026-12-11 | 布局与节奏：`--square-cells` 热图等格（相关/混淆矩阵）、组合面板数据级 `panel_wspace`/`panel_hspace`、`--xtick-rotate 0|30|45|90` 刻度角度锁定（禁用自动降级）；新增 `references/layout-guide.md`；770 测试 |
 | v8.3.8 | 2026-12-10 | 字体与层级：`--font` 家族选择+可用性回退链（Arial→Liberation Sans、Helvetica→Nimbus Sans、serif→DejaVu Serif，回退 stderr 披露）；字号令牌 `type_scale`（title base+1/axis/tick−1/legend−1/annot≥5.5）接入标题/刻度/图例（输出零变化）；新增 `references/typography.md`；标题字号回归修复；767 测试 |
 | v8.3.7 | 2026-12-10 | 语义配色角色：数据 `roles`（系列→control/treatment/disease/benefit）在 atlas 默认主题下自动应用，`--semantic on` 按名称关键词自动识别；跨面板一色一义；显式主题/色板优先；763 测试 |
 | v8.3.6 | 2026-12-10 | 分图型默认色板：有序族（山脊/堆积柱）默认 `af_ordinal` 明度阶梯、单序列图（柱/横条/折线/棒棒糖）默认主色一色到底（atlas 下关闭冠军高亮与默认竞技场）、flow 角色色、堆积柱浅段标签自适应、棒棒糖分组色/茎杆对比、流程汇流路由、山脊顶线豁免；预览 100dpi；759 测试 |
@@ -108,6 +109,19 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.4.0 — 2026-12-11
+
+**无障碍审计（major：可验证的可读性）**：
+
+- **`--a11y-report`**：保存前遍历图内 Text 与主题色板，输出 `<输出名>.a11y.json` 并在 stderr 打摘要（驱动 CI 闸）。
+  - 文本：渲染后按文本 bbox **外扩 3px 的外环**采样真实底色计算 WCAG（避开字形；≥4.5:1；≥18pt 或 ≥14pt 粗体 ≥3:1），超出记入 `problems`；隐藏刻度/零尺寸/画布外幻影文本过滤，`unique_texts` 为去重后条目数。
+  - 近白字标 `on_dark_fill` 提示；因已按采样底色计算，热图格内白字对比为真实的 5.44–15.43 而非占位 1.0。
+  - 色板：`grayscale_min_delta_l` 取**任意两色**L* 差的最小值（全对统计，并给 `grayscale_worst_pair`）；`contrast_problems`（浅色白底 <3）；`cvd`（deutan/protan/tritan 最小 ΔE00/ΔE76 与最差对，门禁=ΔE00<10，模拟=Machado-2009 severity-1.0 线性矩阵）。`palette.scope="theme"` 明示声明色板；`used_colors` 列本图数据层实际颜色（图像按格采样，热图深色端完整收录；含白底对比），热图另报 `cmap`。
+- **`af_palette.contrast_ratio`**：任意两色 WCAG 对比（对称），供审计与外部脚本复用。
+- **文档**：新增 `references/a11y-guide.md`（报告字段/修复路径/边界限制，含「何时读我」块）；SKILL 双语参数表与文件索引、limits、cheatsheet 同步。
+- **实测**：atlas 默认出图 `problems=[]`（26 处文本）、全对灰度最小 ΔL*=5.8（#c05b6e vs #8a8a8a）、CVD 门禁 ΔE00=deutan 10.7/protan 10.1/tritan 7.4（tritan 1 例告警）、浅色告警 2 条（#cea856/#99cedf，面积填充色，列 `palette.issues`）；低对比文本（#dddddd）必被 `problems` 捕获。
+- 测试：`TestV80400A11y` 3 项（低对比文本标红/默认出图零问题/热图白字豁免）；**773 测试**。
+
 ## 8.3.9 — 2026-12-11
 
 **布局与节奏（让版面参数可执行）**：
@@ -129,14 +143,3 @@
 - **文档**：新增 `references/typography.md`（家族回退表/层级令牌/数字与单位约定，含「何时读我」入口块）；SKILL 双语参数表与文件索引、limits 同步。
 - **验证**：PDF 嵌入字体实测（`--font serif` → DejaVuSerif；`--font arial` → LiberationSans 且披露回退）；模板渲染逐像素不变（无金标漂移）。
 - 测试：`TestV80308Typography` 4 项（字体栈解析与回退/字号令牌比例/CLI 出图与 PDF 嵌入字体/标题字号不被 fontproperties 重置）；**767 测试**。
-
-## 8.3.7 — 2026-12-10
-
-**语义配色角色（跨面板一色一义）**：
-
-- **数据契约**：JSON 顶层 `"roles": {"Treatment": "treatment", "Control": "control"}`（系列名→角色）；默认 `atlas` 主题下引擎按角色替换系列色，不用手写 hex。
-- **角色表**（`af_palette.SEMANTIC_ROLES`）：control 中性灰 `#8a8a8a`、treatment 主色钢蓝 `#2c6194`、disease 玫瑰 `#c05b6e`、benefit 深青 `#005956`、secondary 深赭 `#8a6430`（线稿安全，白底 5.3:1）、tertiary 深紫、muted 浅灰；别名（treat/intervention/对照/干预/患者…）归一。
-- **自动识别**：`--semantic on` 时按中英文关键词（对照/基线/安慰剂、治疗/干预/处理、疾病/患者、获益/保护）自动分配角色，未命中系列保持分类板顺位色。
-- **作用域**：仅 `atlas` 且未显式 `--palette`；其他主题/显式色板 `[ignored]` 提示；命中时 stderr 披露系列数。
-- 文档：`color-guide.md` §八 升级为「引擎可执行」契约；SKILL 双语/limits/cheatsheet 参数表同步。
-- 测试：`TestV80307SemanticRoles` 4 项（角色归一与识别/作用域与优先序/出图像素验证/角色色线稿安全锁）；**763 测试**。
