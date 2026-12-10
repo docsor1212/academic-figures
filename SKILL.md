@@ -35,7 +35,7 @@ ZCode skill auto-discovery reads ONLY the frontmatter whitelist keys
 (name / description / when_to_use / license / metadata); a description over
 1024 chars is silently dropped (root cause of the v2.x discovery failure).
 Keys moved out of frontmatter (info preserved):
-  version: 8.4.1
+  version: 8.4.2
   date: 2026-12-11
   author: docsor1212
   metadata: {clawdbot: {emoji: "📊", category: visualization}}
@@ -72,7 +72,7 @@ python3 scripts/gen_figure.py -t bar -d data.json -o fig --pub-ready
 | Prediction-model eval | calibration: binned values in [0,1]; dca: thresholds strictly ascending in open (0,1), 1-6 models; nomogram: 1-12 variables, 1-3 outcome scales; rcs: ≥5 fitted-spline grid points; subgroup: 1-12 variables × 2-8 levels; cif: time+event integer codes (0/1/2+), single cohort | No auto-binning; nomogram/rcs visualize your fitted model (no fitting); subgroup too — or `--stats cox` one-command auto-fit (per-layer Cox HR + LR P-interaction, Efron core, v5.8); cif has no multi-arm groups (use `-t km`) | Chart Types ↑ |
 | Chart picking | `--suggest` (auto), `--wizard` (guided), `--quick` (auto-pick+render), `--explain TYPE` | Suggestions are structural heuristics — confirm the statistical meaning yourself | quickstart.md |
 | Stats | KM risk table/log-rank/median CI; Cox (Efron+PH); ROC DeLong; bootstrap CI; Egger | No Bayesian methods; no sample-size/power calculation | advanced.md |
-| Journal presets | 9 presets, exact width/font/DPI from author guidelines | `--journal` locks width (`--width` ignored, `--height` OK); Pro-only journals not preset | limits.md §6 |
+| Journal presets | 12 presets, exact width/font/DPI from author guidelines (incl. preprint/thesis/poster) | `--journal` locks width (`--width` ignored, `--height` OK); Pro-only journals not preset | limits.md §6 |
 | Verification | `--verify` pixel overlap gate (exit 2), `audit_pdf.py` font-size gate | Off unless requested — PDF submission outputs should pass `--verify` explicitly (or `--pub-ready`) | §Verification ↓ |
 | Composite | Multi-panel A+B+C, `span` multi-cell | Panels cannot nest composite/diagram/upset | composite-layouts.md |
 | Data input | JSON full / CSV-TSV basic + error suffix columns (v6.0+) / xlsx (`--sheet`) | the `errors` object, dual-axis and forest schemas still need JSON (CSV error bars via suffix columns) | data-formats.md |
@@ -184,7 +184,7 @@ Aliases `okabe`→`okabe-ito`; case-insensitive prefix match. Full guide: `refer
 ## Journal Submission Presets (v2.0)
 
 `--journal <name>` + `--column single|double` applies exact width/font/DPI from
-official author guidelines — 9 presets: `nature` `lancet` `science` `cell` `nejm`
+official author guidelines — 12 presets: `nature` `lancet` `science` `cell` `nejm` `preprint` `thesis` `poster`
 `jama` `ieee` + **`cma`**(中华医学会) + **`cn-core`**(中文核心, both auto-CJK).
 `--journal` locks width (`--width` ignored; `--height` OK); `nejm/lancet/science/nature`
 auto-link their theme unless `--theme` is explicit. Params: `scripts/journal/*.json`
@@ -358,13 +358,13 @@ announced on stderr with an `[auto]` prefix. Debug switches and demo temp-dir de
 | Font family / size hierarchy | `references/typography.md` |
 | Tick rhythm / panel spacing / heatmap aspect | `references/layout-guide.md` |
 | Accessibility audit (contrast/grayscale/CVD) | `references/a11y-guide.md` |
-| Journal width/font/DPI presets (9) | `scripts/journal/`: nature.json, nejm.json, lancet.json, jama.json, science.json, cell.json, cma.json, cn-core.json, ieee.json |
+| Journal width/font/DPI presets (12) | `scripts/journal/`: nature.json, nejm.json, lancet.json, jama.json, science.json, cell.json, cma.json, cn-core.json, ieee.json, preprint.json, thesis.json, poster.json |
 | Call from Python | `references/python-api.md` |
 | Version history | `references/changelog.md` (version index + last-3 details; full archive in `references/changelog-full.md`) |
 
 Code layout: `scripts/gen_figure.py` (main, 44 types) + `gen_legend.py` (journal legends) +
 `audit_pdf.py` (font gate) + `verify_overlap_pixel.py` (overlap verifier) + `setup_env.py` +
-`journal/*.json` (9 presets, named above); `templates/` (120, each with `_command`+`_insight` case guidance; index: `references/case-gallery.md`, MCP `query_case`), `examples/`
+`journal/*.json` (12 presets, named above); `templates/` (120, each with `_command`+`_insight` case guidance; index: `references/case-gallery.md`, MCP `query_case`), `examples/`
 (incl. `realworld/`), `tests/run_tests.py` (full suite). Remaining references:
 `clinical-lab-trends.md`, `reverse-engineering-colors.md`, `v1.5-upgrade-analysis.md` (archive).
 

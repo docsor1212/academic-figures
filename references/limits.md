@@ -119,7 +119,7 @@
 
 ## 六、输出与默认行为交互（v2.9 收拢：易忽略的参数交互）
 
-### 期刊预设明细（自 SKILL.md 下沉 v5.4；9 预设栏宽/字号/字体/最小字号/DPI——数值来自各刊作者指南，唯一权威源 `scripts/journal/*.json`）
+### 期刊预设明细（自 SKILL.md 下沉 v5.4；12 预设栏宽/字号/字体/最小字号/DPI——数值来自各刊作者指南，唯一权威源 `scripts/journal/*.json`）
 
 | Journal | Single | Double | Font | Min Text | Family | DPI |
 |---------|--------|--------|------|----------|--------|-----|
@@ -127,11 +127,14 @@
 | `lancet` | 85mm | 183mm | 8pt | **6pt** | Arial | 600 |
 | `science` | 55mm | 120mm | 7pt | 5pt | Helvetica | 600 |
 | `cell` | 85mm | 176mm | 8pt | 6pt | Arial | 300 |
-| `nejm` | 89mm | 190mm | 8pt | 6pt | Helvetica | 300 |
+| `nejm` | 89mm | 178mm | 8pt | 6pt | Helvetica | 300 |
 | `jama` | 89mm | 183mm | 8pt | 6pt | Arial | 600 |
 | `ieee` | 89mm | 181mm | 8pt | 6pt | Times New Roman | 600 |
 | `cma` | 80mm | 170mm | 8pt | 6pt | Arial (+CJK) | 600 |
 | `cn-core` | 80mm | 170mm | 9pt | 6pt | Arial (+CJK) | 300 |
+| `preprint` | 170mm | 170mm | 8pt | 6pt | Helvetica | 300 |
+| `thesis` | 150mm | 150mm | 10pt | 7pt | Times New Roman | 300 |
+| `poster` | 841mm | 841mm | 24pt | 16pt | Helvetica | 150 |
 
 | 交互/默认 | 事实 | 建议 |
 |---|---|---|

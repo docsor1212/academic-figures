@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.4.1", self.zh)
-        self.assertIn("version: 8.4.1", self.en)
+        self.assertIn("version: 8.4.2", self.zh)
+        self.assertIn("version: 8.4.2", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.4.1", self.zh)
-        self.assertIn("version: 8.4.1", self.en)
+        self.assertIn("version: 8.4.2", self.zh)
+        self.assertIn("version: 8.4.2", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.4.1", self.zh)
-        self.assertIn("version: 8.4.1", self.en)
+        self.assertIn("version: 8.4.2", self.zh)
+        self.assertIn("version: 8.4.2", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.4.1", zh)
+        self.assertIn("version: 8.4.2", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.4.1", t, name)
+            self.assertIn("version: 8.4.2", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.4.1", t, name)
+            self.assertIn("version: 8.4.2", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.4.1", t, name)
+            self.assertIn("version: 8.4.2", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.4.1", t, name)
+            self.assertIn("version: 8.4.2", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -12740,6 +12740,85 @@ class TestV80401NewCharts(unittest.TestCase):
         for ctype in ("beeswarm", "bump"):
             self.assertIn(ctype, gf.GENERATORS)
             self.assertIn(ctype, sh.CHART_NOTES)
+
+
+class TestV80402JournalPresets2026(unittest.TestCase):
+    """v8.4.2：期刊预设 2026（12 套；preprint/thesis/poster 新增；NEJM 双栏 178mm）。"""
+
+    def test_presets_schema_and_count(self):
+        import gen_figure as gf
+        self.assertEqual(len(gf.JOURNAL_PRESETS), 12)
+        for name, d in gf.JOURNAL_PRESETS.items():
+            self.assertIn("widths_mm", d, name)
+            self.assertGreater(d["widths_mm"].get("single", 0), 0, name)
+            self.assertGreater(d["widths_mm"].get("double", 0), 0, name)
+            self.assertGreaterEqual(d.get("font_size", 0), 6, name)
+            self.assertIn(d.get("dpi"), (150, 300, 600), name)
+        self.assertEqual(gf.JOURNAL_PRESETS["nejm"]["widths_mm"]["double"], 178)
+        self.assertEqual(gf.JOURNAL_PRESETS["preprint"]["widths_mm"]["single"], 170)
+        self.assertEqual(gf.JOURNAL_PRESETS["thesis"]["font_size"], 10)
+        self.assertEqual(gf.JOURNAL_PRESETS["poster"]["widths_mm"]["single"], 841)
+
+    def test_preset_page_widths(self):
+        try:
+            import pymupdf as fitz
+        except Exception:
+            self.skipTest("pymupdf 不可用")
+        td = tempfile.mkdtemp(prefix="af842_")
+        dp = os.path.join(td, "d.json")
+        with io.open(dp, "w", encoding="utf-8") as f:
+            json.dump({"labels": ["A", "B"], "series": {"S": [3, 5]}}, f)
+        for name, mm in (("preprint", 170), ("thesis", 150), ("nejm", 178)):
+            op = os.path.join(td, f"{name}.pdf")
+            r = subprocess.run([sys.executable, "-B", GEN, "-t", "bar", "-d", dp,
+                                "-o", op, "--journal", name, "--column", "double"],
+                               capture_output=True, text=True, timeout=300, cwd=SCRIPT_DIR)
+            self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+            w_pt = fitz.open(op)[0].rect.width
+            w_mm = w_pt / 72 * 25.4
+            self.assertAlmostEqual(w_mm, mm, delta=2.0, msg=f"{name} 页宽 {w_mm:.1f}mm ≠ {mm}")
+
+    def test_poster_bar_gap_geometry(self):
+        # 预设 bar_gap_units 必须落进几何：柱宽=(step-gap)，中心间距=step
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import matplotlib.patches as mpatches
+        import af_draw
+        import gen_figure as gf
+        theme = dict(gf.THEMES["atlas"], theme_key="atlas")
+        theme.update({"bar_gap_units": 0.06, "font_size": 24})
+        fig, ax = plt.subplots()
+        af_draw.gen_bar({"labels": ["W1"], "series": {"A": [1], "B": [2]}},
+                        ax, theme, None)
+        rects = sorted([p for p in ax.patches if isinstance(p, mpatches.Rectangle)],
+                       key=lambda p: p.get_x())
+        self.assertEqual(len(rects), 2)
+        w0, w1 = rects[0].get_width(), rects[1].get_width()
+        gap = rects[1].get_x() - (rects[0].get_x() + w0)
+        plt.close(fig)
+        self.assertAlmostEqual(w0, 0.34, delta=1e-6, msg=f"柱宽 {w0}")
+        self.assertAlmostEqual(gap, 0.06, delta=1e-6, msg=f"组内缝 {gap}")
+
+    def test_poster_page_width(self):
+        try:
+            import pymupdf as fitz
+        except Exception:
+            self.skipTest("pymupdf 不可用")
+        td = tempfile.mkdtemp(prefix="af842p_")
+        dp = os.path.join(td, "d.json")
+        with io.open(dp, "w", encoding="utf-8") as f:
+            json.dump({"labels": ["A", "B"], "series": {"S": [3, 5]}}, f)
+        op = os.path.join(td, "poster.pdf")
+        r = subprocess.run([sys.executable, "-B", GEN, "-t", "bar", "-d", dp,
+                            "-o", op, "--journal", "poster", "--column", "single",
+                            "--dpi", "72"],
+                           capture_output=True, text=True, timeout=300, cwd=SCRIPT_DIR)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        rect = fitz.open(op)[0].rect
+        w_mm, h_mm = rect.width / 72 * 25.4, rect.height / 72 * 25.4
+        self.assertAlmostEqual(w_mm, 841, delta=3.0, msg=f"poster 页宽 {w_mm:.1f}mm")
+        self.assertAlmostEqual(h_mm, 1189, delta=3.0, msg=f"poster 页高 {h_mm:.1f}mm（A0 竖版）")
 
 
 if __name__ == "__main__":
