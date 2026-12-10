@@ -10258,14 +10258,14 @@ class TestV80100RoutingLabels(unittest.TestCase):
         self.assertEqual(r.returncode, 0, f"镜像内 af_flow/af_mermaid 须可导入: {r.stderr[-300:]}")
 
     def test_sidecar_exposes_routing_trace(self):
-        """⑨ 边车：各边候选代价（9 维）/被拒候选/标签放置轨迹/通道轨道。"""
+        """⑨ 边车：各边候选代价（10 维，v8.3.6 增轴向混合位）/被拒候选/标签放置轨迹/通道轨道。"""
         g = self.geom["flow_swimlane-clinical"]
         pools = {(p["from"], p["to"]): p for p in g["pools"]}
         self.assertIn(("sitefix", "query"), pools)
         p = pools[("sitefix", "query")]
         self.assertGreaterEqual(len(p["cands"]), 1, "应导出候选池")
         for c in p["cands"]:
-            self.assertEqual(len(c["cost"]), 9, "候选代价应为 9 维")
+            self.assertEqual(len(c["cost"]), 10, "候选代价应为 10 维（v8.3.6 轴向混合位）")
         self.assertIsInstance(p["rejected"], list)
         self.assertGreaterEqual(len(p["rejected"]), 1, "应导出被拒候选")
         self.assertIn("re-check", g["label_trace"], "应导出标签放置轨迹")

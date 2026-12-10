@@ -55,7 +55,7 @@ python3 scripts/gen_figure.py -t km -d survival.json -o km.png --cjk
 - Getting started: `references/quickstart.md` · One-page cheatsheet:
   `references/cheatsheet.md` · Limits & flag interactions: `references/limits.md`
 - Scenario templates: `templates/` (120, each with a ready-to-run command; 62 real-public-data case studies since v8.2.4)
-- Regression suite: `tests/run_tests.py` (753 tests)
+- Regression suite: `tests/run_tests.py` (759 tests)
 
 ## Install
 
