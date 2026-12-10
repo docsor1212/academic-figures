@@ -11608,7 +11608,7 @@ class TestV80208EvalFixes(unittest.TestCase):
             self.assertIn(kw, r.stdout, t)
             self.assertNotIn("参考文档相应章节", r.stdout, t)
 
-    def test_af_doc_42_canonical_locked(self):
+    def test_af_doc_44_canonical_locked(self):
         # 口径锁 v2（skill_eval_7 复核）：canonical=42（GENERATORS−3 纯别名=CHART_NOTES
         # 键数=各文档声明）；CLI 面 45 在 SKILL 以「+3 aliases」显式披露
         import ast
@@ -11627,7 +11627,7 @@ class TestV80208EvalFixes(unittest.TestCase):
         self.assertNotIn("45 chart types", skill)
         pypr = open(os.path.join(os.path.dirname(SCRIPT_DIR), "mcp", "pyproject.toml"),
                     encoding="utf-8").read()
-        self.assertIn("42 canonical chart types", pypr)
+        self.assertIn("44 canonical chart types", pypr)
 
     def test_af_demo_non_tty_guidance(self):
         r = subprocess.run([sys.executable, "-B", os.path.join(SCRIPT_DIR, "gen_figure.py"),
