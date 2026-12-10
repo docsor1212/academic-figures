@@ -4671,6 +4671,15 @@ def gen_nomogram(data, ax, theme, cjk_fp, **kwargs):
     fs_s = max(5.0, fs - 1.5)
     cjk = cjk_fp
     fp = cjk  # 行名/刻度可能含中文，统一挂字体（无中文时 has_cjk 判空）
+
+    def _nfp(sz):
+        """带字号的字体副本：matplotlib 传 fontproperties 时 fontsize 参数失效
+        （AF94/R4 实锤：CJK 行名被固定成 rcParams 10pt，与刻度 6.5pt 不同级）。"""
+        if not fp:
+            return None
+        _c = fp.copy()
+        _c.set_size(sz)
+        return _c
     x0, x1 = 0.055, 0.955
     W = x1 - x0
 
@@ -4692,25 +4701,55 @@ def gen_nomogram(data, ax, theme, cjk_fp, **kwargs):
 
     n = len(rows)
     c_line, c_txt = "#333333", "#111111"
+    _total_idx = 1 + len(vnames)  # Total Points 行（其后的行=结局尺）
     for i, (nm, labs, pts, span, is_ruler) in enumerate(rows):
         y = -i * 1.0
         xs = [px(p, span) for p in pts]
         lw = 1.6 if is_ruler else 1.2
-        ax.plot([min(xs), max(xs)], [y, y], color=c_line, lw=lw,
+        # AF92（AF26 P2）：结局尺与 Total Points 同长（全程 0..tmax）——高积分区
+        # 直尺可读；刻度只在有效域内（points_at 覆盖区），越界刻度不画。
+        _full = is_ruler or i > _total_idx
+        _lx0, _lx1 = (x0, x1) if _full else (min(xs), max(xs))
+        ax.plot([_lx0, _lx1], [y, y], color=c_line, lw=lw,
                 solid_capstyle="butt", zorder=2)
         for k, x in enumerate(xs):
+            if i > _total_idx and not (-1e-9 <= pts[k] <= tmax + 1e-9):
+                continue
             ax.plot([x, x], [y, y - 0.14], color=c_line, lw=1.0, zorder=2)
             ax.text(x, y - 0.24, labs[k], ha="center", va="top", fontsize=fs_s,
                     color=c_txt, zorder=3,
-                    fontproperties=fp if fp and has_cjk(labs[k]) else None)
+                    fontproperties=_nfp(fs_s) if fp and has_cjk(labs[k]) else None)
         nm_disp = ("Points" if nm == "Points" and not cjk
                    else "Points 点数" if nm == "Points" else nm)
         ax.text(x0, y + 0.16, nm_disp, ha="left", va="bottom", fontsize=fs_s,
                 color=c_txt, zorder=3,
-                fontproperties=fp if fp and has_cjk(nm_disp) else None)
+                fontproperties=_nfp(fs_s) if fp and has_cjk(nm_disp) else None)
     ax.set_xlim(0, 1)
     ax.set_ylim(-(n - 1) * 1.0 - 0.75, 0.62)
     ax.axis("off")
+    # AF94（R4 评审 FAIL 根因）：自管版面补画布文字——JSON title / --title/--subtitle/
+    # --source（此前 nomogram 返回 diagram 哨兵走自管路径，模板 title 被静默丢弃）
+    # AF94b（R4 复核根因）：nomogram 文本已自带正确字体与字号——标记豁免
+    # gen_figure 的全局 CJK 兜底（否则被 set_fontproperties(cjk_fp) 重置成 10pt/常规）
+    for _t in list(ax.texts) + [ax.title]:
+        _t._af_keep_fp = True
+    _ct = kwargs.get("canvas_text") or {}
+    _ttl = str(_ct.get("title") or data.get("title") or "").strip()[:200]
+    if _ttl:
+        _tf = _nfp(fs + 0.5)  # fontproperties 优先级高于 fontweight 参数，粗体须写进副本
+        if _tf:
+            _tf.set_weight("bold")
+        ax.set_title(_ttl, fontsize=fs + 0.5, fontweight="bold", fontproperties=_tf)
+    _sub = str(_ct.get("subtitle") or "").strip()[:200]
+    if _sub:
+        ax.text(0.5, 1.01, _sub, transform=ax.transAxes, ha="center", va="bottom",
+                fontsize=max(5.5, fs - 1), color="#555555",
+                fontproperties=_nfp(max(5.5, fs - 1)))
+    _src = str(_ct.get("source") or "").strip()[:200]
+    if _src:
+        ax.text(0.995, -0.01, _src, transform=ax.transAxes, ha="right", va="top",
+                fontsize=max(5.5, fs - 2), color="#777777",
+                fontproperties=_nfp(max(5.5, fs - 2)))
     # 自管版面：行多则增高图幅（≥0.6in/行），根治多变量行距压缩
     _w = ax.figure.get_size_inches()[0]
     _h = min(13.0, max(ax.figure.get_size_inches()[1], 1.9 + 0.62 * n))
@@ -4784,6 +4823,30 @@ def validate_nomogram(data):
                 fatal.append("nomogram: total_points_max 须为正数")
         except (TypeError, ValueError):
             fatal.append("nomogram: total_points_max 须为数值")
+    # AF92：结局尺有效域必须落在 Total Points 全程内（全程尺 0..tmax，越界刻度会画到尺外）
+    _tm = None
+    if tmax is not None:
+        try:
+            _tm = float(tmax)
+        except (TypeError, ValueError):
+            _tm = None
+    _opts = []
+    for o in outcomes:
+        if not isinstance(o, dict):
+            continue
+        try:
+            _, _pts = _nom_ticks(o, pts_hi=None, name_key="label")
+        except ValueError:
+            continue
+        _opts.append((str(o.get("label")), _pts))
+    if _tm is None:
+        _pool = [p for _, pts in _opts for p in pts]
+        _tm = max(_pool + [100.0]) if _pool else 100.0
+    for _lab, _pts in _opts:
+        _bad = [p for p in _pts if p < 0 or p > _tm]
+        if _bad:
+            fatal.append(f"nomogram: 结局尺「{_lab}」的 points_at {_bad[:3]} 超出 "
+                         f"Total Points 全程 0~{_tm:g}——请核对 total_points_max 或 points_at")
     return fatal
 
 

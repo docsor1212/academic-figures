@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.2.9（当前）** | 2026-12-10 | PRISMA 2020「其他方法」独立评估通道（`reports_assessed_other`/`studies_included_other`，官方双列形态+纳入框拆分明示）；venn 集合失衡 ≥2× 自动按面积比例（Euler）绘制（`equal_circles` 可关）；103/104 临床案例补 NA 完整病例口径图注；729 测试 |
+| **v8.3.0（当前）** | 2026-12-10 | nomogram 结局标尺全程对齐 Total Points（AF92/AF26 P2）：标尺线段 0→tmax 与总积分尺同长（高积分区直尺可读）、刻度限定 points_at 有效域、越界 points_at 校验拦截；732 测试 |
+| v8.2.9 | 2026-12-10 | PRISMA 2020「其他方法」独立评估通道（`reports_assessed_other`/`studies_included_other`，官方双列形态+纳入框拆分明示）；venn 集合失衡 ≥2× 自动按面积比例（Euler）绘制（`equal_circles` 可关）；103/104 临床案例补 NA 完整病例口径图注；729 测试 |
 | v8.2.8 | 2026-12-05 | skill_eval_7 实测反馈修复批次：PDF/EPS 中文 TrueType 嵌入（文本层可提取）；PRISMA 补画画布文字与 records_identified_other 追加源增池通道；slope 副标题避让；forest measure 缺省披露；--explain roc schema 对齐引擎；boxplot/survival/horizontal_bar 三别名补 explain；图型口径 45 种全线对齐；--demo 非 TTY 显式报错；721 测试 |
 | v8.2.7 | 2026-12-05 | 案例库总集成收口（模板 120 终态）：MCP `query_case` 成品图预览随包发版（af_engine/previews 120 张，1.3.0）；SKILL 双语「一次出图」价值口径与真实案例数（62/120）全链对齐；trunk 清理（v2.6 时代双语备份文件移除）；712 测试 |
 | v8.2.6 | 2026-12-05 | 第二变体批 10 套（模板 110→120）：箱线/热图相关阵/山脊（attitude 组织态度七维度）、折线（stanford2 心脏移植累计队列）、散点（Pima 血糖×BMI 按结局）、哑铃（ChickWeight Diet4 逐鸡）、雨云（npk 田间析因区组）、韦恩与 UpSet（colon 临床阈值真实患者交集）、柱状（npk 氮磷钾主效应）；MCP `query_case` 新增成品图预览 `preview` 字段（previews/ 120 张随包，检索阶段即见成品）；707→712 测试 |
@@ -98,6 +99,16 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.3.0 — 2026-12-10
+
+**nomogram 结局标尺根治（AF92 = AF26 P2 收口）**：
+
+- **结局尺全程对齐**：结局概率标尺线段改为与 Total Points 同起止（0→total_points_max 全程），高积分区的直尺连续可读；此前线段只画到 points_at 最小/最大值，直尺在中途断开。
+- **刻度限定有效域**：结局尺刻度仅在 points_at 覆盖区间内绘制，超出模型拟合范围的区域保留标尺线但无刻度（不虚造概率）；变量尺仍按自身 points_at 范围。
+- **校验拦截**：points_at 超出 total_points_max 全程时报 ERROR 并点名结局尺与越界值（防刻度画到尺外）。
+- **AF94 画布文字补全**（同版二轮评审 FAIL 根因）：nomogram 自管路径此前静默丢弃模板 `title`、`--title` 被 [ignored]——补 JSON title 与 `--title/--subtitle/--source` 自绘；行名/CJK 文本改打 `_af_keep_fp` 豁免全局 CJK 兜底（此前兜底 set_fontproperties 把已设字号重置成 10pt、与刻度 6.5pt 不同级，标题粗体亦被抹）；标题字号 8.5pt、行名与刻度同级 6.5pt。
+- 测试：新增 `TestV80300NomogramRuler`（3 项：全程对齐几何锁/越界拒绝/模板渲染文本层+标题双通道）；**732 测试**。
+
 ## 8.2.9 — 2026-12-10
 
 **PRISMA 2020 双通道 + 临床案例 NA 口径 + venn 面积比例自动化**：
@@ -123,12 +134,3 @@ skill_eval_7 实测反馈修复批次 9 项（每项一 commit + 回归锁 TestV
 9. **--demo 非 TTY** 显式报错指路替代入口；limits.md 登记 --gate strict 数值口径。
 
 721 测试。
-
-## 8.2.7 — 2026-12-05
-
-**案例库总集成收口（模板 120 终态）**：
-
-- **MCP 1.3.0 发版**：`query_case` 成品图预览（`preview` 字段 + `af_engine/previews/` 120 张随包）自 8.2.6 引入，本版完成 pyproject 版本号与分发元数据收口。
-- **文档全链 120 对齐**：SKILL 双语「一次出图」价值口径修正为真实案例数口径（120 套模板中 62 套真实公开数据案例）；README/templates README/概述/案例索引/limits/faq 扫尾一致。
-- **trunk 清理**：移除 v2.6 时代双语备份文件（backup_v260_SKILL.md/SKILL_ZH.md，9 月遗留）。
-- 测试：**712 测试**（无新增——本版为集成收口，全量回归守门）。
