@@ -34,7 +34,7 @@ license/metadata），description 超 1024 字符被静默丢弃（v2.x 失效�
 
 # Academic Figures — 论文配图一键生成工具
 
-> 📊 **42种图表 · 11套配色（含色盲安全+期刊色板） · 零配置中文 · 600dpi出版级输出 · PDF/TIFF/SVG全支持 · 渲染看门狗+中文诊断**
+> 📊 **44种图表 · 11套配色（含色盲安全+期刊色板） · 零配置中文 · 600dpi出版级输出 · PDF/TIFF/SVG全支持 · 渲染看门狗+中文诊断**
 > 纯本地运行 · 数据不出本机 · Python一条命令搞定 · 内置校验+验证门禁
 
 > ⚡ **三条最常用边界**：投稿 PDF 加 `--verify`（仅 PDF 生效）；`--journal` 会锁定图宽（`--width` 被忽略，`--height` 有效）；cluster_heatmap >3000 行自动降采样到 2000 行。
@@ -79,7 +79,7 @@ python3 scripts/gen_figure.py -t bar -d data.json -o fig --pub-ready
 
 | 特性 | 说明 |
 |------|------|
-| 📊 **42种图表** | 见下方「图表类型」全表；v8.2.0 加棒棒糖图 `lollipop`（排序数值展示：GO/KEGG 富集、特征重要性、发散对比），v5.6 加 Galbraith 径向图（Meta 异质性），v5.7 加 cif 竞争风险累计发生率（Aalen-Johansen+1−KM 高估对照） |
+| 📊 **44种图表** | 见下方「图表类型」全表；v8.2.0 加棒棒糖图 `lollipop`（排序数值展示：GO/KEGG 富集、特征重要性、发散对比），v5.6 加 Galbraith 径向图（Meta 异质性），v5.7 加 cif 竞争风险累计发生率（Aalen-Johansen+1−KM 高估对照） |
 | 🎨 **11套配色** | **默认 Atlas 编辑风**（OKLCH 亮度阶梯、色盲可辨）、**Okabe-Ito 色盲安全**（Nature Methods 金标准）、GLM 莫兰迪、NEJM/Lancet/Science 期刊色板等 |
 | 📐 **期刊预设** | `--journal nature/lancet/nejm/science/cma/cn-core`：官方栏宽、字号、字体族、600dpi 一键应用 |
 | 🧭 **上手向导** | `--wizard` 四问生成完整命令（非交互环境自动打印选图决策树） |
