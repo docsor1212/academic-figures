@@ -2584,8 +2584,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.3.1", self.zh)
-        self.assertIn("version: 8.3.1", self.en)
+        self.assertIn("version: 8.3.2", self.zh)
+        self.assertIn("version: 8.3.2", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2682,8 +2682,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.3.1", self.zh)
-        self.assertIn("version: 8.3.1", self.en)
+        self.assertIn("version: 8.3.2", self.zh)
+        self.assertIn("version: 8.3.2", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2716,8 +2716,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.3.1", self.zh)
-        self.assertIn("version: 8.3.1", self.en)
+        self.assertIn("version: 8.3.2", self.zh)
+        self.assertIn("version: 8.3.2", self.en)
 
 
 
@@ -2784,7 +2784,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.3.1", zh)
+        self.assertIn("version: 8.3.2", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2957,7 +2957,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.1", t, name)
+            self.assertIn("version: 8.3.2", t, name)
 
 
 
@@ -3048,7 +3048,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.1", t, name)
+            self.assertIn("version: 8.3.2", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3169,7 +3169,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.1", t, name)
+            self.assertIn("version: 8.3.2", t, name)
 
 
 
@@ -3238,7 +3238,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.1", t, name)
+            self.assertIn("version: 8.3.2", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -11980,6 +11980,54 @@ class TestV80301ContrastStroke(unittest.TestCase):
         self.assertIn("细元素对比度自适应", r.stderr)
         self.assertIn("#FFB627→", r.stderr)
         self.assertTrue(os.path.exists(op))
+
+
+class TestV80302HeatmapDiscrete(unittest.TestCase):
+    """v8.3.2：热图有序离散批（AF97 ΔL* 自检 + AF98 vmax 截断）。"""
+
+    def _heat(self, data, **kw):
+        import af_draw
+        fig, ax = plt.subplots(figsize=(4, 3))
+        try:
+            buf = io.StringIO()
+            with contextlib.redirect_stderr(buf):
+                im = af_draw.gen_heatmap(dict(data), ax,
+                                         {"colors": ["#333333"], "font_size": 9},
+                                         None, **kw)
+            return im, buf.getvalue()
+        finally:
+            plt.close(fig)
+
+    def test_af97_three_level_ordered_deltaL(self):
+        # 有序 1/2/3（ptp=2 → 3 档）：相邻档 ΔL* 必须 ≥22
+        data = {"matrix": [[1, 2, 3], [2, 3, 1]], "row_labels": ["r1", "r2"],
+                "col_labels": ["c1", "c2", "c3"]}
+        im, err = self._heat(data, discrete=True, cmap="YlOrRd", vmin=1, vmax=3)
+        import af_shared
+        ls = [af_shared.lstar_of(im.cmap(i)) for i in range(im.cmap.N)]
+        dl = [abs(a - b) for a, b in zip(ls, ls[1:])]
+        self.assertEqual(len(dl), 2, ls)
+        self.assertGreaterEqual(min(dl), 22.0, ls)
+        self.assertNotIn("相邻档最小亮度差", err)
+
+    def test_af97_many_levels_warns(self):
+        # 9 档（ptp=8）亮度差偏低 → NOTICE 披露（YlOrRd 实测 min≈5.3）
+        data = {"matrix": [[i] for i in range(9)], "row_labels": list("abcdefghi"),
+                "col_labels": ["v"]}
+        _im, err = self._heat(data, discrete=True, cmap="YlOrRd")
+        self.assertIn("相邻档最小亮度差", err)
+        self.assertIn("<22", err)
+
+    def test_af98_vmax_clamped_to_data(self):
+        data = {"matrix": [[0, 5], [10, 2]], "row_labels": ["r1", "r2"],
+                "col_labels": ["c1", "c2"]}
+        im, err = self._heat(data, vmin=0, vmax=100)
+        self.assertEqual(float(im.norm.vmax), 10.0)
+        self.assertIn("超出数据上限", err)
+        # 未超数据（恰等于上限）则不截断
+        im2, err2 = self._heat(data, vmin=0, vmax=10)
+        self.assertEqual(float(im2.norm.vmax), 10.0)
+        self.assertNotIn("超出数据上限", err2)
 
 
 if __name__ == "__main__":
