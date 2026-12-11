@@ -6,11 +6,23 @@
 # Changelog / 版本历史（完整存档）
 
 > **何时读我**：查某个版本改了什么。Ctrl-F 版本号。
-> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.3.2、v8.3.1、v8.3.0。
+> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.3.3、v8.3.2、v8.3.1。
 > **回 INDEX**：SKILL.md「版本历史」。
 
 
 
+
+
+
+## 8.3.0 — 2026-12-10
+
+**nomogram 结局标尺根治（AF92 = AF26 P2 收口）**：
+
+- **结局尺全程对齐**：结局概率标尺线段改为与 Total Points 同起止（0→total_points_max 全程），高积分区的直尺连续可读；此前线段只画到 points_at 最小/最大值，直尺在中途断开。
+- **刻度限定有效域**：结局尺刻度仅在 points_at 覆盖区间内绘制，超出模型拟合范围的区域保留标尺线但无刻度（不虚造概率）；变量尺仍按自身 points_at 范围。
+- **校验拦截**：points_at 超出 total_points_max 全程时报 ERROR 并点名结局尺与越界值（防刻度画到尺外）。
+- **AF94 画布文字补全**（同版二轮评审 FAIL 根因）：nomogram 自管路径此前静默丢弃模板 `title`、`--title` 被 [ignored]——补 JSON title 与 `--title/--subtitle/--source` 自绘；行名/CJK 文本改打 `_af_keep_fp` 豁免全局 CJK 兜底（此前兜底 set_fontproperties 把已设字号重置成 10pt、与刻度 6.5pt 不同级，标题粗体亦被抹）；标题字号 8.5pt、行名与刻度同级 6.5pt。
+- 测试：新增 `TestV80300NomogramRuler`（3 项：全程对齐几何锁/越界拒绝/模板渲染文本层+标题双通道）；**732 测试**。
 
 
 ## 8.2.9 — 2026-12-10
