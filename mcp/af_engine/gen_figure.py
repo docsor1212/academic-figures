@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v8.3.3: Publication-quality academic figure generator.
+academic-figures v8.3.4: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -1990,6 +1990,10 @@ def _apply_annotations(fig, anns, theme, cjk_fp):
         arr.set_positions((tx, ty), (ax_, ay_))
     return cjk_fp
 
+def _apply_data_legend_args(args, data):  # v8.3.4 AF100：模板级图例位置（CLI 优先）
+    if isinstance(data, dict):
+        if data.get("legend_loc") and not getattr(args, "legend_loc", None): args.legend_loc = str(data["legend_loc"]).replace("_", " ").lower()
+        if data.get("legend_outside") and not getattr(args, "legend_outside", False): args.legend_outside = True
 
 def _apply_legend_control(fig, loc=None, outside=False, theme=None, cjk_fp=None):
     """--legend-loc / --legend-outside：重定位既有图例（原位重建，保留标题/列数）。
@@ -3030,11 +3034,8 @@ def main():
         else:
             data = load_data(args.data, chart_type=args.type, sheet=args.sheet,
                              csv_errors=not getattr(args, 'csv_no_errors', False))
-
-    # ── A4(v2.8)+v3.1：cluster_heatmap 降采样（确定性等距采样；校验前执行）──
-    # v3.1：行数>3000 且未给 --downsample 时自动采样到 2000 行并显著告知
-    #（此前为致命错退出；评测 errorHandling 指出"缺乏自动建议参数尝试"）。
-    if (args.type == "cluster_heatmap" and isinstance(data, dict)
+    _apply_data_legend_args(args, data)  # v8.3.4 AF100：模板级图例位置（CLI 优先）
+    if (args.type == "cluster_heatmap" and isinstance(data, dict)  # v3.1 降采样：>3000 自动 2000
             and isinstance(data.get("matrix"), list)):
         _m = data["matrix"]
         _n = len(_m)

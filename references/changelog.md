@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.3.3（当前）** | 2026-12-10 | 资产与版本卫生批：预览/示例 PNG 调色板优化（130 张 -64.5%，previews 2.8MB→0.98MB）、`scripts/version_audit.py` 版本对拍脚本（SKILL/SKILL_ZH/evals/头部/changelog/镜像 sha/预览预算）+测试锁（AF99）；743 测试 |
+| **v8.3.4（当前）** | 2026-12-10 | 文档渐进披露：Chart Types 详表下沉 `references/chart-types.md`（SKILL 32948→26019B、SKILL_ZH 33000→26381B）；105 图例外置（数据级 legend_loc/legend_outside，CLI 优先）；96 百分制措辞统一；746 测试 |
+| v8.3.3 | 2026-12-10 | 资产与版本卫生批：预览/示例 PNG 调色板优化（130 张 -64.5%，previews 2.8MB→0.98MB）、`scripts/version_audit.py` 版本对拍脚本（SKILL/SKILL_ZH/evals/头部/changelog/镜像 sha/预览预算）+测试锁（AF99）；743 测试 |
 | v8.3.2 | 2026-12-10 | 热图有序离散批：--discrete 相邻档 ΔL* 自检（<22 告警、有序 1/2/3 恰为最佳）、--vmax 超数据上限时 colorbar 截到数据范围（AF97/AF98）；741 测试 |
 | v8.3.1 | 2026-12-10 | 细元素对比度自适应（AF93/AF54/AF42）：线/散点/误差棒/图例手柄按白底 WCAG≥3.0 且 L*≤55 自动等亮度压暗（保持色相），柱/块面积填充豁免；stderr 披露变换；120 模板预览随版重建；738 测试 |
 | v8.3.0 | 2026-12-10 | nomogram 结局标尺全程对齐 Total Points（AF92/AF26 P2）：标尺线段 0→tmax 与总积分尺同长（高积分区直尺可读）、刻度限定 points_at 有效域、越界 points_at 校验拦截；732 测试 |
@@ -102,6 +103,15 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.3.4 — 2026-12-10
+
+**文档渐进披露与图例打磨批（AF100/AF101）**：
+
+- **渐进披露**：SKILL.md 与 SKILL_ZH.md 的「Chart Types / 图表类型」逐图型详表（EN 7.1KB+ZH 6.8KB）下沉至 `references/chart-types.md`（双语全表），主文档保留 42 canonical（+3 aliases）口径与路由指针；主文档体积 32948→26019B / 33000→26381B，腾出 ~7KB 披露余量。
+- **AF100 数据级图例位置**：模板可自带 `legend_loc`/`legend_outside`（CLI 显式值优先）；105-grouped-npk 外置图例，不再压第一组柱。
+- **AF101 措辞统一**：96-box-attitude 的 note/insight 统一为「百分制（0–100，Favorable 比例取整）」口径，案例索引同步重生成。
+- 测试：`TestV80304DocsDisclosure` 3 项（详表下沉/数据级图例注入与 CLI 优先/96 措辞）；**746 测试**。
+
 ## 8.3.3 — 2026-12-10
 
 **资产与版本卫生批（AF99）**：
@@ -118,15 +128,3 @@
 - **AF98 vmax 截断**：`--vmax` 超出数据上限时截到数据范围并在 stderr 披露（colorbar 不再出现无数据空档；跨图统一色标应把上限纳入数据域）。
 - 既有 AF40（定性色阶承载数值标度告警）与 AF43（阶梯映射+离散 colorbar）行为不变。
 - 测试：新增 `TestV80302HeatmapDiscrete`（3 项：3 档有序 ΔL*≥22、9 档告警、vmax 截断/等值不截）；**741 测试**。
-
-## 8.3.1 — 2026-12-10
-
-**细元素对比度自适应（AF93 = AF54/AF42 收口）**：
-
-- **保存前机械后处理**：遍历图内细元素（Line2D 线、LineCollection 误差棒/区间线、PathCollection 散点面/边、图例中的线/点手柄），对白底 WCAG 对比 <3.0 或 CIELAB L*>55 的颜色按亮度等比压暗（保持色相），直到两项同时达标；`#FFB627`（L* 79、对比 1.75）→`#ac7b1a`（L* 55、对比 3.75）为例。
-- **面积元素豁免**：柱/带/块填充与矩形图例手柄不变（大面积色块按填充用途评价，不受细线亮度门约束）。
-- **披露**：发生变换时 stderr 一行列出「原色→新色（L* 变化）」；灰阶（轴线/网格/参考线）与已达标深色不动。
-- **AF95 P0 回归修复**（R6 二轮评审顺藤查出）：8.2.8a 把通用 `xlabel/ylabel/colorbar/legend/legend_audit` 块误嵌进 `if args.type == "prisma"` 分支——自 8.2.8 起**所有非 prisma 图型丢失图例、热图丢失 colorbar**（v8.2.7 对照为正常）。本版恢复 v8.2.7 结构（`if not is_self_managed`），热图 colorbar 与折线/柱图图例回归；端到端锁：折线图例文字入 PDF 文本层、热图 colorbar 刻度 0.75 出现。
-- **AF93b 多色保序**（R6 实锤灰度不可分）：超标色不再统一压到 L*55，而按原始 L* 在 [25,55] 内等比落位（保留色间亮度差；例：yellow 55 / sage 34 / blue 39）。
-- **AF96 数值 labels 刻度错位**（R6 顺带实锤）：折线 labels 为数值（年份等）时 x=真实值而刻度却设 range(len)——x 轴显示 0..n-1、末点无标签；改刻度=真实 x、标签=数值字符串。
-- 测试：`TestV80301ContrastStroke` 6 项（阈值/幂等、面积豁免+线变换、CLI 披露、多色保序、图例/colorbar 回归、数值刻度）；**738 测试**。
