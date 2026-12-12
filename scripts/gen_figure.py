@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v8.3.4: Publication-quality academic figure generator.
+academic-figures v8.3.5: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -48,6 +48,7 @@ except ImportError:  # v2.3 新图型/统计模块不在同目录时降级
     _afcharts = None
 
 # ── v4.0.0 模块化第四刀：绘制层拆至 af_draw（生成器）/af_shared（叶工具）──
+import af_palette as afpal
 from af_shared import (has_cjk, HATCH_PATTERNS, _STYLE_NO_GRID, _SKETCH_MODE,
                         _ensure_ylabel_clear, CHART_NOTES, DEMO_DATA, list_flags_query, parse_inline_data, hero_panel_mode,
                         add_sig_bracket_arg, add_sig_auto_arg, add_to_mermaid_arg, load_cjk_font, advise_colorblind, parse_palette, apply_stroke_contrast)
@@ -72,6 +73,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # ── Style presets ──────────────────────────────────────────────────────
 THEMES = {
+    "atlas": {"figsize": (10, 6), "dpi": 600, "font_size": 11, "colors": afpal.PALETTES["atlas"], "grid_alpha": 0.10, "spines": ["top", "right"], "colorblind_safe": True},
     # v7.9.0 AF29：默认 glm-brand（品牌标识）。NOT colorblind-safe（字典如实标注；
     # 色盲安全场景用 okabe-ito，3+ 系列 stderr 提示）。语义色见各主题注释。
     # The old matplotlib-default palette is preserved as "classic".
@@ -101,8 +103,7 @@ THEMES = {
         "figsize": (8, 5.5),
         "dpi": 600,
         "font_size": 7,
-        "colors": ["#E64B35", "#4DBBD5", "#00A087", "#3C5488", "#F39B7F", "#8491B4",
-                   "#91D1C2", "#DC0000", "#7E6148", "#B09C85"],
+        "colors": ["#C0504D", "#3B6BA5", "#4E8A63", "#6E5A8E", "#D08A5A", "#4E8C8C", "#C9A227", "#8A8A8A", "#2A2A2E", "#8FB3C8"],
         "grid_alpha": 0.2,
         "spines": ["top", "right"],
         "colorblind_safe": False,
@@ -111,8 +112,7 @@ THEMES = {
         "figsize": (9, 6),
         "dpi": 600,
         "font_size": 7,
-        "colors": ["#00468B", "#ED0000", "#42B540", "#0099B4", "#525252", "#7F6F00",
-                   "#ED7D31", "#8B6914", "#4C0099", "#99CC00"],
+        "colors": ["#24557A", "#B4525A", "#55A07C", "#C08A3E", "#6B5A7E", "#4E8C8C", "#8A7B6B", "#8A8A8A", "#5B8FA8", "#A8B59A"],
         "grid_alpha": 0.25,
         "spines": ["top", "right"],
         "colorblind_safe": False,
@@ -122,8 +122,7 @@ THEMES = {
         "figsize": (9, 6),
         "dpi": 600,
         "font_size": 8,
-        "colors": ["#BC3C29", "#0072B5", "#E18727", "#20854E", "#7876B1", "#6F99AD",
-                   "#FFDC91", "#EE4C97"],
+        "colors": ["#A94438", "#2E5E8F", "#C47E4E", "#6E8B6A", "#C9A227", "#7A4E6E", "#8A8A8A", "#4E8C8C"],
         "grid_alpha": 0.25,
         "spines": ["top", "right"],
         "colorblind_safe": False,
@@ -133,8 +132,7 @@ THEMES = {
         "figsize": (8, 5.5),
         "dpi": 600,
         "font_size": 7,
-        "colors": ["#3B4992", "#EE0000", "#008B45", "#631879", "#008280", "#BB0021",
-                   "#5F559B", "#A20056", "#808180", "#1B1919"],
+        "colors": ["#1F3A5F", "#B23A48", "#3F7F63", "#6E5A8E", "#C9A227", "#4E8C8C", "#8A8A8A", "#4E7CA8", "#8A8A4E", "#2A2A2E"],
         "grid_alpha": 0.2,
         "spines": ["top", "right"],
         "colorblind_safe": False,
@@ -214,7 +212,7 @@ THEMES = {
 THEME_ALIASES = {
     "okabe": "okabe-ito", "colorblind": "okabe-ito", "colorblind-safe": "okabe-ito",
     "okabeIto": "okabe-ito", "okabeito": "okabe-ito",
-    "classic": "classic", "matplotlib": "classic", "default": "glm-brand",
+    "classic": "classic", "matplotlib": "classic", "default": "atlas", "atlas": "atlas",
     "glm": "glm", "glm-blog": "glm", "glmblog": "glm", "glm-brand": "glm-brand", "brand": "glm-brand", "glmb": "glm-brand",
     "cool": "cool", "cool-toned": "cool",
     "nature": "nature", "npg": "nature",
@@ -225,8 +223,9 @@ THEME_ALIASES = {
 }
 
 THEME_SWATCH_DESCRIPTIONS = {
+    "atlas": "Atlas 编辑风（默认）· OKLCH 亮度阶梯 · 色盲可辨 · 无斜纹",
     "glm": "GLM 素雅莫兰迪风 · 色盲安全 · 钢蓝/暖黄/鼠尾草绿/灰紫/珊瑚",
-    "glm-brand": "GLM 品牌视觉（默认）· 信号黄对比强化 · 无网格 · 同系深色斜纹",
+    "glm-brand": "GLM 品牌视觉 · 信号黄·同系深色斜纹（可选）",
     "classic": "经典 matplotlib 色板（v2.0 前的旧默认）",
     "okabe-ito": "Nature Methods 金标准 · 色盲安全 · 橙/天蓝/绿/黄/深蓝/红",
     "nature": "NPG 期刊风 · 红/蓝/绿/藏蓝",
@@ -237,15 +236,14 @@ THEME_SWATCH_DESCRIPTIONS = {
     "cool": "冷色调 · 深海军蓝→浅钢蓝 8 阶 · 色盲安全",
 }
 
-THEME_ORDER = ["glm-brand", "glm", "classic", "okabe-ito", "nature", "lancet", "nejm",
-               "science", "conservative", "cool"]
-
+THEME_ORDER = ["atlas", "glm-brand", "glm", "classic", "okabe-ito", "nature", "lancet",
+               "nejm", "science", "conservative", "cool"]
 
 def resolve_theme(name):
     """Resolve a --theme value to a canonical THEMES key (alias + lenient matching).
     Returns the canonical key, or None if no match."""
     if not name:
-        return "glm-brand"  # v7.6 默认=品牌视觉（用户钦定黄蓝双斜线为默认输出）
+        return "atlas"  # v8.3.5 默认=Atlas 编辑风（配合分图型色板/OKLCH 色带）
     key = name.strip().lower()
     if key in THEMES:
         return key
@@ -255,8 +253,6 @@ def resolve_theme(name):
         if canonical.startswith(key):
             return canonical
     return None
-
-
 
 
 def cmd_list_themes():
@@ -269,7 +265,6 @@ def cmd_list_themes():
         safe = "色盲安全" if THEMES[t].get("colorblind_safe") else ""
         print(f"  {t:<14} {blocks}  {desc} {safe}")
     print("\n用法: --theme <name>   别名: default/brand→glm-brand（引擎默认）, okabe→okabe-ito, classic→classic")
-
 
 def cmd_theme_swatch(theme_key, out):
     """Render a swatch preview PNG for a theme."""
@@ -292,8 +287,6 @@ def cmd_theme_swatch(theme_key, out):
     fig.savefig(out, dpi=200, bbox_inches='tight', facecolor='white')
     plt.close(fig)
     print(f"Swatch saved: {out}", file=sys.stderr)
-
-
 
 
 def cmd_demo(args):
@@ -1821,6 +1814,8 @@ if _afcharts is not None:
     GENERATORS.update(_afcharts.EXTRA_GENERATORS)
     DEMO_DATA.update(_afcharts.EXTRA_DEMO_DATA)
 
+afpal.register_colormaps()  # v8.3.5：注册 af_* 色带（幂等）
+
 _EXC_ZH = {
     "KeyError": "缺少必需字段",
     "BadZipFile": "文件不是有效的压缩/xlsx 格式",
@@ -2970,7 +2965,7 @@ def main():
         theme_key = JOURNAL_THEME[args.journal]
         print(f"配色已联动 {theme_key} 主题（显式 --theme 可覆盖）", file=sys.stderr)
     args.theme = theme_key
-    theme = THEMES[theme_key]
+    theme = dict(THEMES[theme_key])  # v8.3.5：副本，防 --size 等写穿全局主题
     if _pal:  # v7.9.1 G1：palette 覆盖系列色（theme 定型后；热图色阶走 payload）
         theme = dict(theme); theme["colors"] = _pal
     if getattr(args, "theme", None) and args.type in ("heatmap", "cluster_heatmap"): print("NOTICE: 热图单元格配色由 --cmap/--vmin/--vmax 决定（--theme 只影响轴/文字），格色不变属预期", file=sys.stderr)  # v7.9.1 AF31

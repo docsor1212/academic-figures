@@ -584,7 +584,11 @@ def gen_heatmap(data, ax, theme, cjk_fp, **kwargs):
         matrix = np.array(matrix)
     row_labels = data.get("row_labels", data.get("y_labels", data.get("rows", data.get("labels", []))))
     col_labels = data.get("col_labels", data.get("x_labels", data.get("cols", list(data.get("series", {}).keys()))))
-    cmap = kwargs.get("cmap") or "RdBu_r"
+    cmap = kwargs.get("cmap") or "af_dusk"  # v8.3.5：默认发散色带（OKLCH，CVD 友好）
+    _pal_inject = kwargs.get("palette") if not kwargs.get("cmap") else None
+    if _pal_inject:  # v8.3.5：--palette 对热图真正生效（构建连续色阶）
+        from af_palette import palette_cmap
+        cmap = palette_cmap(_pal_inject)
     vmin = kwargs.get("vmin", None)
     vmax = kwargs.get("vmax", None)
     annot_fmt = kwargs.get("annot_format", "{:+.1f}")
@@ -598,8 +602,8 @@ def gen_heatmap(data, ax, theme, cjk_fp, **kwargs):
     # (YlOrRd) — RdBu_r's white midpoint makes low positive values look like
     # a "broken band" (断层). Diverging colormaps are only sensible when the
     # data actually spans negative values.
-    if cmap == "RdBu_r" and not has_neg and kwargs.get("cmap") is None:
-        cmap = "YlOrRd"
+    if cmap == "af_dusk" and not has_neg and kwargs.get("cmap") is None and not _pal_inject:
+        cmap = "af_fjord"  # 全正数据：冷调顺序色带
 
     if vmin is None or vmax is None:
         if has_neg:
@@ -619,7 +623,7 @@ def gen_heatmap(data, ax, theme, cjk_fp, **kwargs):
         vmax = float(matrix.max())
 
     # v7.9.1 AF40：定性色阶承载数值标度 → 提示（--discrete 才是正解）
-    _cmap_name = str(kwargs.get("cmap") or ("RdBu_r" if has_neg else "YlOrRd"))
+    _cmap_name = str(kwargs.get("cmap") or ("af_dusk" if has_neg else "af_fjord"))
     if _cmap_name.split("_r")[0] in _QUALITATIVE_CMAPS and not kwargs.get("discrete"):
         print(f"NOTICE: 定性色阶 {_cmap_name} 用于数值标度——colorbar 语义易误读；"
               f"有序离散数据请加 --discrete（阶梯映射+离散色标）", file=sys.stderr)
@@ -701,7 +705,7 @@ def gen_scatter(data, ax, theme, cjk_fp, **kwargs):
     if groups is None:
         ax.scatter(x_data, y_data, s=60 if not _raster else 12,
                    rasterized=_raster, color=theme["colors"][0],
-                   edgecolors='white', linewidth=0.5, alpha=0.7, zorder=3)
+                   edgecolors='white', linewidth=0.5, alpha=0.85, zorder=3)
     else:
         # Validate groups length matches x/y data length
         n = min(len(x_data), len(y_data))
@@ -713,7 +717,7 @@ def gen_scatter(data, ax, theme, cjk_fp, **kwargs):
             c = theme["colors"][i % len(theme["colors"])]
             ax.scatter(x_data[mask], y_data[mask], s=60 if not _raster else 12,
                        rasterized=_raster, c=c,
-                       edgecolors='white', linewidth=0.5, alpha=0.7,
+                       edgecolors='white', linewidth=0.5, alpha=0.85,
                        label=g, zorder=3)
 
     # Point labels (data["labels"] — one per (x, y) point)
@@ -737,7 +741,7 @@ def gen_scatter(data, ax, theme, cjk_fp, **kwargs):
         z = np.polyfit(x_data, y_data, 1)
         p = np.poly1d(z)
         x_line = np.linspace(x_data.min(), x_data.max(), 100)
-        ax.plot(x_line, p(x_line), '--', color='gray', alpha=0.6, linewidth=1.2,
+        ax.plot(x_line, p(x_line), '--', color='#6f6f6f', alpha=0.9, linewidth=1.2,
                 zorder=2, label='Linear trend')
         r = np.corrcoef(x_data, y_data)[0, 1]
         ax.text(0.95, 0.05, f'r = {r:.3f}', transform=ax.transAxes,
@@ -3994,10 +3998,6 @@ def gen_ridgeline(data, ax, theme, cjk_fp, **kwargs):
             continue
         kde = gaussian_kde(v)
         dens[k] = kde(grid)
-    hmax = max((d.max() for d in dens.values() if d is not None), default=1.0)
-    if hmax <= 0:
-        hmax = 1.0
-
     fs = theme["font_size"]
     fs_s = max(5.0, fs - 1.5)
     n = len(names)
@@ -4013,14 +4013,17 @@ def gen_ridgeline(data, ax, theme, cjk_fp, **kwargs):
         z = 2.0 + (n - 1 - names.index(k))  # names 自上而下：顶排 z 最大，整层覆盖下排
         if dens[k] is None:
             v0 = float(np.asarray([float(x) for x in series[k]], dtype=float)[0])
-            ax.plot([v0, v0], [base, base + 0.45], color=color, lw=3.5,
-                    solid_capstyle="butt", alpha=0.85, zorder=z)
+            ax.plot([v0, v0], [base, base + 0.45], color=color, lw=3.2,
+                    solid_capstyle="butt", alpha=0.95, zorder=z)
             degenerate.append(k)
             continue
-        d = dens[k] / hmax
-        ax.fill_between(grid, base, base + d, facecolor=color, alpha=0.85,
+        # v8.3.5：峰高按行距归一（行内形状完整、顶部绝不越过上一排基线）——
+        # 全局 hmax 归一会让高峰被上排基线裁成平顶（R14 实锤数据形状丢失）
+        _pk = float(dens[k].max())
+        d = (dens[k] / _pk * 0.92 * step) if _pk > 0 else np.zeros_like(grid)
+        ax.fill_between(grid, base, base + d, facecolor=color, alpha=1.0,
                         edgecolor="none", zorder=z)
-        ax.plot(grid, base + d, color=color, lw=1.3, zorder=z + 0.01)
+        ax.plot(grid, base + d, color=color, lw=1.0, zorder=z + 0.01)
         ax.plot([grid[0], grid[-1]], [base, base], color="#4A4A4A", lw=0.7,
                 alpha=0.65, zorder=z + 0.01)
     ax.set_yticks([bases[k] for k in names])
