@@ -24,7 +24,7 @@ when_to_use: >-
 ZCode 技能自动发现只读 frontmatter 白名单键（name/description/when_to_use/
 license/metadata），description 超 1024 字符被静默丢弃（v2.x 失效根因）。
 移出键（信息不丢失）：
-  version: 8.3.5
+  version: 8.3.6
   date: 2026-12-10
   author: docsor1212
   lang: zh
@@ -167,7 +167,7 @@ python3 scripts/gen_figure.py -t cluster_heatmap --data big.json --downsample 20
 
 ## 配色方案
 
-**默认 = `atlas`**（编辑风：钢蓝/玫瑰/深青/赭金，OKLCH 亮度阶梯，无斜纹）；`--theme glm-brand` 切回品牌黄蓝斜纹风；单系列竖向 bar 另默认竞技场风格（冠军=最高柱+皇冠，负面指标用 `--arena off` 关闭，榜单图加 `--style sketch`）。投稿需色盲安全用 `--theme okabe-ito`（Nature Methods 金标准；
+**默认 = `atlas`**（编辑风：钢蓝/玫瑰/深青/赭金，OKLCH 亮度阶梯，无斜纹；分图型默认：有序图用单一色相明度阶梯、单序列图一色到底）；`--theme glm-brand` 切回品牌黄蓝斜纹风；单系列竖向 bar 默认不再加竞技场，需要时 `--arena on`（冠军=最高柱+皇冠），榜单图加 `--style sketch`。投稿需色盲安全用 `--theme okabe-ito`（Nature Methods 金标准；
 红绿配色是常见退稿原因）。色板：`glm`/`okabe-ito`/`cool`（均色盲安全）+ `nature`/`lancet`/`nejm`/
 `science`/`conservative`/`classic`。`--style glm-hatch` 加黑色斜纹（打印友好）；`--style nature-clean`
 = 去顶右框线+无网格+无框图例；`--journal nejm|lancet|science|nature` 未显式 `--theme` 时自动联动。
@@ -234,7 +234,7 @@ python3 scripts/gen_figure.py -t cluster_heatmap --data big.json --downsample 20
 |------|------|
 | `--journal` / `--column` | 期刊预设 / 栏位（⚠ 锁定宽度，见上） |
 | `--stats auto\|multi\|cox\|bootstrap` | box/violin/raincloud 显著性标注 / forest 多因素回归 |
-| `--arena [名称\|off]` | 基准对比竞技场风格（bar 单系列，v7.7 默认启用）：每柱异质填充循环，冠军柱（=最高柱）深青绿+金色皇冠+数值加粗；负面指标（最高=最差，如错误率/不良事件）用 `--arena off` 关闭；`--arena "名称"` 按标签指定；榜单图推荐加 `--style sketch` 手绘风 |
+| `--arena [on\|名称\|off]` | 基准对比竞技场风格（bar 单系列）：`atlas` 默认主题下默认关闭（v8.3.6，编辑风净柱），其他主题仍默认启用（v7.7）；`--arena on` 启用每柱异质填充循环，冠军柱（=最高柱）深青绿+金色皇冠+数值加粗；负面指标（最高=最差）用 `--arena off` 关闭；`--arena "名称"` 按标签指定；榜单图用 `--arena on --style sketch` |
 | `--order "C,A,B" \| auto` | 类别顺序重排（bar/box/violin/line；显式列表须覆盖全部标签；auto=按值/中位数降序） |
 | `--normalize baseline\|pct100` | 归一化：各系列÷对照均值（对照=1）/ 自身首点=100（bar 系/line；误差棒同步缩放） |
 | `--doctor` | 渲染前参数/环境体检报告（省略 -o 只体检不渲染，exit 1=有发现） |

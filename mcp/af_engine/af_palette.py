@@ -350,3 +350,46 @@ try:  # 导入即注册（matplotlib 缺失时静默；渲染路径必有 matplo
     register_colormaps()
 except Exception:
     pass
+
+
+# ── v8.3.6 分图型默认色板（族级默认；只作用于 atlas 默认主题） ─────────
+FAMILY_ORDINAL = {"ridgeline", "stacked_bar"}   # 有序族：单一色相明度阶梯
+FAMILY_SINGLE = {"bar", "hbar", "horizontal_bar", "line", "lollipop"}  # 单序列用主色
+FAMILY_GROUP = {"lollipop"}  # 组着色族：data['group'] 的不同取值数=颜色数
+
+
+def series_count(chart_type, data):
+    """推断系列数：dict series/datasets 的键数；组着色族按 group 去重数。"""
+    if not isinstance(data, dict):
+        return 1
+    d = data.get("series") or data.get("datasets") or {}
+    if isinstance(d, dict) and d:
+        return len(d)
+    if chart_type in FAMILY_GROUP:
+        g = data.get("group")
+        if isinstance(g, (list, tuple)) and g:
+            uniq = {str(x) for x in g if str(x).strip()}
+            if uniq:
+                return len(uniq)
+    return 1
+
+
+def family_colors(chart_type, n, base="atlas"):
+    """族级默认色：有序族→明度阶梯；单序列→主色；其余→完整分类板。
+
+    未识别图型必须保留整板（venn/forest/flow 等按固定索引取色，缩板会越界）；
+    单色化简只对 FAMILY_SINGLE 且确为单系列时生效。"""
+    if chart_type in FAMILY_ORDINAL:
+        return ramp(CMAP_ANCHORS["af_ordinal"], max(2, int(n)))
+    if chart_type in FAMILY_SINGLE and int(n) <= 1:
+        return [PALETTES[base][0]]
+    return list(PALETTES[base])
+
+
+def apply_family_theme(theme, chart_type, data, theme_key=None, has_palette=False):
+    """按图型族替换 theme['colors']（仅 atlas 默认主题、且未显式 --palette 时）。"""
+    t = dict(theme)
+    key = theme_key or t.get("theme_key")
+    if key == "atlas" and not has_palette:
+        t["colors"] = family_colors(chart_type, series_count(chart_type, data))
+    return t

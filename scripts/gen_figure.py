@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v8.3.5: Publication-quality academic figure generator.
+academic-figures v8.3.6: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -2965,7 +2965,7 @@ def main():
         theme_key = JOURNAL_THEME[args.journal]
         print(f"配色已联动 {theme_key} 主题（显式 --theme 可覆盖）", file=sys.stderr)
     args.theme = theme_key
-    theme = dict(THEMES[theme_key])  # v8.3.5：副本，防 --size 等写穿全局主题
+    theme = dict(THEMES[theme_key], theme_key=theme_key)  # 副本：防写穿 + 记录键
     if _pal:  # v7.9.1 G1：palette 覆盖系列色（theme 定型后；热图色阶走 payload）
         theme = dict(theme); theme["colors"] = _pal
     if getattr(args, "theme", None) and args.type in ("heatmap", "cluster_heatmap"): print("NOTICE: 热图单元格配色由 --cmap/--vmin/--vmax 决定（--theme 只影响轴/文字），格色不变属预期", file=sys.stderr)  # v7.9.1 AF31
@@ -3030,6 +3030,8 @@ def main():
             data = load_data(args.data, chart_type=args.type, sheet=args.sheet,
                              csv_errors=not getattr(args, 'csv_no_errors', False))
     _apply_data_legend_args(args, data)  # v8.3.4 AF100：模板级图例位置（CLI 优先）
+    _fam_keep = bool(_pal) or bool(getattr(args, "alternate", False))  # --alternate 需要 ≥2 色
+    theme = afpal.apply_family_theme(theme, args.type, data, theme_key, _fam_keep)  # v8.3.6 族级默认
     if (args.type == "cluster_heatmap" and isinstance(data, dict)  # v3.1 降采样：>3000 自动 2000
             and isinstance(data.get("matrix"), list)):
         _m = data["matrix"]
@@ -3217,7 +3219,7 @@ def main():
     gen_func = GENERATORS[args.type]
     kwargs = {
         "show_values": args.show_values, "arena": args.arena,
-        "arena_default": args.arena is None and args.type == "bar" and not args.horizontal and not getattr(args, "pub_ready_applied", False),
+        "arena_default": args.arena is None and args.type == "bar" and not args.horizontal and theme_key != "atlas" and not getattr(args, "pub_ready_applied", False),
         "trend": args.trend and not args.no_trend,
         "peak_label": getattr(args, "peak_label", False),
         "cmap": args.cmap,
