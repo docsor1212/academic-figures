@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v8.3.6: Publication-quality academic figure generator.
+academic-figures v8.3.7: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -2650,6 +2650,8 @@ def main():
     parser.add_argument("--vmax", type=float, default=None, help="热图色阶上限")
     parser.add_argument("--annot", nargs="?", const="auto", default=None, metavar="on|auto|off", help="热图格内数值标注（v7.9.1：auto=超 30 行/列自动隐藏）；--cell-edge 格线描边（低对比色阶保结构）"); parser.add_argument("--cell-edge", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--discrete", action="store_true", help="热图离散色阶（有序离散标度：阶梯映射+离散色标，v7.9.1）"); parser.add_argument("--palette", default=None, metavar='"#hex,#hex,..."', help="外部配色注入（v7.9.1）：分类图按序替换主题系列色，热图按给定顺序构建连续色阶（浅端对齐低值）；flow 图取首色为主链基色、尾色为终点强调色，自动衍生同族明度阶梯（v8.0.4）")
+    parser.add_argument("--semantic", nargs="?", const="on", default=None, metavar="on|off",
+                        help="语义配色角色（v8.3.7）：数据带 roles 映射时自动生效；--semantic on 另按名称关键词自动识别对照/处理/疾病/获益（仅 atlas 默认主题）")
     parser.add_argument("--horizontal", action="store_true", help="水平柱状图（即 hbar）"); parser.add_argument("--hatch", nargs="?", const="on", default=None, metavar="on|off", help="柱体加斜线填充（打印友好）；--hatch off 显式关闭（含品牌默认斜纹）")
     parser.add_argument("--alternate", action="store_true",
                         help="GLM 风格：单系列柱子交替前两种主题色")
@@ -3032,6 +3034,7 @@ def main():
     _apply_data_legend_args(args, data)  # v8.3.4 AF100：模板级图例位置（CLI 优先）
     _fam_keep = bool(_pal) or bool(getattr(args, "alternate", False))  # --alternate 需要 ≥2 色
     theme = afpal.apply_family_theme(theme, args.type, data, theme_key, _fam_keep)  # v8.3.6 族级默认
+    theme, _, _ = afpal.apply_semantic_theme(theme, data, theme_key, _fam_keep, auto=(getattr(args, "semantic", None) == "on"))  # v8.3.7 roles
     if (args.type == "cluster_heatmap" and isinstance(data, dict)  # v3.1 降采样：>3000 自动 2000
             and isinstance(data.get("matrix"), list)):
         _m = data["matrix"]

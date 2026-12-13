@@ -6,13 +6,23 @@
 # Changelog / 版本历史（完整存档）
 
 > **何时读我**：查某个版本改了什么。Ctrl-F 版本号。
-> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.3.6、v8.3.5、v8.3.4。
+> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.3.7、v8.3.6、v8.3.5。
 > **回 INDEX**：SKILL.md「版本历史」。
 
 
 
 
 
+
+
+## 8.3.4 — 2026-12-10
+
+**文档渐进披露与图例打磨批（AF100/AF101）**：
+
+- **渐进披露**：SKILL.md 与 SKILL_ZH.md 的「Chart Types / 图表类型」逐图型详表（EN 7.1KB+ZH 6.8KB）下沉至 `references/chart-types.md`（双语全表），主文档保留 42 canonical（+3 aliases）口径与路由指针；主文档体积 32948→26019B / 33000→26381B，腾出 ~7KB 披露余量。
+- **AF100 数据级图例位置**：模板可自带 `legend_loc`/`legend_outside`（CLI 显式值优先）；105-grouped-npk 外置图例，不再压第一组柱。
+- **AF101 措辞统一**：96-box-attitude 的 note/insight 统一为「百分制（0–100，Favorable 比例取整）」口径，案例索引同步重生成。
+- 测试：`TestV80304DocsDisclosure` 3 项（详表下沉/数据级图例注入与 CLI 优先/96 措辞）；**746 测试**。
 
 
 ## 8.3.3 — 2026-12-10

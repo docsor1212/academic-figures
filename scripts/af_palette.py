@@ -11,6 +11,7 @@
 命名空间：oklch / hex / contrast / delta_e / simulate 六组纯函数。
 """
 import math
+import sys
 
 # ── sRGB / OKLab 基础 ────────────────────────────────────────────────
 _M1 = ((0.4122214708, 0.5363325363, 0.0514459929),
@@ -304,6 +305,97 @@ CMAP_ANCHORS = {
     "af_ordinal": {0.0: (0.80, 0.060, 215), 0.5: (0.55, 0.085, 215),
                    1.0: (0.25, 0.065, 225)},
 }
+
+# ── v8.3.7 语义配色角色（跨面板一色一义） ────────────────────────────
+# 角色 = 数据语义（对照/处理/疾病/获益），不是色名。色值取 atlas 族，
+# 保证与分图型默认同一视觉体系；显式 roles 映射优先，--semantic on 时
+# 再按名称关键词自动识别（中英双语）。
+SEMANTIC_ROLES = {
+    "control": "#8a8a8a",    # 对照/基线/安慰剂
+    "treatment": "#2c6194",  # 处理/干预/新方案
+    "disease": "#c05b6e",    # 疾病/风险/上调
+    "benefit": "#005956",    # 获益/保护/下调
+    "secondary": "#8a6430",  # 次级对比（深赭；线/点直接达标，避免被细元素压暗改写）
+    "tertiary": "#4d2456",   # 第三/四类
+    "muted": "#b3b3b3",      # 不显著/背景
+}
+ROLE_ALIASES = {
+    "ctrl": "control", "placebo": "control", "baseline": "control",
+    "对照": "control", "基线": "control", "安慰剂": "control",
+    "treat": "treatment", "intervention": "treatment", "处理": "treatment",
+    "治疗": "treatment", "干预": "treatment", "实验组": "treatment",
+    "case": "disease", "patient": "disease", "risk": "disease",
+    "疾病": "disease", "患者": "disease", "病例": "disease", "高风险": "disease",
+    "protect": "benefit", "保护": "benefit", "获益": "benefit", "改善": "benefit",
+    "次级": "secondary", "第三": "tertiary", "背景": "muted", "不显著": "muted",
+}
+ROLE_KEYWORDS = {
+    "control": ("control", "placebo", "baseline", "对照", "基线", "安慰剂", "空白"),
+    "treatment": ("treat", "intervention", "处理", "治疗", "干预", "实验组", "新方案"),
+    "disease": ("disease", "case", "patient", "risk", "疾病", "患者", "病例", "高风险"),
+    "benefit": ("benefit", "protect", "保护", "获益", "改善"),
+    "secondary": ("secondary", "次级"),
+}
+_ROLE_NAMES = set(SEMANTIC_ROLES)
+
+
+def normalize_role(role):
+    """角色名归一（别名→标准角色；未知返回 None）。"""
+    r = str(role or "").strip().lower()
+    r = ROLE_ALIASES.get(r, r)
+    return r if r in _ROLE_NAMES else None
+
+
+def role_of(name, roles=None, auto=False):
+    """显式 roles 映射优先；auto=True 时按名称关键词识别。返回标准角色或 None。"""
+    if isinstance(roles, dict) and str(name) in roles:
+        return normalize_role(roles.get(str(name)))
+    if not auto:
+        return None
+    low = str(name).lower()
+    for role, kws in ROLE_KEYWORDS.items():
+        if any(k in low for k in kws):
+            return role
+    return None
+
+
+def semantic_colors(names, base="atlas", roles=None, auto=False):
+    """与 names 等长的语义色列表；未命中角色的系列按分类板顺位取色。"""
+    pal = list(PALETTES[base])
+    out = []
+    for i, n in enumerate(names):
+        role = role_of(n, roles=roles, auto=auto)
+        out.append(SEMANTIC_ROLES.get(role) or pal[i % len(pal)])
+    return out
+
+
+def apply_semantic_theme(theme, data, theme_key=None, has_palette=False, auto=False):
+    """按数据 roles（或 --semantic on 自动识别）替换 theme['colors']。
+
+    仅 atlas 默认主题且未显式 --palette 时生效；返回 (theme, used, ignored)。
+    used=命中角色数；ignored=声明了 roles 但主题不是 atlas 时为 True（调用方提示）。"""
+    t = dict(theme)
+    key = theme_key or t.get("theme_key")
+    if not isinstance(data, dict):
+        return t, 0, False
+    roles = data.get("roles") if isinstance(data.get("roles"), dict) else None
+    if not roles and not auto:
+        return t, 0, False
+    if key != "atlas" or has_palette:
+        if roles:
+            print("[ignored] roles 仅在默认 atlas 主题下生效"
+                  "（当前指定了其他主题或 --palette）", file=sys.stderr)
+        return t, 0, bool(roles)
+    ser = data.get("series") or data.get("datasets") or {}
+    if not isinstance(ser, dict) or not ser:
+        return t, 0, False
+    names = list(ser.keys())
+    hit = [n for n in names if role_of(n, roles=roles, auto=auto)]
+    if hit:
+        t["colors"] = semantic_colors(names, "atlas", roles=roles, auto=auto)
+        print(f"[semantic] 已按语义角色取色 {len(hit)} 个系列"
+              "（对照=灰/处理=主色/疾病=玫瑰/获益=深青）", file=sys.stderr)
+    return t, len(hit), False
 
 
 def cmap_colors(name, n=9):

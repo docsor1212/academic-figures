@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.3.6", self.zh)
-        self.assertIn("version: 8.3.6", self.en)
+        self.assertIn("version: 8.3.7", self.zh)
+        self.assertIn("version: 8.3.7", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.3.6", self.zh)
-        self.assertIn("version: 8.3.6", self.en)
+        self.assertIn("version: 8.3.7", self.zh)
+        self.assertIn("version: 8.3.7", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.3.6", self.zh)
-        self.assertIn("version: 8.3.6", self.en)
+        self.assertIn("version: 8.3.7", self.zh)
+        self.assertIn("version: 8.3.7", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.3.6", zh)
+        self.assertIn("version: 8.3.7", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.6", t, name)
+            self.assertIn("version: 8.3.7", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.6", t, name)
+            self.assertIn("version: 8.3.7", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.6", t, name)
+            self.assertIn("version: 8.3.7", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.6", t, name)
+            self.assertIn("version: 8.3.7", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -7801,7 +7801,9 @@ class TestV70800(unittest.TestCase):
         self.assertIn("语义配色角色表", cg)
         self.assertIn("#c05b6e", cg)
         self.assertIn("#005956", cg)
-        self.assertIn("引擎不强制", cg)
+        self.assertIn('"roles"', cg)
+        self.assertIn("--semantic on", cg)
+        self.assertIn("仅 `atlas` 生效", cg)
         sk = self._rd("SKILL.md")
         self.assertIn("Problem-first gate", sk)
         self.assertIn("reviewer-cases.md", sk)
@@ -12367,6 +12369,79 @@ class TestV80306FamilyDefaults(unittest.TestCase):
         af_shared.apply_stroke_contrast(fig, disclose=False)
         self.assertEqual(to_hex(ln_keep.get_color()).lower(), "#91c8d6")
         self.assertNotEqual(to_hex(ln_norm.get_color()).lower(), "#91c8d6")
+
+
+class TestV80307SemanticRoles(unittest.TestCase):
+    """v8.3.7：语义配色角色（roles 数据键 / --semantic 自动识别 / 跨面板一色一义）。"""
+
+    def test_role_normalize_and_detect(self):
+        import af_palette as pf
+        self.assertEqual(pf.normalize_role("对照"), "control")
+        self.assertEqual(pf.normalize_role("Treatment"), "treatment")
+        self.assertIsNone(pf.normalize_role("unknown-role"))
+        # 显式 roles 优先于关键词
+        self.assertEqual(pf.role_of("Treatment", {"Treatment": "benefit"}), "benefit")
+        # 自动识别（中英）
+        self.assertEqual(pf.role_of("对照组", auto=True), "control")
+        self.assertEqual(pf.role_of("Dose 1", auto=True), None)
+        self.assertEqual(pf.role_of("合并症患者", auto=True), "disease")
+
+    def test_semantic_theme_scope(self):
+        import af_palette as pf
+        data = {"series": {"Control": [1], "New drug": [2], "Other": [3]},
+                "roles": {"New drug": "treatment"}}
+        atlas = {"theme_key": "atlas", "colors": pf.PALETTES["atlas"]}
+        t, hit, ign = pf.apply_semantic_theme(dict(atlas), data)
+        self.assertEqual(hit, 1)   # 仅 New drug 显式声明角色
+        self.assertEqual(t["colors"][1], pf.SEMANTIC_ROLES["treatment"])
+        t2, hit2, _ = pf.apply_semantic_theme(dict(atlas), {"series": {"A": [1]}})
+        self.assertEqual(hit2, 0)
+        self.assertEqual(t2["colors"], pf.PALETTES["atlas"])
+        t3, hit3, ign3 = pf.apply_semantic_theme(dict(atlas), data, has_palette=True)
+        self.assertEqual((hit3, ign3), (0, True))
+        nejm = {"theme_key": "nejm", "colors": ["#111111"]}
+        t4, hit4, ign4 = pf.apply_semantic_theme(dict(nejm), data)
+        self.assertEqual((hit4, ign4), (0, True))
+
+    def test_role_colors_line_safe(self):
+        # 角色色必须免于细元素压暗改写：有彩色 L*≤55 且白底≥3:1；
+        # secondary 与 control 灰保持 ≥8 L* 间距（灰度打印可分）
+        import af_palette as pf
+        for role, h in pf.SEMANTIC_ROLES.items():
+            if role == "muted":      # muted=背景面积专用，不用于线/点
+                continue
+            rgb = pf.hex_to_rgb(h)
+            self.assertGreaterEqual(pf.white_contrast(h), 3.0, (role, h))
+            if max(rgb) - min(rgb) >= 0.06:   # 有彩色：细元素门禁 L*≤55
+                self.assertLessEqual(pf.lstar(h), 55.0, (role, h))
+        d_l = abs(pf.lstar(pf.SEMANTIC_ROLES["secondary"])
+                  - pf.lstar(pf.SEMANTIC_ROLES["control"]))
+        self.assertGreaterEqual(d_l, 8.0, f"secondary/control 灰度仅差 {d_l:.1f} L*")
+
+    def test_roles_render_pixels(self):
+        td = tempfile.mkdtemp(prefix="af837_")
+        data = {"labels": ["Wk 12", "Wk 24"],
+                "series": {"Control": [28, 32], "Treatment": [62, 71]},
+                "roles": {"Control": "control", "Treatment": "treatment"}}
+        dp = os.path.join(td, "d.json")
+        with io.open(dp, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        op = os.path.join(td, "o.png")
+        r = subprocess.run([sys.executable, "-B", GEN, "-t", "bar", "-d", dp,
+                            "-o", op, "--dpi", "80"],
+                           capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        self.assertIn("[semantic]", r.stderr)
+        im = _PILImage.open(op).convert("RGB")
+        from collections import Counter
+        cnt = Counter(im.getdata())
+
+        def n_of(h):
+            rgb = tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+            return sum(n for c, n in cnt.items()
+                       if all(abs(c[i] - rgb[i]) <= 3 for i in range(3)))
+        self.assertGreater(n_of("#8a8a8a"), 20000, "对照柱未取灰")
+        self.assertGreater(n_of("#2c6194"), 20000, "处理柱未取主色")
 
 
 if __name__ == "__main__":

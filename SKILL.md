@@ -35,7 +35,7 @@ ZCode skill auto-discovery reads ONLY the frontmatter whitelist keys
 (name / description / when_to_use / license / metadata); a description over
 1024 chars is silently dropped (root cause of the v2.x discovery failure).
 Keys moved out of frontmatter (info preserved):
-  version: 8.3.6
+  version: 8.3.7
   date: 2026-12-10
   author: docsor1212
   metadata: {clawdbot: {emoji: "📊", category: visualization}}
@@ -265,6 +265,7 @@ High-frequency flags (full cheatsheet: `references/cheatsheet.md`):
 |------|-------------|
 | `--journal` / `--column` | Journal presets / column layout (⚠ locks width, see above) |
 | `--stats auto\|multi\|cox\|bootstrap` | Significance brackets on box/violin/raincloud / Cox forest; `cox` × `-t subgroup` = one-command subgroup analysis (v5.8: `--subgroup-vars`/`--treatment`/`--cut`) |
+| `--semantic [on\|off]` | Semantic color roles (v8.3.7): data `roles` map (series → control/treatment/disease/benefit) applies under the default `atlas` theme; `--semantic on` also auto-detects names; explicit theme/palette wins |
 | `--arena [on\|name\|off]` | Benchmark-arena style for single-series vertical bar: OFF by default under the `atlas` theme (v8.3.6, clean editorial bars), still default-ON for other themes (v7.7); `--arena on` enables per-bar fill cycle with champion (max bar) in teal + golden crown + bold value; negative metrics: `--arena off`; `--arena "Name"` pins by label; leaderboard look: `--arena on --style sketch` |
 | `--order "C,A,B" \| auto` | Reorder categories (bar/box/violin/line; explicit list must cover all labels; auto = descending by value/median) |
 | `--normalize baseline\|pct100` | Normalize: divide by control mean (control = 1) / first point = 100 (bar family/line; error bars rescaled) |
