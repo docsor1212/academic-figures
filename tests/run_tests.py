@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.3.8", self.zh)
-        self.assertIn("version: 8.3.8", self.en)
+        self.assertIn("version: 8.3.9", self.zh)
+        self.assertIn("version: 8.3.9", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.3.8", self.zh)
-        self.assertIn("version: 8.3.8", self.en)
+        self.assertIn("version: 8.3.9", self.zh)
+        self.assertIn("version: 8.3.9", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.3.8", self.zh)
-        self.assertIn("version: 8.3.8", self.en)
+        self.assertIn("version: 8.3.9", self.zh)
+        self.assertIn("version: 8.3.9", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.3.8", zh)
+        self.assertIn("version: 8.3.9", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.8", t, name)
+            self.assertIn("version: 8.3.9", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.8", t, name)
+            self.assertIn("version: 8.3.9", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.8", t, name)
+            self.assertIn("version: 8.3.9", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.8", t, name)
+            self.assertIn("version: 8.3.9", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -12524,6 +12524,85 @@ class TestV80308Typography(unittest.TestCase):
         self.assertIn("tick", sizes)
         self.assertGreater(sizes["title"], sizes["tick"],
                            f"标题字号被重置: {sizes}")
+
+
+class TestV80309Layout(unittest.TestCase):
+    """v8.3.9：布局与节奏（热图等格/组合面板间距/刻度角度锁定）。"""
+
+    def _render(self, td, ctype, data, out, extra=()):
+        dp = os.path.join(td, "d.json")
+        with io.open(dp, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False)
+        r = subprocess.run([sys.executable, "-B", GEN, "-t", ctype, "-d", dp,
+                            "-o", out] + list(extra),
+                           capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        return r
+
+    def test_heatmap_square_cells(self):
+        try:
+            import pymupdf as fitz
+        except Exception:
+            self.skipTest("pymupdf 不可用")
+        td = tempfile.mkdtemp(prefix="af839h_")
+        data = {"matrix": [[1, 2, 3, 4, 5, 6, 7, 8], [8, 7, 6, 5, 4, 3, 2, 1]],
+                "row_labels": ["A", "B"], "col_labels": ["c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8"]}
+        op = os.path.join(td, "h.pdf")
+        self._render(td, "heatmap", data, op, ["--square-cells"])
+        # imshow 整块是一个矩形：等格时 宽/高 = 列数/行数 = 4
+        target = 8 / 2
+        best = None
+        for dr in fitz.open(op)[0].get_drawings():
+            for it in dr["items"]:
+                if it[0] == "re":
+                    r = it[1]
+                    if r.width > 50 and r.height > 20:
+                        ratio = r.width / r.height
+                        if best is None or abs(ratio - target) < abs(best - target):
+                            best = ratio
+        self.assertIsNotNone(best, "未找到热图矩形")
+        self.assertAlmostEqual(best, target, delta=0.12,
+                               msg=f"热图矩阵宽高比 {best:.3f} ≠ {target}（非等格）")
+
+    def test_composite_panel_spacing(self):
+        root = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
+        src = io.open(os.path.join(root, "scripts", "af_draw.py"), encoding="utf-8").read()
+        self.assertIn('data.get("panel_wspace"', src)
+        self.assertIn('data.get("panel_hspace"', src)
+        with io.open(os.path.join(root, "templates", "08-panel-composite.json"),
+                     encoding="utf-8") as f:
+            base = json.load(f)
+        td = tempfile.mkdtemp(prefix="af839c_")
+        outs = []
+        for gap in (0.12, 0.9):
+            d = json.loads(json.dumps(base))
+            d["panel_wspace"] = gap
+            d.pop("_command", None)
+            op = os.path.join(td, f"g{gap}.png")
+            self._render(td, "composite", d, op, ["--dpi", "80"])
+            outs.append(io.open(op, "rb").read())
+        self.assertNotEqual(outs[0], outs[1], "panel_wspace 未生效（两版像素完全相同）")
+
+    def test_xtick_rotate_lock(self):
+        try:
+            import pymupdf as fitz
+        except Exception:
+            self.skipTest("pymupdf 不可用")
+        td = tempfile.mkdtemp(prefix="af839r_")
+        data = {"labels": ["Wk 0", "Wk 4", "Wk 8", "Wk 12"],
+                "series": {"S": [52, 60, 68, 74]}}
+        op = os.path.join(td, "r.pdf")
+        self._render(td, "line", data, op, ["--xtick-rotate", "45"])
+        dirs = []
+        for b in fitz.open(op)[0].get_text("rawdict")["blocks"]:
+            for l in b.get("lines", []):
+                txt = "".join(c["c"] for s in l["spans"] for c in s["chars"]).strip()
+                if txt in ("Wk 0", "Wk 4", "Wk 8", "Wk 12"):
+                    dirs.append(tuple(round(v, 2) for v in l["dir"]))
+        self.assertTrue(dirs, "未找到刻度文本")
+        self.assertEqual(len(set(dirs)), 1, f"刻度角度不一致: {set(dirs)}")
+        dx, dy = dirs[0]
+        self.assertGreater(abs(dy), 0.5, f"刻度未旋转: {dirs[0]}")
 
 
 if __name__ == "__main__":
