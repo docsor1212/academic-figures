@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.3.7（当前）** | 2026-12-10 | 语义配色角色：数据 `roles`（系列→control/treatment/disease/benefit）在 atlas 默认主题下自动应用，`--semantic on` 按名称关键词自动识别；跨面板一色一义；显式主题/色板优先；763 测试 |
+| **v8.3.8（当前）** | 2026-12-10 | 字体与层级：`--font` 家族选择+可用性回退链（Arial→Liberation Sans、Helvetica→Nimbus Sans、serif→DejaVu Serif，回退 stderr 披露）；字号令牌 `type_scale`（title base+1/axis/tick−1/legend−1/annot≥5.5）接入标题/刻度/图例（输出零变化）；新增 `references/typography.md`；标题字号回归修复；767 测试 |
+| v8.3.7 | 2026-12-10 | 语义配色角色：数据 `roles`（系列→control/treatment/disease/benefit）在 atlas 默认主题下自动应用，`--semantic on` 按名称关键词自动识别；跨面板一色一义；显式主题/色板优先；763 测试 |
 | v8.3.6 | 2026-12-10 | 分图型默认色板：有序族（山脊/堆积柱）默认 `af_ordinal` 明度阶梯、单序列图（柱/横条/折线/棒棒糖）默认主色一色到底（atlas 下关闭冠军高亮与默认竞技场）、flow 角色色、堆积柱浅段标签自适应、棒棒糖分组色/茎杆对比、流程汇流路由、山脊顶线豁免；预览 100dpi；759 测试 |
 | v8.3.5 | 2026-12-10 | 配色引擎 v2：`af_palette.py`（OKLCH/色盲模拟/ΔE00/色带生成）；新默认主题 `atlas`（8 色亮度阶梯、色盲可辨、无斜纹）；内置色带 `af_fjord/af_ember/af_moss/af_dusk/af_ordinal`；热图默认换新色带、`--palette` 对热图真正生效；journal 主题低饱和重做；ridge 峰高行距归一；753 测试 |
 | v8.3.4 | 2026-12-10 | 文档渐进披露：Chart Types 详表下沉 `references/chart-types.md`（SKILL 32948→26019B、SKILL_ZH 33000→26381B）；105 图例外置（数据级 legend_loc/legend_outside，CLI 优先）；96 百分制措辞统一；746 测试 |
@@ -106,6 +107,17 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.3.8 — 2026-12-10
+
+**字体与层级（可执行的排版接口）**：
+
+- **`--font [sans|helvetica|arial|serif]`**：按「首选→度量兼容回退」解析（Arial→Liberation Sans→Nimbus Sans、Helvetica→Nimbus Sans→Liberation Sans、serif→DejaVu Serif→Liberation Serif）；首选缺失走 stderr `[font] … 回退 …` 披露；只改家族不改字号，中文仍自动挂 CJK 字体。
+- **字号令牌**：`af_shared.type_scale(base)` 定义 title = base+1、axis = base、tick/legend = base−1（≥5）、annot = max(5.5, base−1）；标题、刻度、图例三处接入。
+- **标题字号回归修复（实锤）**：`set_title(..., fontproperties=None)` 会在属性更新时把字号重置回默认（标题长期停在 10pt，未吃到 +1 档）；改为仅在 CJK 标题时传 fontproperties，标题真正 12pt（PDF span 实测 10→12），补回归锁。
+- **文档**：新增 `references/typography.md`（家族回退表/层级令牌/数字与单位约定，含「何时读我」入口块）；SKILL 双语参数表与文件索引、limits 同步。
+- **验证**：PDF 嵌入字体实测（`--font serif` → DejaVuSerif；`--font arial` → LiberationSans 且披露回退）；模板渲染逐像素不变（无金标漂移）。
+- 测试：`TestV80308Typography` 4 项（字体栈解析与回退/字号令牌比例/CLI 出图与 PDF 嵌入字体/标题字号不被 fontproperties 重置）；**767 测试**。
+
 ## 8.3.7 — 2026-12-10
 
 **语义配色角色（跨面板一色一义）**：
@@ -133,17 +145,3 @@
 - **预览缩略图 100dpi**：原 60dpi 下窄幅期刊图刻度仅 5px；统一 100dpi（总 1.76MB，预算 2.0MB），文字可读。
 - 作用域：仅当主题为 `atlas` 且未显式 `--palette` 时生效；显式主题、显式色板、模板带色均原样尊重。
 - 测试：`TestV80306FamilyDefaults` 6 项（族级色单元含 flow 全板/作用域与镜像接线/单序列柱单色/堆积柱浅段深色标签/flow 汇流不横穿框间/山脊顶线不压暗）；**759 测试**。
-
-## 8.3.5 — 2026-12-10
-
-**配色引擎 v2 与默认视觉重做**：
-
-- **`scripts/af_palette.py`（新模块）**：纯标准库 OKLCH 色彩空间（sRGB 往返零误差）、WCAG 对比、CIEDE2000、色盲模拟（protan/deutan/tritan）、色带插值与 gamut 映射、分类色板体检（ΔE/灰度/色盲）。
-- **新默认主题 `atlas`**：8 色按 CIELAB L* 阶梯构造（相邻差 ≥5，灰度可分），规避红绿对立；deutan/protan 最差 ΔE00 ≥10；默认无斜纹、细网格、去顶右框。原 `glm-brand` 保留为显式品牌风（斜纹）。主题总数 9→11。
-- **内置色带**：`af_fjord`（冰蓝→深青，L* 单调）、`af_ember`（暖沙→深褐）、`af_moss`（苔绿→深林）、`af_dusk`（青↔砂发散，两端 L* 对称）、`af_ordinal`（>8 类明度阶梯）；导入即注册，支持 `_r` 反向。
-- **热图默认色带**：发散→`af_dusk`、全正→`af_fjord`（原 RdBu_r/YlOrRd 保留为显式选项）；`--palette` 注入对热图真正生效（此前 help/limits 承诺无实现，构建连续色阶）。
-- **缺陷修复**：`--size` 曾写穿全局 `THEMES`（改为主题副本）；SKILL 双语主题计数与默认口径对齐。
-- 文档：`references/color-guide.md` 重写（色带库/色盲门禁/语义角色表对齐 atlas）。
-- **journal 主题低饱和重做**：nature/lancet/nejm/science 的系列色由高饱和原色（如亮红/亮绿/纯蓝）改为低饱和编辑风（藏蓝/砖红/鼠尾草绿/赭金），保持期刊色相识别度；105/02 等模板预览同步更新。
-- **ridge 峰高行距归一**：原全局 hmax 归一会让高峰被上排基线裁成平顶（数据形状丢失）——改为行内归一 × 0.92 行距，任何组不越过上一排基线；补几何锁。
-- 测试：`TestV80305PaletteEngine` 7 项（OKLCH 往返/atlas 体检/色带注册与单调/默认主题与热图默认/热图 palette 注入/主题防写穿/山脊峰高带）；**753 测试**。

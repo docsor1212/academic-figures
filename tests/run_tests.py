@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.3.7", self.zh)
-        self.assertIn("version: 8.3.7", self.en)
+        self.assertIn("version: 8.3.8", self.zh)
+        self.assertIn("version: 8.3.8", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.3.7", self.zh)
-        self.assertIn("version: 8.3.7", self.en)
+        self.assertIn("version: 8.3.8", self.zh)
+        self.assertIn("version: 8.3.8", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.3.7", self.zh)
-        self.assertIn("version: 8.3.7", self.en)
+        self.assertIn("version: 8.3.8", self.zh)
+        self.assertIn("version: 8.3.8", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.3.7", zh)
+        self.assertIn("version: 8.3.8", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.7", t, name)
+            self.assertIn("version: 8.3.8", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.7", t, name)
+            self.assertIn("version: 8.3.8", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.7", t, name)
+            self.assertIn("version: 8.3.8", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.3.7", t, name)
+            self.assertIn("version: 8.3.8", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -12442,6 +12442,88 @@ class TestV80307SemanticRoles(unittest.TestCase):
                        if all(abs(c[i] - rgb[i]) <= 3 for i in range(3)))
         self.assertGreater(n_of("#8a8a8a"), 20000, "对照柱未取灰")
         self.assertGreater(n_of("#2c6194"), 20000, "处理柱未取主色")
+
+
+class TestV80308Typography(unittest.TestCase):
+    """v8.3.8：字体栈解析/回退披露/字号层级令牌。"""
+
+    def test_font_stack_resolution(self):
+        import af_shared as afsh
+        fam, stack, fell = afsh.resolve_font_family("arial")
+        self.assertIn(fam, ("Arial", "Liberation Sans", "Nimbus Sans", "DejaVu Sans"))
+        self.assertEqual(stack, afsh.FONT_STACKS["arial"])
+        self.assertTrue(fell, "本机无 Arial 时必须标记回退")
+        fam_s, stack_s, _ = afsh.resolve_font_family("serif")
+        self.assertIn(fam_s, ("DejaVu Serif", "Liberation Serif", "Times New Roman"))
+        self.assertEqual(afsh.resolve_font_family("nosuch")[0], "DejaVu Sans")
+
+    def test_type_scale_ratios(self):
+        import af_shared as afsh
+        ts = afsh.type_scale(8)
+        self.assertEqual(ts["axis"], 8)
+        self.assertEqual(ts["title"], 9)
+        self.assertEqual(ts["tick"], 7)
+        self.assertEqual(ts["legend"], 7)
+        self.assertGreaterEqual(ts["annot"], 5.5)
+        ts2 = afsh.type_scale(6)
+        self.assertGreaterEqual(min(ts2.values()), 5.0)
+
+    def test_font_cli_pdf_embed(self):
+        try:
+            import pymupdf as fitz
+        except Exception:
+            self.skipTest("pymupdf 不可用")
+        td = tempfile.mkdtemp(prefix="af838_")
+        dp = os.path.join(td, "d.json")
+        with io.open(dp, "w", encoding="utf-8") as f:
+            json.dump({"labels": ["A", "B"], "series": {"S": [3, 5]}}, f)
+        for font, want in (("serif", "DejaVuSerif"), ("arial", "LiberationSans")):
+            op = os.path.join(td, f"{font}.pdf")
+            r = subprocess.run([sys.executable, "-B", GEN, "-t", "bar", "-d", dp,
+                                "-o", op, "--font", font],
+                               capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+            self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+            doc = fitz.open(op)
+            names = " ".join(x[3] for x in doc[0].get_fonts())
+            self.assertIn(want, names, f"--font {font} 未嵌入 {want}: {names}")
+            if font == "arial":
+                self.assertIn("[font]", r.stderr, "首选缺失必须 stderr 披露回退")
+        # 默认不产生字体披露
+        op = os.path.join(td, "def.png")
+        r = subprocess.run([sys.executable, "-B", GEN, "-t", "bar", "-d", dp,
+                            "-o", op], capture_output=True, text=True, timeout=240,
+                           cwd=SCRIPT_DIR)
+        self.assertNotIn("[font]", r.stderr)
+
+    def test_title_size_survives_fontproperties(self):
+        # v8.3.8 实锤回归：set_title(fontproperties=None) 会把字号重置回默认，
+        # 标题必须真正吃到 type_scale["title"]（> 刻度字号）
+        try:
+            import pymupdf as fitz
+        except Exception:
+            self.skipTest("pymupdf 不可用")
+        td = tempfile.mkdtemp(prefix="af838t_")
+        dp = os.path.join(td, "d.json")
+        with io.open(dp, "w", encoding="utf-8") as f:
+            json.dump({"labels": ["A", "B"], "series": {"S": [3, 5]}}, f)
+        op = os.path.join(td, "t.pdf")
+        r = subprocess.run([sys.executable, "-B", GEN, "-t", "bar", "-d", dp,
+                            "-o", op, "--title", "TITLE TEST"],
+                           capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        sizes = {}
+        for b in fitz.open(op)[0].get_text("rawdict")["blocks"]:
+            for l in b.get("lines", []):
+                for s in l["spans"]:
+                    txt = "".join(c["c"] for c in s["chars"]).strip()
+                    if txt == "TITLE TEST":
+                        sizes["title"] = s["size"]
+                    elif txt in ("A", "B"):
+                        sizes["tick"] = s["size"]
+        self.assertIn("title", sizes)
+        self.assertIn("tick", sizes)
+        self.assertGreater(sizes["title"], sizes["tick"],
+                           f"标题字号被重置: {sizes}")
 
 
 if __name__ == "__main__":
