@@ -11624,7 +11624,7 @@ class TestV80208EvalFixes(unittest.TestCase):
         skill = open(os.path.join(os.path.dirname(SCRIPT_DIR), "SKILL.md"),
                      encoding="utf-8").read()
         self.assertIn("45 chart types (+3 aliases)", skill)
-        self.assertNotIn("45 chart types", skill)
+        self.assertNotIn("46 chart types", skill)
         pypr = open(os.path.join(os.path.dirname(SCRIPT_DIR), "mcp", "pyproject.toml"),
                     encoding="utf-8").read()
         self.assertIn("45 canonical chart types", pypr)
