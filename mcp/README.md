@@ -47,6 +47,8 @@ Codex：`codex mcp add academic-figures -- uvx --from "git+https://github.com/do
 | `suggest_chart` | 数据驱动图型推荐 |
 | `doctor` | 渲染前参数/环境体检（只体检不渲染） |
 | `query_capability` | 查图型能力面：chart 留空=全注册表+旗标域速览；指定图型=专属/域外旗标详情（动态真值=引擎，防清单漂移） |
+| `query_case` | 案例检索（随包 124 套场景模板）：`chart`/`keyword`/`journal` 过滤 + `limit`（默认 8，上限 200）；返回可运行命令、解读与成品预览路径 |
+| `get_case` | 取单案例完整内容：模板 JSON 全部数据字段 + `command` + `insight` + `preview` 路径（v8.5.2） |
 
 Resources：`capability://matrix`（全图型注册表×期刊预设）、`capability://changelog`。
 Prompt：`chart_picker`（选图引导）。
