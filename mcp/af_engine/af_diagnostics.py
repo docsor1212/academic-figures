@@ -148,6 +148,8 @@ _KNOWN_DATA_FIELDS = [
   # v8.5.0：dotplot 气泡点阵字段（size/color 矩阵 + 阈值 + 图例/标签样式）
   "size", "color", "size_label", "value_label", "threshold", "size_legend",
   "row_side", "italic_rows",
+  # v8.5.3：dotplot 列分组带（全高浅底色 + 顶部分组标签）
+  "col_groups",
 ]
 
 

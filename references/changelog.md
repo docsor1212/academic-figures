@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.5.2（当前）** | 2026-12-16 | MCP 案例面升级：新增 `get_case` 工具（模板 JSON 全量数据+命令+解读+预览路径，未命中给模糊候选）；`query_case` limit 上限 58→200（124 模板可全取）；server.py docstring 中性化；805 测试 |
+| **v8.5.3（当前）** | 2026-12-16 | dotplot 列分组带 `col_groups`：连续列分组→顶部分组标签+全高浅底色带（默认底色=主题首色向白混合 80%）；未知列/重复/不连续/重叠校验；explain/白名单同步；808 测试 |
+| v8.5.2 | 2026-12-16 | MCP 案例面升级：新增 `get_case` 工具（模板 JSON 全量数据+命令+解读+预览路径，未命中给模糊候选）；`query_case` limit 上限 58→200（124 模板可全取）；server.py docstring 中性化；805 测试 |
 | v8.5.1 | 2026-12-16 | 色族分层板 `--palette-family GxW`（如 3x3）：G 色族 × W 档明度阶梯（族内 ΔL*≥12）、族优先展开；`af_palette.families()/families_colors()` API；显式 `--palette` 优先、`--export-palette` 可导出；802 测试 |
 | v8.5.0 | 2026-12-16 | 新图型 dotplot 气泡点阵（第 45 号）：size=比例/color=z 双编码、threshold 隐藏小点、色条+尺寸复合图例、行标签右侧/斜体、`--cmap/--vmin/--vmax` 入域；色带保真豁免 AF93 压暗；真实数据案例 ×2（pbc 临床异常谱 / HairEyeColor 列联残差）；模板 124、画廊 45 图型全覆盖；799 测试 |
 | v8.4.4 | 2026-12-11 | 性能/包体/画廊收口：CJK 字体探测进程内缓存；`scripts/build_previews.py` 预览流水线（100dpi/256 色保真量化/2.0MB 预算闸/--check）；`scripts/profile_render.py` 渲染剖析；画廊 44/44 全覆盖（106 beeswarm ToothGrowth/107 bump ChickWeight）；palette-file 加载期校验（顶层/colors/charts/roles 非法 exit 2）与 charts 别名未命中提示；bump 左端标签净空；795 测试 |
@@ -116,6 +117,15 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.5.3 — 2026-12-16
+
+**dotplot 列分组带 `col_groups`**：
+
+- **数据键 `col_groups`**：`[{"label": "NPC-OPC-like", "cols": ["C1", "C2"], "color": "#e7edbd"(可选)}]`——每组列画全高浅底色带（axvspan，zorder 0）+ 顶部居中组标签（加头空间 ylim 上沿 -0.98）；默认底色 = 主题首色向白混合 80%，可给自定义 color。
+- **校验**：必须为列表；每组 cols 非空、列名须在 cols 中、组内不重复、列必须连续、组间不重叠（任一违规 fatal 中文报错）。
+- **联动**：`CHART_NOTES` dotplot 补 col_groups；`_KNOWN_DATA_FIELDS` 加 `col_groups`；chart-types/cheatsheet 同步。
+- 测试：`TestV80503DotplotGroups` 3 项（校验 5 种坏输入/gen 带+标签断言/CLI 有组与无组输出不同且 explain 含 col_groups）；**808 测试**。
+
 ## 8.5.2 — 2026-12-16
 
 **MCP 案例面升级**：
@@ -135,13 +145,3 @@
 - **优先级**：显式 `--palette` 压过 `--palette-family`；色族板视为显式 CLI 配色（阻断语义角色层）；`--export-palette` 导出当前色族板；`--list-flags` 通用旗标表补 `--palette-family`。
 - **文档**：`references/color-guide.md` 新增「色族分层板」节；SKILL 双语旗标表同步。
 - 测试：`TestV80501FamilyPalette` 3 项（族结构+族内亮度差/CLI 与覆盖优先级/导出与文档锁）；**802 测试**。
-
-## 8.5.0 — 2026-12-16
-
-**新图型：dotplot 气泡点阵（第 45 号图型，dot-matrix / DotPlot）**：
-
-- **`-t dotplot`**：rows×cols 网格；`size` 矩阵→点面积（比例/强度）、`color` 矩阵→颜色（z-score/数值），双编码一格；`threshold` 隐藏过小点；`size_label`/`value_label` 图例标题；复合图例=右侧色条+尺寸图例；`row_side=left|right` 行标签侧、`italic_rows` 斜体（基因名惯例）；`--cmap/--vmin/--vmax` 可配（全正自动 `af_fjord` 顺序、跨 0 自动 `af_dusk` 发散；`--palette` 亦可注入）；细深描边点 + 灰网格。
-- **色带保真**：AF93 细元素压暗新增 `_af_keep_color` 对 PathCollection 的豁免——色带编码点阵须与 colorbar 同色，不得被压暗改写（`apply_stroke_contrast` 两处循环跳过）。
-- **全链同步**：EXTRA_GENERATORS / validate_extra / alt_extra / make_caption / CHART_NOTES（45 键）/ `--suggest`（rows×cols+size/color → score 90）/ `--list-flags`（--cmap/--vmin/--vmax 入域）/ `_KNOWN_DATA_FIELDS` 补 8 字段 / MCP `CHARTS` 45；SKILL 双语、README、chart-types、cheatsheet、quickstart、templates README、MCP 全链计数 44→45、模板 122→124。
-- **真实数据案例 ×2**（画廊 124 案例 / 45 图型全覆盖）：`108-dotplot-pbc-labs`（R survival::pbc n=418：6 项实验室指标 × 4 组织学分期，size=超临床阈值比例、color=中位 log2FC vs I 期）与 `109-dotplot-haireye`（R datasets::HairEyeColor n=592：4×4 头发×眼睛列联，size=占比、color=Pearson 标准化残差）。
-- 测试：`TestV80500Dotplot` 4 项（校验/色带保真+阈值/CLI PDF+alt+caption+explain/--suggest）；**799 测试**。

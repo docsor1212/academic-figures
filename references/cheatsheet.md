@@ -62,7 +62,7 @@ python3 scripts/gen_figure.py -t <类型> -d <数据.json> -o <输出.png> [参�
 | `--hatch` / `--style glm-hatch` / `--alternate` | 斜纹 / GLM 签名风格 / 交替配色 |
 | Beeswarm | `-t beeswarm -d '{"groups":{"A":[...],"B":[...]}}'` | 蜂群散点：近邻错位+中位线（v8.4.1） |
 | Bump | `-t bump -d '{"labels":[...],"ranks":{...}}'` | 排名变迁：名次 1 在顶部、两端直标（v8.4.1） |
-| Dotplot | `-t dotplot -d '{"rows":[...],"cols":[...],"size":[[..]],"color":[[..]]}'` | 气泡点阵：面积=比例、色=z（v8.5.0） |
+| Dotplot | `-t dotplot -d '{"rows":[...],"cols":[...],"size":[[..]],"color":[[..]]}'` | 气泡点阵：面积=比例、色=z；col_groups 列分组带（v8.5.3） |
 | `--palette-file brand.json` | 品牌配色：colors/charts/roles 三层（v8.4.3） |
 | `--export-palette out.json` | 导出色板+度量（L*/对比/CVD/角色） |
 | `--a11y-report` | 可访问性审计：文本对比/色板灰度/色盲检查，写 `<out>.a11y.json`（v8.4.0） |
