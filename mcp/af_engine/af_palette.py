@@ -414,6 +414,62 @@ def apply_semantic_theme(theme, data, theme_key=None, has_palette=False, auto=Fa
     return t, len(hit), False
 
 
+# ── v8.5.1：色族分层板（families）────────────────────────────────────
+def parse_family_spec(spec):
+    """'3x3' / '3×3' / '3,3' → (n_groups, n_within)。非法规格 raise ValueError。"""
+    import re as _re
+    m = _re.fullmatch(r"\s*(\d+)\s*[x×,]\s*(\d+)\s*", str(spec or ""))
+    if not m:
+        raise ValueError(f"规格 {spec!r} 应为 组数x档数（如 3x3）")
+    g, w = int(m.group(1)), int(m.group(2))
+    if not (1 <= g <= 8 and 1 <= w <= 6):
+        raise ValueError(f"组数 {g} 或档数 {w} 超界（组 1-8、档 1-6）")
+    return g, w
+
+
+def families(n_groups=3, n_within=3, base="atlas", order="dark_to_light"):
+    """色族分层板：n_groups 个色族（取 atlas 基色相）× 族内 n_within 档明度阶梯。
+
+    每族 L* 从 42→80 等距升（档间隔 = 38/(w-1)，w≤4 时 ≥12）；色相取基色、色度
+    随档位微收并在 sRGB 域内做 gamut 映射。返回 [[hex...], ...]（族→档）。
+    order='dark_to_light'（默认）或 'light_to_dark'。"""
+    anchors = list(PALETTES[base])[:6]
+    g = max(1, min(int(n_groups), 8))
+    w = max(1, min(int(n_within), 6))
+    lo, hi = 0.42, 0.80  # OKLab L 0..1（CIELAB L* ≈ 42→80 对应）
+    ls = [lo] if w == 1 else [lo + (hi - lo) * k / (w - 1) for k in range(w)]
+    if str(order).lower() == "light_to_dark":
+        ls = list(reversed(ls))
+    out = []
+    for gi in range(g):
+        hx = anchors[gi % len(anchors)]
+        _L0, C0, h0 = hex_to_oklch(hx)
+        fam = []
+        for L in ls:
+            c = max(0.02, min(C0, 0.19)) * 0.92
+            fam.append(oklch_to_hex(L, c, h0))
+        out.append(fam)
+    return out
+
+
+def families_colors(n_groups=3, n_within=3, **kw):
+    """families() 的扁平化：族优先（group-major）展开为系列色彩序列。"""
+    return [c for fam in families(n_groups, n_within, **kw) for c in fam]
+
+
+def families_colors_cli(spec):
+    """CLI --palette-family：解析规格→扁平色板；非法规格显式 ERROR + exit 2。"""
+    try:
+        g, w = parse_family_spec(spec)
+    except ValueError as e:
+        print(f"ERROR: --palette-family {e}", file=sys.stderr)
+        raise SystemExit(2)
+    cols = families_colors(g, w)
+    print(f"[palette-family] {g} 组 × {w} 档 = {len(cols)} 色（族内明度阶梯；组优先展开）",
+          file=sys.stderr)
+    return cols
+
+
 def cmap_colors(name, n=9):
     """取已注册色带的 n 级采样（用于色阶探针与离散档位）。"""
     return ramp(CMAP_ANCHORS[name], n)

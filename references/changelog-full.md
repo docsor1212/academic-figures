@@ -6,7 +6,7 @@
 # Changelog / 版本历史（完整存档）
 
 > **何时读我**：查某个版本改了什么。Ctrl-F 版本号。
-> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.5.0、v8.4.4、v8.4.3。
+> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.5.1、v8.5.0、v8.4.4。
 > **回 INDEX**：SKILL.md「版本历史」。
 
 
@@ -14,6 +14,17 @@
 
 
 
+
+## 8.4.3 — 2026-12-11
+
+**品牌与自定义配色 API**：
+
+- **`--palette-file <json>`**：三层配色契约——`colors`（基础分类板）、`charts[<type>]`（按图型覆盖）、`roles`（语义角色的品牌 hex，如 `treatment`→品牌绿）。优先级：显式 `--palette` > `charts[当前图型]` > `colors` > 主题；`roles` 在 atlas 语义层上做角色色覆盖，未映射系列仍按文件色板顺位取色。
+- **`--export-palette <json>`**：导出解析后的色板与度量（`colors`、全对灰度 `grayscale_min_delta_l`、deutan/protan/tritan `cvd` 最小 ΔE00/ΔE76、`roles` 表），可直接作为设计交接或 CI 核对输入，也可回灌为 palette-file。
+- **实现**：`af_shared.apply_palette_spec`（读取/优先级/导出，坏文件显式报错退出码 2）；`af_palette.semantic_colors(role_hex=, fallback=)` 支持品牌角色色与文件色板兜底。
+- **文档**：新增 `references/branding.md`（schema/优先级/角色覆盖/导出/边界，含「何时读我」块）；SKILL 双语参数表与文件索引、limits、cheatsheet 同步。
+- **优先级修复**：显式 `--palette` 时整份 palette-file 让位（`roles` 也不再压 CLI 色板，stderr 双 `[ignored]` 提示）；补回归锁 `test_cli_palette_beats_file_roles`（数据 roles + 文件 roles + `--palette` → 品牌 hex 0px）。
+- 测试：`TestV80403PaletteSpecApi` 4 项（colors+roles 品牌覆盖、charts.line 按图型覆盖、导出 schema 与度量、CLI 覆盖文件 roles）；**784 测试**。
 
 ## 8.4.2 — 2026-12-11
 

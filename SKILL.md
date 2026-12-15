@@ -35,7 +35,7 @@ ZCode skill auto-discovery reads ONLY the frontmatter whitelist keys
 (name / description / when_to_use / license / metadata); a description over
 1024 chars is silently dropped (root cause of the v2.x discovery failure).
 Keys moved out of frontmatter (info preserved):
-  version: 8.5.0
+  version: 8.5.1
   date: 2026-12-16
   author: docsor1212
   metadata: {clawdbot: {emoji: "📊", category: visualization}}
@@ -265,6 +265,7 @@ High-frequency flags (full cheatsheet: `references/cheatsheet.md`):
 |------|-------------|
 | `--journal` / `--column` | Journal presets / column layout (⚠ locks width, see above) |
 | `--stats auto\|multi\|cox\|bootstrap` | Significance brackets on box/violin/raincloud / Cox forest; `cox` × `-t subgroup` = one-command subgroup analysis (v5.8: `--subgroup-vars`/`--treatment`/`--cut`) |
+| `--palette-family GxW` | Family palette (v8.5.1): G hue families × W lightness steps (e.g. `3x3`); group-major flattening, within-family ΔL* steps ≥12 for W≤4; explicit `--palette` overrides |
 | `--palette-file <json>` | Brand/custom palette (v8.4.3): `colors` base + `charts[type]` per-chart + `roles` brand role hex; precedence `--palette` > charts > colors > theme; see `references/branding.md` |
 | `--export-palette <json>` | Export resolved palette with L*/contrast/CVD metrics and role table (v8.4.3) |
 | `--a11y-report` | Accessibility audit (v8.4.0): text contrast (WCAG 4.5/3.0), palette grayscale ΔL*, CVD pairs; writes `<out>.a11y.json`; see `references/a11y-guide.md` |

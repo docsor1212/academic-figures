@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.5.0", self.zh)
-        self.assertIn("version: 8.5.0", self.en)
+        self.assertIn("version: 8.5.1", self.zh)
+        self.assertIn("version: 8.5.1", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.5.0", self.zh)
-        self.assertIn("version: 8.5.0", self.en)
+        self.assertIn("version: 8.5.1", self.zh)
+        self.assertIn("version: 8.5.1", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.5.0", self.zh)
-        self.assertIn("version: 8.5.0", self.en)
+        self.assertIn("version: 8.5.1", self.zh)
+        self.assertIn("version: 8.5.1", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.5.0", zh)
+        self.assertIn("version: 8.5.1", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.5.0", t, name)
+            self.assertIn("version: 8.5.1", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.5.0", t, name)
+            self.assertIn("version: 8.5.1", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.5.0", t, name)
+            self.assertIn("version: 8.5.1", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.5.0", t, name)
+            self.assertIn("version: 8.5.1", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -13107,6 +13107,80 @@ class TestV80500Dotplot(unittest.TestCase):
         self.assertEqual(r.returncode, 0, (r.stderr or "")[-200:])
         self.assertIn("dotplot", r.stdout)
         self.assertIn("score 90", r.stdout)
+
+
+class TestV80501FamilyPalette(unittest.TestCase):
+    """v8.5.1：色族分层板 --palette-family（组数x档数，族内明度阶梯）。"""
+
+    def test_families_structure_and_lightness(self):
+        sys.path.insert(0, SCRIPT_DIR)
+        import af_palette as P
+        fam = P.families(3, 3)
+        self.assertEqual(len(fam), 3)
+        self.assertEqual([len(f) for f in fam], [3, 3, 3])
+        flat = P.families_colors(3, 3)
+        self.assertEqual(len(set(flat)), 9)
+        for f in fam:
+            ls = [P.lstar(c) for c in f]
+            for a, b in zip(ls, ls[1:]):
+                self.assertGreaterEqual(abs(a - b), 12.0, f"族内档位亮度差不足: {ls}")
+        self.assertEqual(len(P.families(4, 2)), 4)
+        for bad in ("bad", "0x3", "9x3", "3x9", ""):
+            with self.assertRaises(ValueError):
+                P.parse_family_spec(bad)
+        self.assertEqual(P.parse_family_spec("3×3"), (3, 3))
+
+    def test_cli_family_and_palette_priority(self):
+        from collections import Counter
+        from PIL import Image
+        import af_palette as P
+        td = tempfile.mkdtemp(prefix="af851f_")
+        tpl = os.path.join(SCRIPT_DIR, "..", "templates", "105-grouped-npk.json")
+        out = os.path.join(td, "fam.png")
+        r = subprocess.run([sys.executable, "-B", GEN, "-t", "grouped_bar", "-d", tpl,
+                            "-o", out, "--dpi", "80", "--palette-family", "3x3"],
+                           capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        self.assertIn("[palette-family] 3 组 × 3 档 = 9 色", r.stderr)
+        c0 = P.families_colors(3, 3)[0]
+        rgb = tuple(int(c0[i:i + 2], 16) for i in (1, 3, 5))
+        cnt = Counter(Image.open(out).convert("RGB").getdata())
+        self.assertGreater(cnt.get(rgb, 0), 500, "色族首色未出现在图中")
+        # 显式 --palette 压过 --palette-family
+        out2 = os.path.join(td, "ovr.png")
+        r2 = subprocess.run([sys.executable, "-B", GEN, "-t", "grouped_bar", "-d", tpl,
+                             "-o", out2, "--dpi", "80", "--palette-family", "3x3",
+                             "--palette", "#111111,#222222,#333333"],
+                            capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertEqual(r2.returncode, 0, (r2.stderr or "")[-300:])
+        cnt2 = Counter(Image.open(out2).convert("RGB").getdata())
+        self.assertEqual(cnt2.get(rgb, 0), 0, "--palette 未压过 --palette-family")
+        self.assertGreater(cnt2.get((17, 17, 17), 0), 500)
+        # 坏规格 exit 2
+        r3 = subprocess.run([sys.executable, "-B", GEN, "-t", "grouped_bar", "-d", tpl,
+                             "-o", os.path.join(td, "x.png"), "--palette-family", "bad"],
+                            capture_output=True, text=True, timeout=120, cwd=SCRIPT_DIR)
+        self.assertEqual(r3.returncode, 2)
+        self.assertIn("ERROR: --palette-family", r3.stderr)
+
+    def test_export_and_docs(self):
+        td = tempfile.mkdtemp(prefix="af851e_")
+        tpl = os.path.join(SCRIPT_DIR, "..", "templates", "105-grouped-npk.json")
+        ep = os.path.join(td, "exp.json")
+        r = subprocess.run([sys.executable, "-B", GEN, "-t", "grouped_bar", "-d", tpl,
+                            "-o", os.path.join(td, "o.png"), "--dpi", "80",
+                            "--palette-family", "3x3", "--export-palette", ep],
+                           capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        sys.path.insert(0, SCRIPT_DIR)
+        import af_palette as P
+        rep = json.load(io.open(ep, encoding="utf-8"))
+        self.assertEqual(rep["colors"], P.families_colors(3, 3))
+        sk = io.open(os.path.join(SCRIPT_DIR, "..", "SKILL.md"), encoding="utf-8").read()
+        cg = io.open(os.path.join(SCRIPT_DIR, "..", "references", "color-guide.md"),
+                     encoding="utf-8").read()
+        self.assertIn("--palette-family", sk)
+        self.assertIn("--palette-family", cg)
 
 
 if __name__ == "__main__":

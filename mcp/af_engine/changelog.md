@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.5.0（当前）** | 2026-12-16 | 新图型 dotplot 气泡点阵（第 45 号）：size=比例/color=z 双编码、threshold 隐藏小点、色条+尺寸复合图例、行标签右侧/斜体、`--cmap/--vmin/--vmax` 入域；色带保真豁免 AF93 压暗；真实数据案例 ×2（pbc 临床异常谱 / HairEyeColor 列联残差）；模板 124、画廊 45 图型全覆盖；799 测试 |
+| **v8.5.1（当前）** | 2026-12-16 | 色族分层板 `--palette-family GxW`（如 3x3）：G 色族 × W 档明度阶梯（族内 ΔL*≥12）、族优先展开；`af_palette.families()/families_colors()` API；显式 `--palette` 优先、`--export-palette` 可导出；802 测试 |
+| v8.5.0 | 2026-12-16 | 新图型 dotplot 气泡点阵（第 45 号）：size=比例/color=z 双编码、threshold 隐藏小点、色条+尺寸复合图例、行标签右侧/斜体、`--cmap/--vmin/--vmax` 入域；色带保真豁免 AF93 压暗；真实数据案例 ×2（pbc 临床异常谱 / HairEyeColor 列联残差）；模板 124、画廊 45 图型全覆盖；799 测试 |
 | v8.4.4 | 2026-12-11 | 性能/包体/画廊收口：CJK 字体探测进程内缓存；`scripts/build_previews.py` 预览流水线（100dpi/256 色保真量化/2.0MB 预算闸/--check）；`scripts/profile_render.py` 渲染剖析；画廊 44/44 全覆盖（106 beeswarm ToothGrowth/107 bump ChickWeight）；palette-file 加载期校验（顶层/colors/charts/roles 非法 exit 2）与 charts 别名未命中提示；bump 左端标签净空；795 测试 |
 | v8.4.3 | 2026-12-11 | 品牌/自定义配色 API：`--palette-file`（colors 基础板 + charts[type] 按图型 + roles 品牌角色 hex，优先级 CLI>charts>colors>主题）；`--export-palette` 导出色板+L*/对比/CVD 度量；角色层支持品牌色覆盖；显式 `--palette` 时整份文件让位（含 roles）；新增 `references/branding.md`；784 测试 |
 | v8.4.2 | 2026-12-11 | 期刊预设 2026：新增 `preprint`（170mm/8pt）/`thesis`（150mm/10pt Times）/`poster`（841mm/24pt）三套；复核修正 NEJM 双栏 190→178mm（官方 7in 上限）；预设总数 9→12，A0 海报标题/边距/柱隙预设化，MCP/文档全链同步；780 测试 |
@@ -114,6 +115,16 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.5.1 — 2026-12-16
+
+**色族分层板：`--palette-family`**：
+
+- **`--palette-family GxW`**（如 `3x3`）：G 个色族（取 atlas 6 色相锚）× W 档明度阶梯（OKLab L 0.42→0.80 等距；3 档 ΔL*≈22、4 档 ≈15）；族优先（group-major）展开；坏规格显式 `ERROR: --palette-family` + exit 2；stderr `[palette-family] G 组 × W 档 = N 色`。
+- **API**：`af_palette.families(n_groups, n_within)` → `[[hex...], ...]`；`families_colors()`；`parse_family_spec("3x3|3×3|3,3")`。
+- **优先级**：显式 `--palette` 压过 `--palette-family`；色族板视为显式 CLI 配色（阻断语义角色层）；`--export-palette` 导出当前色族板；`--list-flags` 通用旗标表补 `--palette-family`。
+- **文档**：`references/color-guide.md` 新增「色族分层板」节；SKILL 双语旗标表同步。
+- 测试：`TestV80501FamilyPalette` 3 项（族结构+族内亮度差/CLI 与覆盖优先级/导出与文档锁）；**802 测试**。
+
 ## 8.5.0 — 2026-12-16
 
 **新图型：dotplot 气泡点阵（第 45 号图型，dot-matrix / DotPlot）**：
@@ -136,14 +147,3 @@
 - **journal 画布内容适配**：新增 `af_shared.ensure_figure_fit`——journal 预设精确画布保存前，按图上全部可见 Text/Legend 包围盒（`fig.get_tightbbox` 对旋转刻度会截短，实测 -0.01 vs -1.4px）逐轴收紧边距最多 2 轮，修复 composite 底部 xlabel 与 dual_axis 旋转日期刻度被画布裁切（评审实锤；底边墨迹从 44/144px 降到 0）。
 - **提示补全**：`--semantic on` + 显式 `--palette` 现在会给 `[ignored] 语义角色层…` 提示（此前静默）；bump 左端直标左移 + xlim 左净空，避免压 y 刻度。
 - 测试：`TestV80404PipelineCards` 3 项、`TestV80404PaletteValidation` 5 项、`TestV80404GalleryCoverage` 2 项、`TestV80404CanvasFit` 1 项；**795 测试**。
-
-## 8.4.3 — 2026-12-11
-
-**品牌与自定义配色 API**：
-
-- **`--palette-file <json>`**：三层配色契约——`colors`（基础分类板）、`charts[<type>]`（按图型覆盖）、`roles`（语义角色的品牌 hex，如 `treatment`→品牌绿）。优先级：显式 `--palette` > `charts[当前图型]` > `colors` > 主题；`roles` 在 atlas 语义层上做角色色覆盖，未映射系列仍按文件色板顺位取色。
-- **`--export-palette <json>`**：导出解析后的色板与度量（`colors`、全对灰度 `grayscale_min_delta_l`、deutan/protan/tritan `cvd` 最小 ΔE00/ΔE76、`roles` 表），可直接作为设计交接或 CI 核对输入，也可回灌为 palette-file。
-- **实现**：`af_shared.apply_palette_spec`（读取/优先级/导出，坏文件显式报错退出码 2）；`af_palette.semantic_colors(role_hex=, fallback=)` 支持品牌角色色与文件色板兜底。
-- **文档**：新增 `references/branding.md`（schema/优先级/角色覆盖/导出/边界，含「何时读我」块）；SKILL 双语参数表与文件索引、limits、cheatsheet 同步。
-- **优先级修复**：显式 `--palette` 时整份 palette-file 让位（`roles` 也不再压 CLI 色板，stderr 双 `[ignored]` 提示）；补回归锁 `test_cli_palette_beats_file_roles`（数据 roles + 文件 roles + `--palette` → 品牌 hex 0px）。
-- 测试：`TestV80403PaletteSpecApi` 4 项（colors+roles 品牌覆盖、charts.line 按图型覆盖、导出 schema 与度量、CLI 覆盖文件 roles）；**784 测试**。
