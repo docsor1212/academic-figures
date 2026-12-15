@@ -2959,7 +2959,7 @@ def main():
     theme_key = resolve_theme(args.theme)
     if theme_key == "glm-brand" and args.hatch is None:
         args.hatch = True; args._hatch_implicit = True  # v7.6 品牌斜纹默认开启（--hatch off 可关；隐式不打 [ignored]）
-    _pal = parse_palette(args.palette) if getattr(args, "palette", None) else (afpal.families_colors_cli(args.palette_family) if getattr(args, "palette_family", None) else None)  # v7.9.1 G1 注入；v8.5.1 色族分层板
+    _pal = parse_palette(args.palette) if getattr(args, "palette", None) else (afpal.families_colors_cli(args.palette_family) if getattr(args, "palette_family", None) is not None else None)  # v7.9.1 G1 注入；v8.5.1 色族分层板（"" 也按非法规格报错）
     if _pal:
         print(f"NOTICE: --palette 已注入 {len(_pal)} 色（主题系列色已替换；热图按给定顺序构建色阶）", file=sys.stderr)
     if not theme_key:
@@ -3038,7 +3038,7 @@ def main():
     theme, _pal, data = apply_palette_spec(args, data, theme, _pal)  # v8.4.3 品牌/自定义配色
     _fam_keep = bool(_pal) or bool(getattr(args, "alternate", False))  # --alternate 需要 ≥2 色
     theme = afpal.apply_family_theme(theme, args.type, data, theme_key, _fam_keep)  # v8.3.6 族级默认
-    theme, _, _ = afpal.apply_semantic_theme(theme, data, theme_key, bool(getattr(args, "palette", None)) or bool(getattr(args, "palette_family", None)) or bool(getattr(args, "alternate", False)), auto=(getattr(args, "semantic", None) == "on"))  # v8.3.7 roles（v8.4.3：文件色不阻断角色，CLI --palette 才阻断）
+    theme, _, _ = afpal.apply_semantic_theme(theme, data, theme_key, bool(getattr(args, "palette", None)) or (getattr(args, "palette_family", None) is not None) or bool(getattr(args, "alternate", False)), auto=(getattr(args, "semantic", None) == "on"))  # v8.3.7 roles（v8.4.3：文件色不阻断角色，CLI --palette 才阻断）
     if (args.type == "cluster_heatmap" and isinstance(data, dict)  # v3.1 降采样：>3000 自动 2000
             and isinstance(data.get("matrix"), list)):
         _m = data["matrix"]

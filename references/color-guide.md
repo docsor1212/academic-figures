@@ -123,7 +123,7 @@ python3 -c "from PIL import Image; Image.open('fig.png').convert('L').save('fig_
 python3 scripts/gen_figure.py -t grouped_bar -d data.json -o fig.png --palette-family 3x3
 ```
 
-- 规格 `GxW`：G 个色族（相取自 atlas 6 个色相锚）× W 档明度阶梯（L* 42→80 等距；3 档 ΔL*≈22、4 档 ≈15，≥12 可灰度分档）。
+- 规格 `GxW`：G 个色族（1–6，相取自 atlas 6 个色相锚）× W 档明度阶梯（OKLab L 0.42→0.80 等距，CIELAB L*≈33→78；3 档 ΔL*≈22、4 档 ≈15，≥12 可灰度分档）。
 - 系列色序按**族优先**展开：系列 1–W 属族 1（深→浅），系列 W+1–2W 属族 2 …
 - 优先级：显式 `--palette` > `--palette-family` > 其余；`--export-palette` 可导出当前色族板。
 - API：`af_palette.families(g, w)` → `[[hex...], ...]`；`families_colors(g, w)` 扁平列表。

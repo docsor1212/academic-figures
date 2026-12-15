@@ -13125,7 +13125,7 @@ class TestV80501FamilyPalette(unittest.TestCase):
             for a, b in zip(ls, ls[1:]):
                 self.assertGreaterEqual(abs(a - b), 12.0, f"族内档位亮度差不足: {ls}")
         self.assertEqual(len(P.families(4, 2)), 4)
-        for bad in ("bad", "0x3", "9x3", "3x9", ""):
+        for bad in ("bad", "0x3", "9x3", "3x9", "7x3", ""):
             with self.assertRaises(ValueError):
                 P.parse_family_spec(bad)
         self.assertEqual(P.parse_family_spec("3×3"), (3, 3))
@@ -13162,6 +13162,11 @@ class TestV80501FamilyPalette(unittest.TestCase):
                             capture_output=True, text=True, timeout=120, cwd=SCRIPT_DIR)
         self.assertEqual(r3.returncode, 2)
         self.assertIn("ERROR: --palette-family", r3.stderr)
+        r4 = subprocess.run([sys.executable, "-B", GEN, "-t", "grouped_bar", "-d", tpl,
+                             "-o", os.path.join(td, "x2.png"), "--palette-family", ""],
+                            capture_output=True, text=True, timeout=120, cwd=SCRIPT_DIR)
+        self.assertEqual(r4.returncode, 2, "--palette-family 空串必须按非法规格 exit 2")
+        self.assertIn("ERROR: --palette-family", r4.stderr)
 
     def test_export_and_docs(self):
         td = tempfile.mkdtemp(prefix="af851e_")

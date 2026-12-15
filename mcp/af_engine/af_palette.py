@@ -422,19 +422,19 @@ def parse_family_spec(spec):
     if not m:
         raise ValueError(f"规格 {spec!r} 应为 组数x档数（如 3x3）")
     g, w = int(m.group(1)), int(m.group(2))
-    if not (1 <= g <= 8 and 1 <= w <= 6):
-        raise ValueError(f"组数 {g} 或档数 {w} 超界（组 1-8、档 1-6）")
+    if not (1 <= g <= 6 and 1 <= w <= 6):
+        raise ValueError(f"组数 {g} 或档数 {w} 超界（组 1-6、档 1-6）")
     return g, w
 
 
 def families(n_groups=3, n_within=3, base="atlas", order="dark_to_light"):
     """色族分层板：n_groups 个色族（取 atlas 基色相）× 族内 n_within 档明度阶梯。
 
-    每族 L* 从 42→80 等距升（档间隔 = 38/(w-1)，w≤4 时 ≥12）；色相取基色、色度
-    随档位微收并在 sRGB 域内做 gamut 映射。返回 [[hex...], ...]（族→档）。
-    order='dark_to_light'（默认）或 'light_to_dark'。"""
+    每族 OKLab L 0.42→0.80 等距升（CIELAB L*≈33→78；3 档 ΔL*≈22、4 档 ≈15，
+    ≥12 可灰度分档）；色相取 atlas 6 锚之一（G 1-6）、色度随档位微收并做 gamut 映射。
+    返回 [[hex...], ...]（族→档）。order='dark_to_light'（默认）或 'light_to_dark'。"""
     anchors = list(PALETTES[base])[:6]
-    g = max(1, min(int(n_groups), 8))
+    g = max(1, min(int(n_groups), 6))
     w = max(1, min(int(n_within), 6))
     lo, hi = 0.42, 0.80  # OKLab L 0..1（CIELAB L* ≈ 42→80 对应）
     ls = [lo] if w == 1 else [lo + (hi - lo) * k / (w - 1) for k in range(w)]

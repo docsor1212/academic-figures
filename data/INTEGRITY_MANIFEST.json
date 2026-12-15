@@ -25,8 +25,8 @@
    "sha256": "fdea1270269c63ea6fa72740a4d5556dc69b0701eb6b262dcd1a88fa8c841307"
   },
   "references/changelog.md": {
-   "bytes": 36545,
-   "sha256": "5c8e23dcdc1d04cfce4498c35b5f10fa146715cf4254b63339654be5f5e2bc7b"
+   "bytes": 36575,
+   "sha256": "49c7a7b71d05ef9313ff8d2e4fe2269cfc7274109bec0b0449035fcaff54963e"
   },
   "references/chart-types.md": {
    "bytes": 15644,
@@ -41,8 +41,8 @@
    "sha256": "51213551649578e6effc72ee05d3ebe87e29cb1e40fc64f283decd36da365ff6"
   },
   "references/color-guide.md": {
-   "bytes": 8823,
-   "sha256": "8c8340c78da8ea1f8be90c783f9d8416880fb25c13243533617921ba923d6bbf"
+   "bytes": 8862,
+   "sha256": "ea0a29f92ddaf206112e1bb7999aa6537f6198b5957311959471dc259fd63e3f"
   },
   "references/combo-guide.md": {
    "bytes": 4028,

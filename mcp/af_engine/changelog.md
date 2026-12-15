@@ -119,7 +119,7 @@
 
 **色族分层板：`--palette-family`**：
 
-- **`--palette-family GxW`**（如 `3x3`）：G 个色族（取 atlas 6 色相锚）× W 档明度阶梯（OKLab L 0.42→0.80 等距；3 档 ΔL*≈22、4 档 ≈15）；族优先（group-major）展开；坏规格显式 `ERROR: --palette-family` + exit 2；stderr `[palette-family] G 组 × W 档 = N 色`。
+- **`--palette-family GxW`**（如 `3x3`）：G 个色族（1–6，取 atlas 6 色相锚）× W 档明度阶梯（OKLab L 0.42→0.80 等距，CIELAB L*≈33→78；3 档 ΔL*≈22、4 档 ≈15）；族优先（group-major）展开；坏规格显式 `ERROR: --palette-family` + exit 2；stderr `[palette-family] G 组 × W 档 = N 色`。
 - **API**：`af_palette.families(n_groups, n_within)` → `[[hex...], ...]`；`families_colors()`；`parse_family_spec("3x3|3×3|3,3")`。
 - **优先级**：显式 `--palette` 压过 `--palette-family`；色族板视为显式 CLI 配色（阻断语义角色层）；`--export-palette` 导出当前色族板；`--list-flags` 通用旗标表补 `--palette-family`。
 - **文档**：`references/color-guide.md` 新增「色族分层板」节；SKILL 双语旗标表同步。
