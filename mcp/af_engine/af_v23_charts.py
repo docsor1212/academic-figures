@@ -2572,7 +2572,7 @@ def validate_dotplot(data):
                         _idx.append(_ci[str(c)])
                 if len(set(_idx)) != len(_idx):
                     fatal.append(f"dotplot: col_groups {g.get('label', '')!r} 内有重复列")
-                if _idx and max(_idx) - min(_idx) + 1 != len(_idx):
+                elif _idx and max(_idx) - min(_idx) + 1 != len(_idx):
                     fatal.append(f"dotplot: col_groups {g.get('label', '')!r} 的列必须连续")
                 if _seen & set(_idx):
                     fatal.append("dotplot: col_groups 各组列不能重叠")

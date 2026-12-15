@@ -13275,6 +13275,12 @@ class TestV80503DotplotGroups(unittest.TestCase):
         self.assertEqual(len(spans), 2, "应有 2 条分组底色带")
         plt.close(fig)
 
+    def test_mirror_changelog_matches_trunk(self):
+        root = os.path.join(SCRIPT_DIR, "..")
+        a = io.open(os.path.join(root, "references", "changelog.md"), encoding="utf-8").read()
+        b = io.open(os.path.join(root, "mcp", "af_engine", "changelog.md"), encoding="utf-8").read()
+        self.assertEqual(a, b, "mcp/af_engine/changelog.md 与 references/changelog.md 漂移（跑 sync_engine.sh）")
+
     def test_cli_col_groups_png_differs_only_with_groups(self):
         td = tempfile.mkdtemp(prefix="af853g_")
         base = json.load(io.open(os.path.join(SCRIPT_DIR, "..", "templates",
