@@ -35,7 +35,7 @@ ZCode skill auto-discovery reads ONLY the frontmatter whitelist keys
 (name / description / when_to_use / license / metadata); a description over
 1024 chars is silently dropped (root cause of the v2.x discovery failure).
 Keys moved out of frontmatter (info preserved):
-  version: 8.3.9
+  version: 8.4.0
   date: 2026-12-11
   author: docsor1212
   metadata: {clawdbot: {emoji: "📊", category: visualization}}
@@ -265,6 +265,7 @@ High-frequency flags (full cheatsheet: `references/cheatsheet.md`):
 |------|-------------|
 | `--journal` / `--column` | Journal presets / column layout (⚠ locks width, see above) |
 | `--stats auto\|multi\|cox\|bootstrap` | Significance brackets on box/violin/raincloud / Cox forest; `cox` × `-t subgroup` = one-command subgroup analysis (v5.8: `--subgroup-vars`/`--treatment`/`--cut`) |
+| `--a11y-report` | Accessibility audit (v8.4.0): text contrast (WCAG 4.5/3.0), palette grayscale ΔL*, CVD pairs; writes `<out>.a11y.json`; see `references/a11y-guide.md` |
 | `--square-cells` | Heatmap cells equal width/height (v8.3.9, `aspect=equal`); for correlation/confusion matrices |
 | `--xtick-rotate [0\|30\|45\|90\|auto]` | Fix x tick angle and lock it (v8.3.9); `auto` keeps the degradation ladder; see `references/layout-guide.md` |
 | `--font [sans\|helvetica\|arial\|serif]` | Font family (v8.3.8) with availability fallback (Arial→Liberation Sans, Helvetica→Nimbus Sans, serif→DejaVu Serif); CJK still auto-attaches; see `references/typography.md` |
@@ -356,6 +357,7 @@ announced on stderr with an `[auto]` prefix. Debug switches and demo temp-dir de
 | Theme/palette choice | `references/color-guide.md`; combos: `combo-guide.md` |
 | Font family / size hierarchy | `references/typography.md` |
 | Tick rhythm / panel spacing / heatmap aspect | `references/layout-guide.md` |
+| Accessibility audit (contrast/grayscale/CVD) | `references/a11y-guide.md` |
 | Journal width/font/DPI presets (9) | `scripts/journal/`: nature.json, nejm.json, lancet.json, jama.json, science.json, cell.json, cma.json, cn-core.json, ieee.json |
 | Call from Python | `references/python-api.md` |
 | Version history | `references/changelog.md` (version index + last-3 details; full archive in `references/changelog-full.md`) |

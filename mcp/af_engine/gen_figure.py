@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v8.3.9: Publication-quality academic figure generator.
+academic-figures v8.4.0: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -51,7 +51,7 @@ except ImportError:  # v2.3 新图型/统计模块不在同目录时降级
 import af_palette as afpal
 from af_shared import (has_cjk, HATCH_PATTERNS, _STYLE_NO_GRID, _SKETCH_MODE,
                         _ensure_ylabel_clear, CHART_NOTES, DEMO_DATA, list_flags_query, parse_inline_data, hero_panel_mode,
-                        add_sig_bracket_arg, add_sig_auto_arg, add_to_mermaid_arg, load_cjk_font, advise_colorblind, parse_palette, apply_stroke_contrast, apply_font_choice, type_scale, apply_xtick_rotation)
+                        add_sig_bracket_arg, add_sig_auto_arg, add_to_mermaid_arg, load_cjk_font, advise_colorblind, parse_palette, apply_stroke_contrast, apply_font_choice, type_scale, apply_xtick_rotation, audit_accessibility)
 from af_draw import (GENERATORS, apply_base_style, _darken_color, _sig_stars, suggest_arena_note,
                      pairwise_vs_first, draw_bootstrap_brackets, annotate_bootstrap_stats, draw_stat_brackets,
                      annotate_auto_stats, annotate_multi_stats, gen_bar,
@@ -2649,7 +2649,7 @@ def main():
     parser.add_argument("--cmap", default=None, help="热图配色映射（colormap）"); parser.add_argument("--vmin", type=float, default=None, help="热图色阶下限")
     parser.add_argument("--vmax", type=float, default=None, help="热图色阶上限")
     parser.add_argument("--annot", nargs="?", const="auto", default=None, metavar="on|auto|off", help="热图格内数值标注（v7.9.1：auto=超 30 行/列自动隐藏）；--cell-edge 格线描边（低对比色阶保结构）"); parser.add_argument("--cell-edge", action="store_true", help=argparse.SUPPRESS)
-    parser.add_argument("--discrete", action="store_true", help="热图离散色阶（有序离散标度：阶梯映射+离散色标，v7.9.1）"); parser.add_argument("--palette", default=None, metavar='"#hex,#hex,..."', help="外部配色注入（v7.9.1）：分类图按序替换主题系列色，热图按给定顺序构建连续色阶（浅端对齐低值）；flow 图取首色为主链基色、尾色为终点强调色，自动衍生同族明度阶梯（v8.0.4）"); parser.add_argument("--square-cells", action="store_true", help="热图格子等宽高（v8.3.9；矩阵宽高比悬殊时更易读）"); parser.add_argument("--xtick-rotate", default="auto", metavar="0|30|45|90|auto", help="固定 x 刻度角度（v8.3.9；auto=自动降级阶梯）")
+    parser.add_argument("--discrete", action="store_true", help="热图离散色阶（有序离散标度：阶梯映射+离散色标，v7.9.1）"); parser.add_argument("--palette", default=None, metavar='"#hex,#hex,..."', help="外部配色注入（v7.9.1）：分类图按序替换主题系列色，热图按给定顺序构建连续色阶（浅端对齐低值）；flow 图取首色为主链基色、尾色为终点强调色，自动衍生同族明度阶梯（v8.0.4）"); parser.add_argument("--square-cells", action="store_true", help="热图格子等宽高（v8.3.9；矩阵宽高比悬殊时更易读）"); parser.add_argument("--xtick-rotate", default="auto", metavar="0|30|45|90|auto", help="固定 x 刻度角度（v8.3.9；auto=自动降级阶梯）"); parser.add_argument("--a11y-report", action="store_true", help="可访问性审计（v8.4.0）：文本对比/色板灰度与色盲检查，写 <out>.a11y.json")
     parser.add_argument("--font", nargs="?", const="sans", default=None, metavar="sans|helvetica|arial|serif", help="字体家族（v8.3.8）：按可用性解析并回退（Arial→Liberation Sans、Helvetica→Nimbus Sans、serif→DejaVu Serif）；CJK 仍自动挂中文字体")
     parser.add_argument("--semantic", nargs="?", const="on", default=None, metavar="on|off",
                         help="语义配色角色（v8.3.7）：数据带 roles 映射时自动生效；--semantic on 另按名称关键词自动识别对照/处理/疾病/获益（仅 atlas 默认主题）")
@@ -3397,7 +3397,7 @@ def main():
 
     # Mechanism-level anti-overlap: degrade tick labels until no axis overlaps
     apply_xtick_rotation(fig, getattr(args, "xtick_rotate", "auto")); fix_tick_overlaps(fig)
-    apply_stroke_contrast(fig)  # AF93：细元素对比度自适应（面积豁免；函数内 stderr 披露）
+    apply_stroke_contrast(fig); audit_accessibility(fig, theme, args)  # AF93 + v8.4.0 a11y
 
     # Determine output format(s) and DPI（v2.6 C1：--multi-format 一次多格式）
     out_ext = os.path.splitext(args.out)[1].lower()
