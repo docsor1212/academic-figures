@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v8.4.4: Publication-quality academic figure generator.
+academic-figures v8.5.0: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -386,6 +386,8 @@ def suggest_chart_type(data):
         recs.append((93, "forest", "effect estimates with CI bounds"))
     if isinstance(data.get("matrix"), list):
         recs.append((88, "heatmap", "2D 'matrix'"))
+    if isinstance(data.get("rows"), list) and isinstance(data.get("cols"), list) and (data.get("size") is not None or data.get("color") is not None):
+        recs.append((90, "dotplot", "rows×cols + size/color matrices — dot-matrix (DotPlot)"))
     _sw_end = data.get("end")
     if isinstance(_sw_end, list) and _sw_end and \
             all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in _sw_end):

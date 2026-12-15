@@ -6,7 +6,7 @@
 # Changelog / 版本历史（完整存档）
 
 > **何时读我**：查某个版本改了什么。Ctrl-F 版本号。
-> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.4.4、v8.4.3、v8.4.2。
+> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.5.0、v8.4.4、v8.4.3。
 > **回 INDEX**：SKILL.md「版本历史」。
 
 
@@ -14,6 +14,17 @@
 
 
 
+
+## 8.4.2 — 2026-12-11
+
+**期刊预设 2026（12 套）**：
+
+- **新增 `preprint`**：bioRxiv/medRxiv 全文宽 170mm、8pt/6pt、Helvetica、300dpi（预印本无栏宽分级，single=double）。
+- **新增 `thesis`**：A4 论文版心 150mm、10pt/7pt、Times New Roman、300dpi（学位论文正文字号）。
+- **新增 `poster`**：A0 海报 841×1189mm（竖版 ISO）、24pt/16pt、Helvetica、150dpi；预设级 `title_size=72`（画布居中）、`margins` 安全边距、`bar_gap_units=0.06`（组内几何柱隙，中心间距固定/仅缩柱宽）。
+- **复核修正**：NEJM 双栏宽 190→178mm（官方规定图宽 ≤7in=177.8mm，190 会越版）；其余 8 套按 2025–26 作者指南复核无改动（Nature 89/183·7pt、Science 55/120·7pt、Cell 85/176·8pt Arial、Lancet 85/183·8pt、JAMA 89/183·8pt、IEEE 89/181·8pt Times、CMA/CN-core 80/170）。
+- **全链**：`--journal` 选项自动来自 `scripts/journal/*.json`；SKILL 双语、color-guide、limits、cheatsheet、MCP 提交稿与 README 计数 9→12；`references/limitations` 口径同步。
+- 测试：`TestV80402JournalPresets2026` 4 项（12 套 schema/关键宽度、preprint/thesis/nejm PDF 页宽实测、poster 841×1189mm、poster 柱隙几何锁）；**780 测试**。
 
 ## 8.4.1 — 2026-12-11
 
