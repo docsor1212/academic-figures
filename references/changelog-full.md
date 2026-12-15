@@ -6,13 +6,25 @@
 # Changelog / 版本历史（完整存档）
 
 > **何时读我**：查某个版本改了什么。Ctrl-F 版本号。
-> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.4.0、v8.3.9、v8.3.8。
+> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.4.1、v8.4.0、v8.3.9。
 > **回 INDEX**：SKILL.md「版本历史」。
 
 
 
 
 
+
+
+## 8.3.8 — 2026-12-10
+
+**字体与层级（可执行的排版接口）**：
+
+- **`--font [sans|helvetica|arial|serif]`**：按「首选→度量兼容回退」解析（Arial→Liberation Sans→Nimbus Sans、Helvetica→Nimbus Sans→Liberation Sans、serif→DejaVu Serif→Liberation Serif）；首选缺失走 stderr `[font] … 回退 …` 披露；只改家族不改字号，中文仍自动挂 CJK 字体。
+- **字号令牌**：`af_shared.type_scale(base)` 定义 title = base+1、axis = base、tick/legend = base−1（≥5）、annot = max(5.5, base−1）；标题、刻度、图例三处接入。
+- **标题字号回归修复（实锤）**：`set_title(..., fontproperties=None)` 会在属性更新时把字号重置回默认（标题长期停在 10pt，未吃到 +1 档）；改为仅在 CJK 标题时传 fontproperties，标题真正 12pt（PDF span 实测 10→12），补回归锁。
+- **文档**：新增 `references/typography.md`（家族回退表/层级令牌/数字与单位约定，含「何时读我」入口块）；SKILL 双语参数表与文件索引、limits 同步。
+- **验证**：PDF 嵌入字体实测（`--font serif` → DejaVuSerif；`--font arial` → LiberationSans 且披露回退）；模板渲染逐像素不变（无金标漂移）。
+- 测试：`TestV80308Typography` 4 项（字体栈解析与回退/字号令牌比例/CLI 出图与 PDF 嵌入字体/标题字号不被 fontproperties 重置）；**767 测试**。
 
 
 ## 8.3.7 — 2026-12-10

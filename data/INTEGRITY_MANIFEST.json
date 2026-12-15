@@ -13,24 +13,24 @@
    "sha256": "c36e81eaf56fe0229f4bf2fa69291b7dcb0cb4d46672b9bd602f7e57ab01a48a"
   },
   "references/case-gallery.md": {
-   "bytes": 52662,
-   "sha256": "aa6595a8cb69feafb3d9ed7c67ec9a178eb3f5335c382156d62eab7f2e6ccfac"
+   "bytes": 52675,
+   "sha256": "fa3ce98695dd315ff207defd272df1df7276631aaf6bc3a0c6362305ba397a79"
   },
   "references/changelog-full.md": {
-   "bytes": 195954,
-   "sha256": "fa133c26c35174835631b3d1c29d5752e2fc8f009b05a9dc054eee0185d2c7a3"
+   "bytes": 197413,
+   "sha256": "f1f41103f50260aa45821d7d0b80cbc73c599e6e0bbfd2dff97186d4eb838deb"
   },
   "references/changelog.md": {
-   "bytes": 34159,
-   "sha256": "efa4dcd16f08e7020bff63eff6d6da16c874de11851dabdea48acbfab26f83da"
+   "bytes": 34114,
+   "sha256": "efc8d4be071248d34d06d8217c0ff8af12f3406cc4ee5e77aad9268fb856f9bd"
   },
   "references/chart-types.md": {
-   "bytes": 14522,
-   "sha256": "31e14ce0574d0703b2996e5bbcb4fb76dac9d15021cbe3e04e77cdc520de5014"
+   "bytes": 15071,
+   "sha256": "1ea0aea827df61bafc6283e6e828e49fe4a62421ce6950044c7725110ed8bf5b"
   },
   "references/cheatsheet.md": {
-   "bytes": 7302,
-   "sha256": "277458a39c1db3fb6736265a14c42a8bc0a8adb00591557473a1671b5134c04e"
+   "bytes": 7541,
+   "sha256": "33c4dd598b44d53039a3c506206b19aed70041366aa2957e25a2d50af3f109dc"
   },
   "references/clinical-lab-trends.md": {
    "bytes": 4209,
@@ -77,8 +77,8 @@
    "sha256": "9b418f2bad75ed63c9afe95768615fa6029c46cea601eddd851ec14e76780a17"
   },
   "references/quickstart.md": {
-   "bytes": 5294,
-   "sha256": "5d3a89e22ee74f82d1abde1338380e794384f6b0e57eda8667f638ffb0d48c32"
+   "bytes": 5353,
+   "sha256": "e2ccd74d37c346f6f729076a0d324b3f04831185e6f5a1b12abcf2c4cd8f330b"
   },
   "references/reverse-engineering-colors.md": {
    "bytes": 3252,
@@ -101,6 +101,6 @@
    "sha256": "5e901931348c7cb3510b3c1a1c8f112b85415a881cb7e996ed406b63251d251a"
   }
  },
- "generated_by": "af release pipeline v8.4.0",
+ "generated_by": "af release pipeline v8.4.1",
  "scope": "data/ + references/ only (v7.9.0 semantic lock)"
 }
