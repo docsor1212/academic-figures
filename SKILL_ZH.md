@@ -5,7 +5,7 @@ description: >-
   与期刊配图全场景覆盖。44 种图表（棒棒糖图/森林图/KM 生存曲线（自动风险表）/竞争风险累计发生率/ROC/校准
   曲线/决策曲线 DCA/列线图/RCS 非线性剂量反应/亚组分析森林图/RMST 限制平均生存时间/Galbraith 径向图/火山图/雨云图/山脊图/哑铃图/游泳图（逐例时长+里程碑）/
   肿瘤缓解瀑布图/UpSet 交集/PRISMA 流程图/漏斗/BA 一致性/PCA/热图/箱线/小提琴/
-  组合图/Cox 多因素回归森林图等），11 套配色（含默认 Atlas 编辑风、色盲安全 Okabe-Ito 与期刊色板），9 种期刊投稿预设，
+  组合图/Cox 多因素回归森林图等），11 套配色（含默认 Atlas 编辑风、色盲安全 Okabe-Ito 与期刊色板），12 种期刊投稿预设（含 preprint/thesis/poster），
   YAML 流水线一条命令出全套论文图，一次渲染多格式导出（TIFF/PNG/PDF），
   PDF 重叠门禁，600dpi。纯本地运行，数据不出机，中文零配置。适用：写论文/
   投稿要配图、把数据变成可投稿图表、批量重出全套图。不适用：文本润色/翻译/
@@ -24,7 +24,7 @@ when_to_use: >-
 ZCode 技能自动发现只读 frontmatter 白名单键（name/description/when_to_use/
 license/metadata），description 超 1024 字符被静默丢弃（v2.x 失效根因）。
 移出键（信息不丢失）：
-  version: 8.4.1
+  version: 8.4.2
   date: 2026-12-11
   author: docsor1212
   lang: zh

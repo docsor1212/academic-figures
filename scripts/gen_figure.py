@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v8.4.1: Publication-quality academic figure generator.
+academic-figures v8.4.2: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -2993,9 +2993,9 @@ def main():
         theme = dict(theme)
         w_in = preset["widths_mm"][args.column] / 25.4
         h_ratio = theme["figsize"][1] / theme["figsize"][0]
-        theme["figsize"] = (w_in, w_in * h_ratio)
+        theme["figsize"] = (w_in, (preset["height_mm"] / 25.4) if preset.get("height_mm") else w_in * h_ratio)
         theme["font_size"] = preset["font_size"]
-        theme["dpi"] = preset["dpi"]
+        theme["dpi"] = preset["dpi"]; theme["title_size"] = preset.get("title_size"); theme["poster_margins"] = preset.get("margins"); theme["bar_gap_units"] = preset.get("bar_gap_units")
         if preset["font_family"] not in plt.rcParams['font.sans-serif']:
             plt.rcParams['font.sans-serif'].insert(0, preset["font_family"])
         print(f"期刊预设 {args.journal}（{args.column} 栏，宽 {w_in:.2f}in，"
@@ -3232,11 +3232,9 @@ def main():
         "horizontal": args.horizontal or args.type in ("hbar", "horizontal_bar"),
         "hatch": args.hatch, "sig_bracket": getattr(args, "sig_bracket", False),
         "sig_auto": getattr(args, "sig_auto", False), "gate": getattr(args, "gate", "basic"),
-        "flow_hops": getattr(args, "flow_hops", "off") == "on",
-        "direct_label": getattr(args, "direct_label", False),
+        "flow_hops": getattr(args, "flow_hops", "off") == "on", "direct_label": getattr(args, "direct_label", False),
         "alternate": args.alternate,
-        "show_ratio": args.show_ratio,
-        "ratio_base": args.ratio_base,
+        "show_ratio": args.show_ratio, "ratio_base": args.ratio_base,
         "stats_auto": args.stats == "auto",
         "stats_bootstrap": args.stats == "bootstrap",
         "stats_multi": args.stats == "multi",
@@ -3297,9 +3295,10 @@ def main():
         if args.title:
             title_text = args.title.replace('\\n', '\n')
             _t_pad = 22 if getattr(args, "subtitle", None) else 12
-            _kw = {"fontsize": type_scale(theme["font_size"])["title"], "fontweight": 'bold', "pad": _t_pad, "loc": None if _SKETCH_MODE[0] else "center"}
+            _kw = {"fontsize": theme.get("title_size") or type_scale(theme["font_size"])["title"], "fontweight": 'bold', "pad": _t_pad, "loc": None if _SKETCH_MODE[0] else "center"}
             if cjk_fp and has_cjk(title_text): _kw["fontproperties"] = cjk_fp  # None 会重置字号（v8.3.8 实锤）
-            ax.set_title(title_text, **_kw)
+            _fkw = {k: v for k, v in _kw.items() if k in ("fontsize", "fontweight", "fontproperties")}
+            fig.text(0.5, 0.982, title_text, ha="center", va="top", **_fkw) if theme.get("title_size") else ax.set_title(title_text, **_kw)
         if getattr(args, "subtitle", None):
             # v4.0 副标题（主标题下第二行小灰字）；af-eval-M4：slope 时点角标固定 1.03 顶带，让位 1.075
             _sub_y = 1.075 if args.type == "slope" else 1.012
@@ -3392,7 +3391,8 @@ def main():
             if _fixed: print(f"CJK 字体兜底：{_fixed} 处含中文文本已统一挂中文字体", file=sys.stderr)
 
     if not is_self_managed:
-        plt.tight_layout()
+        if theme.get("poster_margins"): fig.subplots_adjust(**theme["poster_margins"])
+        else: plt.tight_layout()
         if getattr(args, "source", None): fig.subplots_adjust(bottom=0.18)  # v7.6.1 来源注与两行 x 标签防挤压
 
     # Mechanism-level anti-overlap: degrade tick labels until no axis overlaps

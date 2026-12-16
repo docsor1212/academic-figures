@@ -73,7 +73,7 @@ python3 scripts/gen_figure.py -t <类型> -d <数据.json> -o <输出.png> [参�
 | `--cmap NAME` / `--vmin --vmax` | 热图色阶与范围 |
 | `--sheet NAME` | Excel 工作表 |
 | `--cjk` / `--cjk-font PATH` | 中文字体（数据含中文自动检测） |
-| `--journal NAME` / `--column single\|double` | 9 种期刊预设 / 栏位（⚠ 锁宽度） |
+| `--journal NAME` / `--column single\|double` | 12 种期刊预设 / 栏位（⚠ 锁宽度） |
 | `--verify` | PDF 像素级重叠验证（exit 2） |
 | `--timeout N` / `--downsample N` | 看门狗秒数（0 禁用）/ 降采样 |
 | `--annotate "x,y:文字"` / `--legend-loc` / `--legend-outside` | 注释 / 图例定位 / 外置图例 |

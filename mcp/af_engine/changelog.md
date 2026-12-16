@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.4.1（当前）** | 2026-12-11 | 新图型批：第 43 号 `beeswarm` 蜂群散点（组内近邻水平错位+中位线，groups/sort/show_median）、第 44 号 `bump` 排名变迁（名次 1 顶部、两端直标，labels/ranks）；MCP/CHART_NOTES/demo/alt/--suggest 全链同步；776 测试 |
+| **v8.4.2（当前）** | 2026-12-11 | 期刊预设 2026：新增 `preprint`（170mm/8pt）/`thesis`（150mm/10pt Times）/`poster`（841mm/24pt）三套；复核修正 NEJM 双栏 190→178mm（官方 7in 上限）；预设总数 9→12，A0 海报标题/边距/柱隙预设化，MCP/文档全链同步；780 测试 |
+| v8.4.1 | 2026-12-11 | 新图型批：第 43 号 `beeswarm` 蜂群散点（组内近邻水平错位+中位线，groups/sort/show_median）、第 44 号 `bump` 排名变迁（名次 1 顶部、两端直标，labels/ranks）；MCP/CHART_NOTES/demo/alt/--suggest 全链同步；776 测试 |
 | v8.4.0 | 2026-12-11 | 无障碍大版：`--a11y-report` 保存前审计图内文本对比（WCAG 4.5/3.0，近白字按深色填充标注豁免）、主题色板灰度最小 ΔL*、deutan/protan 色对；写 `<out>.a11y.json`+stderr 摘要；新增 `references/a11y-guide.md`；773 测试 |
 | v8.3.9 | 2026-12-11 | 布局与节奏：`--square-cells` 热图等格（相关/混淆矩阵）、组合面板数据级 `panel_wspace`/`panel_hspace`、`--xtick-rotate 0|30|45|90` 刻度角度锁定（禁用自动降级）；新增 `references/layout-guide.md`；770 测试 |
 | v8.3.8 | 2026-12-10 | 字体与层级：`--font` 家族选择+可用性回退链（Arial→Liberation Sans、Helvetica→Nimbus Sans、serif→DejaVu Serif，回退 stderr 披露）；字号令牌 `type_scale`（title base+1/axis/tick−1/legend−1/annot≥5.5）接入标题/刻度/图例（输出零变化）；新增 `references/typography.md`；标题字号回归修复；767 测试 |
@@ -110,6 +111,17 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.4.2 — 2026-12-11
+
+**期刊预设 2026（12 套）**：
+
+- **新增 `preprint`**：bioRxiv/medRxiv 全文宽 170mm、8pt/6pt、Helvetica、300dpi（预印本无栏宽分级，single=double）。
+- **新增 `thesis`**：A4 论文版心 150mm、10pt/7pt、Times New Roman、300dpi（学位论文正文字号）。
+- **新增 `poster`**：A0 海报 841×1189mm（竖版 ISO）、24pt/16pt、Helvetica、150dpi；预设级 `title_size=72`（画布居中）、`margins` 安全边距、`bar_gap_units=0.06`（组内几何柱隙，中心间距固定/仅缩柱宽）。
+- **复核修正**：NEJM 双栏宽 190→178mm（官方规定图宽 ≤7in=177.8mm，190 会越版）；其余 8 套按 2025–26 作者指南复核无改动（Nature 89/183·7pt、Science 55/120·7pt、Cell 85/176·8pt Arial、Lancet 85/183·8pt、JAMA 89/183·8pt、IEEE 89/181·8pt Times、CMA/CN-core 80/170）。
+- **全链**：`--journal` 选项自动来自 `scripts/journal/*.json`；SKILL 双语、color-guide、limits、cheatsheet、MCP 提交稿与 README 计数 9→12；`references/limitations` 口径同步。
+- 测试：`TestV80402JournalPresets2026` 4 项（12 套 schema/关键宽度、preprint/thesis/nejm PDF 页宽实测、poster 841×1189mm、poster 柱隙几何锁）；**780 测试**。
+
 ## 8.4.1 — 2026-12-11
 
 **新图型批（44 canonical：+beeswarm / +bump）**：
@@ -131,14 +143,3 @@
 - **文档**：新增 `references/a11y-guide.md`（报告字段/修复路径/边界限制，含「何时读我」块）；SKILL 双语参数表与文件索引、limits、cheatsheet 同步。
 - **实测**：atlas 默认出图 `problems=[]`（26 处文本）、全对灰度最小 ΔL*=5.8（#c05b6e vs #8a8a8a）、CVD 门禁 ΔE00=deutan 10.7/protan 10.1/tritan 7.4（tritan 1 例告警）、浅色告警 2 条（#cea856/#99cedf，面积填充色，列 `palette.issues`）；低对比文本（#dddddd）必被 `problems` 捕获。
 - 测试：`TestV80400A11y` 3 项（低对比文本标红/默认出图零问题/热图白字豁免）；**773 测试**。
-
-## 8.3.9 — 2026-12-11
-
-**布局与节奏（让版面参数可执行）**：
-
-- **`--square-cells`**：热图 `aspect="equal", adjustable="box"`，单元格等宽高；相关矩阵/混淆矩阵/协方差阵等“按格读”的场景使用（PDF 矩形实测矩阵宽高比 = 列/行）。
-- **组合面板间距数据键**：`panel_wspace`（默认 0.3）/`panel_hspace`（默认 0.35；hero 布局下限 0.6），替代硬编码；两版间距渲染像素可区分（测试锁）。
-- **分隔虚线按真实留白落位**：旧 k/N 等分坐标在紧凑间距下压 C 面板刻度字（视觉评审实锤 2px）；改为 tightbbox 净空≥0.02 图宽才画且「全有或全无」，紧凑/默认两版均无压字。
-- **`--xtick-rotate 0|30|45|90`**：固定 x 刻度角度并锁定为 `_af_xtick_locked`，跳过自动降级阶梯（45°→换行→缩字→90°→抽稀）；`auto`（默认）保持阶梯。PDF 文本方向实测一致且非水平。
-- **文档**：新增 `references/layout-guide.md`（刻度节奏/面板间距/热图比例/留白自检，含「何时读我」块）；SKILL 双语参数表与文件索引、limits、cheatsheet 同步。
-- 测试：`TestV80309Layout` 3 项（等格 PDF 比例/面板间距生效/刻度角度锁定）；**770 测试**。
