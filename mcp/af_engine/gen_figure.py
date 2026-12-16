@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v8.4.2: Publication-quality academic figure generator.
+academic-figures v8.4.3: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -51,7 +51,7 @@ except ImportError:  # v2.3 新图型/统计模块不在同目录时降级
 import af_palette as afpal
 from af_shared import (has_cjk, HATCH_PATTERNS, _STYLE_NO_GRID, _SKETCH_MODE,
                         _ensure_ylabel_clear, CHART_NOTES, DEMO_DATA, list_flags_query, parse_inline_data, hero_panel_mode,
-                        add_sig_bracket_arg, add_sig_auto_arg, add_to_mermaid_arg, load_cjk_font, advise_colorblind, parse_palette, apply_stroke_contrast, apply_font_choice, type_scale, apply_xtick_rotation, audit_accessibility)
+                        add_sig_bracket_arg, add_sig_auto_arg, add_to_mermaid_arg, load_cjk_font, advise_colorblind, parse_palette, apply_stroke_contrast, apply_font_choice, type_scale, apply_xtick_rotation, audit_accessibility, apply_palette_spec)
 from af_draw import (GENERATORS, apply_base_style, _darken_color, _sig_stars, suggest_arena_note,
                      pairwise_vs_first, draw_bootstrap_brackets, annotate_bootstrap_stats, draw_stat_brackets,
                      annotate_auto_stats, annotate_multi_stats, gen_bar,
@@ -2649,7 +2649,7 @@ def main():
     parser.add_argument("--cmap", default=None, help="热图配色映射（colormap）"); parser.add_argument("--vmin", type=float, default=None, help="热图色阶下限")
     parser.add_argument("--vmax", type=float, default=None, help="热图色阶上限")
     parser.add_argument("--annot", nargs="?", const="auto", default=None, metavar="on|auto|off", help="热图格内数值标注（v7.9.1：auto=超 30 行/列自动隐藏）；--cell-edge 格线描边（低对比色阶保结构）"); parser.add_argument("--cell-edge", action="store_true", help=argparse.SUPPRESS)
-    parser.add_argument("--discrete", action="store_true", help="热图离散色阶（有序离散标度：阶梯映射+离散色标，v7.9.1）"); parser.add_argument("--palette", default=None, metavar='"#hex,#hex,..."', help="外部配色注入（v7.9.1）：分类图按序替换主题系列色，热图按给定顺序构建连续色阶（浅端对齐低值）；flow 图取首色为主链基色、尾色为终点强调色，自动衍生同族明度阶梯（v8.0.4）"); parser.add_argument("--square-cells", action="store_true", help="热图格子等宽高（v8.3.9；矩阵宽高比悬殊时更易读）"); parser.add_argument("--xtick-rotate", default="auto", metavar="0|30|45|90|auto", help="固定 x 刻度角度（v8.3.9；auto=自动降级阶梯）"); parser.add_argument("--a11y-report", action="store_true", help="可访问性审计（v8.4.0）：文本对比/色板灰度与色盲检查，写 <out>.a11y.json")
+    parser.add_argument("--discrete", action="store_true", help="热图离散色阶（有序离散标度：阶梯映射+离散色标，v7.9.1）"); parser.add_argument("--palette", default=None, metavar='"#hex,#hex,..."', help="外部配色注入（v7.9.1）：分类图按序替换主题系列色，热图按给定顺序构建连续色阶（浅端对齐低值）；flow 图取首色为主链基色、尾色为终点强调色，自动衍生同族明度阶梯（v8.0.4）"); parser.add_argument("--square-cells", action="store_true", help="热图格子等宽高（v8.3.9；矩阵宽高比悬殊时更易读）"); parser.add_argument("--xtick-rotate", default="auto", metavar="0|30|45|90|auto", help="固定 x 刻度角度（v8.3.9；auto=自动降级阶梯）"); parser.add_argument("--a11y-report", action="store_true", help="可访问性审计（v8.4.0）：文本对比/色板灰度与色盲检查，写 <out>.a11y.json"); parser.add_argument("--palette-file", default=None, metavar="FILE.json", help="品牌/自定义配色文件（v8.4.3）：colors/roles/charts 三层，优先级 --palette > charts[type] > colors"); parser.add_argument("--export-palette", default=None, metavar="FILE.json", help="导出当前解析色板与度量（L*/对比/CVD/角色）")
     parser.add_argument("--font", nargs="?", const="sans", default=None, metavar="sans|helvetica|arial|serif", help="字体家族（v8.3.8）：按可用性解析并回退（Arial→Liberation Sans、Helvetica→Nimbus Sans、serif→DejaVu Serif）；CJK 仍自动挂中文字体")
     parser.add_argument("--semantic", nargs="?", const="on", default=None, metavar="on|off",
                         help="语义配色角色（v8.3.7）：数据带 roles 映射时自动生效；--semantic on 另按名称关键词自动识别对照/处理/疾病/获益（仅 atlas 默认主题）")
@@ -3033,9 +3033,10 @@ def main():
             data = load_data(args.data, chart_type=args.type, sheet=args.sheet,
                              csv_errors=not getattr(args, 'csv_no_errors', False))
     _apply_data_legend_args(args, data)  # v8.3.4 AF100：模板级图例位置（CLI 优先）
+    theme, _pal, data = apply_palette_spec(args, data, theme, _pal)  # v8.4.3 品牌/自定义配色
     _fam_keep = bool(_pal) or bool(getattr(args, "alternate", False))  # --alternate 需要 ≥2 色
     theme = afpal.apply_family_theme(theme, args.type, data, theme_key, _fam_keep)  # v8.3.6 族级默认
-    theme, _, _ = afpal.apply_semantic_theme(theme, data, theme_key, _fam_keep, auto=(getattr(args, "semantic", None) == "on"))  # v8.3.7 roles
+    theme, _, _ = afpal.apply_semantic_theme(theme, data, theme_key, bool(getattr(args, "palette", None)) or bool(getattr(args, "alternate", False)), auto=(getattr(args, "semantic", None) == "on"))  # v8.3.7 roles（v8.4.3：文件色不阻断角色，CLI --palette 才阻断）
     if (args.type == "cluster_heatmap" and isinstance(data, dict)  # v3.1 降采样：>3000 自动 2000
             and isinstance(data.get("matrix"), list)):
         _m = data["matrix"]
@@ -3235,8 +3236,7 @@ def main():
         "flow_hops": getattr(args, "flow_hops", "off") == "on", "direct_label": getattr(args, "direct_label", False),
         "alternate": args.alternate,
         "show_ratio": args.show_ratio, "ratio_base": args.ratio_base,
-        "stats_auto": args.stats == "auto",
-        "stats_bootstrap": args.stats == "bootstrap",
+        "stats_auto": args.stats == "auto", "stats_bootstrap": args.stats == "bootstrap",
         "stats_multi": args.stats == "multi",
         "roc_compare": getattr(args, "compare", False),
         "sensitivity": getattr(args, "sensitivity", False),

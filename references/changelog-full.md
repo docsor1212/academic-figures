@@ -6,13 +6,27 @@
 # Changelog / 版本历史（完整存档）
 
 > **何时读我**：查某个版本改了什么。Ctrl-F 版本号。
-> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.4.2、v8.4.1、v8.4.0。
+> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.4.3、v8.4.2、v8.4.1。
 > **回 INDEX**：SKILL.md「版本历史」。
 
 
 
 
 
+
+
+## 8.4.0 — 2026-12-11
+
+**无障碍审计（major：可验证的可读性）**：
+
+- **`--a11y-report`**：保存前遍历图内 Text 与主题色板，输出 `<输出名>.a11y.json` 并在 stderr 打摘要（驱动 CI 闸）。
+  - 文本：渲染后按文本 bbox **外扩 3px 的外环**采样真实底色计算 WCAG（避开字形；≥4.5:1；≥18pt 或 ≥14pt 粗体 ≥3:1），超出记入 `problems`；隐藏刻度/零尺寸/画布外幻影文本过滤，`unique_texts` 为去重后条目数。
+  - 近白字标 `on_dark_fill` 提示；因已按采样底色计算，热图格内白字对比为真实的 5.44–15.43 而非占位 1.0。
+  - 色板：`grayscale_min_delta_l` 取**任意两色**L* 差的最小值（全对统计，并给 `grayscale_worst_pair`）；`contrast_problems`（浅色白底 <3）；`cvd`（deutan/protan/tritan 最小 ΔE00/ΔE76 与最差对，门禁=ΔE00<10，模拟=Machado-2009 severity-1.0 线性矩阵）。`palette.scope="theme"` 明示声明色板；`used_colors` 列本图数据层实际颜色（图像按格采样，热图深色端完整收录；含白底对比），热图另报 `cmap`。
+- **`af_palette.contrast_ratio`**：任意两色 WCAG 对比（对称），供审计与外部脚本复用。
+- **文档**：新增 `references/a11y-guide.md`（报告字段/修复路径/边界限制，含「何时读我」块）；SKILL 双语参数表与文件索引、limits、cheatsheet 同步。
+- **实测**：atlas 默认出图 `problems=[]`（26 处文本）、全对灰度最小 ΔL*=5.8（#c05b6e vs #8a8a8a）、CVD 门禁 ΔE00=deutan 10.7/protan 10.1/tritan 7.4（tritan 1 例告警）、浅色告警 2 条（#cea856/#99cedf，面积填充色，列 `palette.issues`）；低对比文本（#dddddd）必被 `problems` 捕获。
+- 测试：`TestV80400A11y` 3 项（低对比文本标红/默认出图零问题/热图白字豁免）；**773 测试**。
 
 
 ## 8.3.9 — 2026-12-11
