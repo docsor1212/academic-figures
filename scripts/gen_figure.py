@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v8.4.3: Publication-quality academic figure generator.
+academic-figures v8.4.4: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -51,7 +51,7 @@ except ImportError:  # v2.3 新图型/统计模块不在同目录时降级
 import af_palette as afpal
 from af_shared import (has_cjk, HATCH_PATTERNS, _STYLE_NO_GRID, _SKETCH_MODE,
                         _ensure_ylabel_clear, CHART_NOTES, DEMO_DATA, list_flags_query, parse_inline_data, hero_panel_mode,
-                        add_sig_bracket_arg, add_sig_auto_arg, add_to_mermaid_arg, load_cjk_font, advise_colorblind, parse_palette, apply_stroke_contrast, apply_font_choice, type_scale, apply_xtick_rotation, audit_accessibility, apply_palette_spec)
+                        add_sig_bracket_arg, add_sig_auto_arg, add_to_mermaid_arg, load_cjk_font, ensure_figure_fit, advise_colorblind, parse_palette, apply_stroke_contrast, apply_font_choice, type_scale, apply_xtick_rotation, audit_accessibility, apply_palette_spec)
 from af_draw import (GENERATORS, apply_base_style, _darken_color, _sig_stars, suggest_arena_note,
                      pairwise_vs_first, draw_bootstrap_brackets, annotate_bootstrap_stats, draw_stat_brackets,
                      annotate_auto_stats, annotate_multi_stats, gen_bar,
@@ -3422,17 +3422,14 @@ def main():
     saved_files = []
     for out_format, final_out in save_targets:
         is_vector = out_format in ('svg', 'pdf', 'eps')
-        # For heatmaps or photo-heavy content, user can specify --dpi 300
-        save_kwargs = {
-            "dpi": dpi,
-            "facecolor": 'white',
-            "edgecolor": 'none',
-        }
+        save_kwargs = {"dpi": dpi, "facecolor": 'white', "edgecolor": 'none'}  # 热图/照片类可 --dpi 300
         # v4.5 R2-2：期刊预设激活时不用 tight 裁边——tight 会把实际图宽裁掉
         # 2.5-2.6mm（85→82.4），期刊按毫米核图有退稿风险；精确画布=宣称宽度。
         # 非 journal 保持 tight（吸收超界文本，日常美学不变）。
         if not getattr(args, "journal", None):
             save_kwargs["bbox_inches"] = 'tight'
+        else:
+            ensure_figure_fit(fig)  # v8.4.4：精确画布内容适配（底部旋转刻度/xlabel 防裁切）
         if out_format == 'pdf':
             # v4.5 R2-5：PDF 去 CreationDate → 同输入同字节（PNG 已成立）
             save_kwargs["metadata"] = {"CreationDate": None}

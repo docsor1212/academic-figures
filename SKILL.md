@@ -35,7 +35,7 @@ ZCode skill auto-discovery reads ONLY the frontmatter whitelist keys
 (name / description / when_to_use / license / metadata); a description over
 1024 chars is silently dropped (root cause of the v2.x discovery failure).
 Keys moved out of frontmatter (info preserved):
-  version: 8.4.3
+  version: 8.4.4
   date: 2026-12-11
   author: docsor1212
   metadata: {clawdbot: {emoji: "📊", category: visualization}}
@@ -51,7 +51,7 @@ Generate figures from JSON/CSV/Excel data. Local execution, no data leaves the m
 > to 2000. FAQ for every error: `references/faq.md` (exit codes, formats, flag scoping).
 > **Problem-first gate**: if the user provides data but no scientific question, ask back (or route through `--suggest`) BEFORE rendering — a figure without a question is noise, not evidence.
 
-> 💰 Token-saving: JSON in → publication figure out; 62 real-data cases (`query_case`) first try.
+> 💰 Token-saving: JSON in → publication figure out; 64 real-data cases (`query_case`) first try.
 
 **One command, verified output:**
 ```bash
@@ -205,7 +205,7 @@ data JSON. Deep dive: `references/advanced.md`.
 
 ## Scenario Templates (v2.6; covering 44 chart types incl. nomogram/rcs/subgroup/galbraith/cif/labbe/lollipop)
 
-`templates/` ships 40 end-to-end templates (scenario + per-type quick templates), each with a ready-to-run `_command` + caption note. Full index: `templates/README.md`.
+`templates/` ships 122 end-to-end templates (scenario + per-type quick templates), each with a ready-to-run `_command` + caption note. Full index: `templates/README.md`.
 
 ## Data Validation & Exit Codes (v2.0 / v2.8 grading)
 
@@ -367,7 +367,7 @@ announced on stderr with an `[auto]` prefix. Debug switches and demo temp-dir de
 
 Code layout: `scripts/gen_figure.py` (main, 44 types) + `gen_legend.py` (journal legends) +
 `audit_pdf.py` (font gate) + `verify_overlap_pixel.py` (overlap verifier) + `setup_env.py` +
-`journal/*.json` (12 presets, named above); `templates/` (120, each with `_command`+`_insight` case guidance; index: `references/case-gallery.md`, MCP `query_case`), `examples/`
+`journal/*.json` (12 presets, named above); `templates/` (122, each with `_command`+`_insight` case guidance; index: `references/case-gallery.md`, MCP `query_case`), `examples/`
 (incl. `realworld/`), `tests/run_tests.py` (full suite). Remaining references:
 `clinical-lab-trends.md`, `reverse-engineering-colors.md`, `v1.5-upgrade-analysis.md` (archive).
 

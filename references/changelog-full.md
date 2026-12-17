@@ -6,7 +6,7 @@
 # Changelog / 版本历史（完整存档）
 
 > **何时读我**：查某个版本改了什么。Ctrl-F 版本号。
-> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.4.3、v8.4.2、v8.4.1。
+> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.4.4、v8.4.3、v8.4.2。
 > **回 INDEX**：SKILL.md「版本历史」。
 
 
@@ -14,6 +14,15 @@
 
 
 
+
+## 8.4.1 — 2026-12-11
+
+**新图型批（44 canonical：+beeswarm / +bump）**：
+
+- **`beeswarm`（第 43 号）蜂群散点**：`groups={组名:[数值...]}`；组内点按数值排布，近邻按标记直径水平错位（交替 ± 步长）避免重叠，`show_median` 画中位横线（zorder 在点下），`sort=median|name|none`；小样本分布对比保留全部原始点（优于箱线/雨云的信息密度）。
+- **`bump`（第 44 号）排名变迁**：`labels=[期...]` + `ranks={系列:[名次...]}`（1=顶部，y 轴反向）；折线+圆点、首末两端直接标注系列名（不用图例）；线色先过白底对比门（stroke_safe），避免 AF93 只改线不改标签。
+- **全链同步**：EXTRA_GENERATORS/校验分发/`--explain`（CHART_NOTES 44 键）/`--demo`（EXTRA_DEMO_DATA）/−alt 文本/MCP `CHARTS`；SKILL 双语、README、chart-types、cheatsheet、quickstart/case-gallery 口径 42→44；模板保持 120 套（新图型走命令行/API）。
+- 测试：`TestV80401NewCharts` 3 项（蜂群近邻错位/排名轴反向与两端直标/CLI+注册表）；**776 测试**。
 
 ## 8.4.0 — 2026-12-11
 
