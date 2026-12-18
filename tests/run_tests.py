@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.5.1", self.zh)
-        self.assertIn("version: 8.5.1", self.en)
+        self.assertIn("version: 8.5.2", self.zh)
+        self.assertIn("version: 8.5.2", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.5.1", self.zh)
-        self.assertIn("version: 8.5.1", self.en)
+        self.assertIn("version: 8.5.2", self.zh)
+        self.assertIn("version: 8.5.2", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.5.1", self.zh)
-        self.assertIn("version: 8.5.1", self.en)
+        self.assertIn("version: 8.5.2", self.zh)
+        self.assertIn("version: 8.5.2", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.5.1", zh)
+        self.assertIn("version: 8.5.2", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.5.1", t, name)
+            self.assertIn("version: 8.5.2", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.5.1", t, name)
+            self.assertIn("version: 8.5.2", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.5.1", t, name)
+            self.assertIn("version: 8.5.2", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.5.1", t, name)
+            self.assertIn("version: 8.5.2", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -13186,6 +13186,52 @@ class TestV80501FamilyPalette(unittest.TestCase):
                      encoding="utf-8").read()
         self.assertIn("--palette-family", sk)
         self.assertIn("--palette-family", cg)
+
+
+class TestV80502McpCase(unittest.TestCase):
+    """v8.5.2：MCP 案例面升级（get_case / query_case limit 放宽 / docstring 中性）。"""
+
+    def _load_server(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            "af_mcp_server_8502", os.path.join(root, "mcp", "server.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def test_get_case_full_and_fuzzy(self):
+        m = self._load_server()
+        r = m.get_case_impl("109-dotplot-haireye")
+        self.assertTrue(r["ok"], r)
+        self.assertEqual(r["template"], "109-dotplot-haireye")
+        self.assertIn("rows", r["data"])
+        self.assertIn("dotplot", r["command"])
+        self.assertTrue(r.get("preview", "").endswith("109-dotplot-haireye.png"))
+        fuzzy = m.get_case_impl("dotplot")
+        self.assertFalse(fuzzy["ok"])
+        self.assertIn("108-dotplot-pbc-labs", fuzzy.get("candidates", []))
+        self.assertFalse(m.get_case_impl("")["ok"])
+        self.assertFalse(m.get_case_impl("__no_such_case__")["ok"])
+
+    def test_query_case_limit_raised_to_200(self):
+        m = self._load_server()
+        q = m.query_case_impl(limit=200)
+        self.assertTrue(q["ok"])
+        self.assertEqual(q["count"], 124, "limit=200 应能取全部 124 套模板")
+        self.assertGreaterEqual(q["count"], 100)
+        self.assertIn("200", q["usage"])
+        small = m.query_case_impl(limit=8)
+        self.assertEqual(small["count"], 8)
+
+    def test_tools_registered_and_source_neutral(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        src = io.open(os.path.join(root, "mcp", "server.py"), encoding="utf-8").read()
+        self.assertIn("def get_case_impl(", src)
+        self.assertIn("def get_case(", src)
+        self.assertNotIn("PlotCase", src, "server.py 不应含外部产品名")
+        self.assertNotIn("上限 58", src)
 
 
 if __name__ == "__main__":
