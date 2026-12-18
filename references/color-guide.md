@@ -114,3 +114,18 @@ python3 -c "from PIL import Image; Image.open('fig.png').convert('L').save('fig_
 6. 禁 jet/rainbow/tab10/Excel 默认色（感知不均匀或语义任意）。
 
 更多使用陷阱见 `pitfalls.md`；组合图配色统一见 `combo-guide.md`。
+
+## 九、色族分层板（`--palette-family`，v8.5.1）
+
+嵌套分组（如 3 个队列 × 3 个分期、4 个大类 × 3 个亚类）用「**色族=大类、族内明度档=亚类**」：
+
+```bash
+python3 scripts/gen_figure.py -t grouped_bar -d data.json -o fig.png --palette-family 3x3
+```
+
+- 规格 `GxW`：G 个色族（1–6，相取自 atlas 6 个色相锚）× W 档明度阶梯（OKLab L 0.42→0.80 等距，CIELAB L*≈33→78；3 档 ΔL*≈22、4 档 ≈15，≥12 可灰度分档）。
+- 系列色序按**族优先**展开：系列 1–W 属族 1（深→浅），系列 W+1–2W 属族 2 …
+- 优先级：显式 `--palette` > `--palette-family` > 其余；`--export-palette` 可导出当前色族板。
+- API：`af_palette.families(g, w)` → `[[hex...], ...]`；`families_colors(g, w)` 扁平列表。
+
+警示：同族不同档表达**有序**亚类（会读成深浅梯度）；无序类别请用 atlas 分类板或 `--theme okabe-ito`。跨族同档比较别只靠颜色，配直接标注。
