@@ -13325,6 +13325,15 @@ class TestV80504DotplotRowGroups(unittest.TestCase):
             errs = vc.validate_dotplot(b)
             self.assertTrue(errs, f"应报错: {b}")
             self.assertTrue(all("row_groups" in e for e in errs), errs)
+        # 非法 color 提前校验（原来拖到 draw 才炸且文案不点名）
+        bad_col = dict(base, row_groups=[{"label": "G", "rows": ["A", "B"], "color": "not-a-color"}])
+        errs = vc.validate_dotplot(bad_col)
+        self.assertTrue(any("不是合法颜色" in e for e in errs), errs)
+        ok_col = dict(base, row_groups=[{"label": "G", "rows": ["A", "B"], "color": "#e7edbd"}])
+        self.assertEqual(vc.validate_dotplot(ok_col), [])
+        bad_col2 = dict(base, col_groups=[{"label": "K", "cols": ["C1", "C2"], "color": 12345}])
+        self.assertTrue(any("col_groups" in e and "不是合法颜色" in e for e in vc.validate_dotplot(bad_col2)),
+                        vc.validate_dotplot(bad_col2))
         # 列分组校验改走共用函数后，报错文案与 v8.5.3 保持一致
         col_bad = {"rows": ["A"], "cols": ["C1", "C2", "C3"], "size": [[1, 2, 3]],
                    "col_groups": [{"label": "G", "cols": ["C1", "C3"]}]}
@@ -13354,7 +13363,7 @@ class TestV80504DotplotRowGroups(unittest.TestCase):
         self.assertEqual(sorted(texts), ["Liver", "Metab"])
         x0, x1 = ax.get_xlim()
         self.assertLess(x0, -0.6 - 0.5, "矩阵左侧应留出分组标签列")
-        self.assertGreater(x0, -0.6 - 1.2 * 3, "标签列宽度封顶（不超过矩阵宽的 120%）")
+        self.assertLess(-0.6 - x0, 3 + 0.2, "标签列不应比矩阵还宽（预算内）")
         self.assertEqual(x1, 3 - 0.4)
         for t in texts.values():
             self.assertTrue(x0 < t.get_position()[0] < -0.6, t.get_position())
@@ -13368,9 +13377,11 @@ class TestV80504DotplotRowGroups(unittest.TestCase):
         self.assertEqual([_lohi(b, "y") for b in ext], [(-0.5, 1.5), (1.5, 3.5)])
         self.assertTrue(all(_lohi(b, "x") == (round(x0, 3), round(x1, 3)) for b in ext),
                         "行分组底色带须横贯整个坐标区")
-        # 标签在坐标区内，y 轴标题无需让位（默认 labelpad 不动）；标签带同色描边（遮网格线）
+        # 标签在坐标区内，y 轴标题无需让位（默认 labelpad 不动）；不加描边（描边会把文字转成矢量路径，
+        # --verify 重叠门就看不到这个标签）；底色带盖满整个高度（不留网格线残段）
         self.assertEqual((ax.get_ylabel(), ax.yaxis.labelpad), ("Lab", 4.0))
-        self.assertTrue(all(t.get_path_effects() for t in texts.values()))
+        self.assertTrue(all(not t.get_path_effects() for t in texts.values()))
+        self.assertEqual((round(ax.get_ylim()[0], 6), round(ax.get_ylim()[1], 6)), (3.5, -0.5))
         plt.close(fig)
 
     def test_gen_row_side_right_keeps_labels_left(self):
@@ -13382,6 +13393,27 @@ class TestV80504DotplotRowGroups(unittest.TestCase):
         self.assertEqual(ax.yaxis.get_ticks_position(), "right")
         self.assertEqual(ax.get_ylabel(), "", "右侧行标签时不画 y 轴标题")
         plt.close(fig)
+
+    def test_narrow_canvas_auto_rotates_or_raises(self):
+        # B-1 防线：窄画布下标签列挤窄矩阵 → 预升档 x 刻度 45°（版面定稿后的终检在 gen_figure）
+        sys.path.insert(0, SCRIPT_DIR)
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import af_v23_charts as vc
+        base = {"rows": ["A", "B", "C"],
+                "cols": [f"Stage {k}" for k in "I II III IV V VI".split()],
+                "size": [[1] * 6] * 3,
+                "row_groups": [{"label": "One", "rows": ["A"]},
+                               {"label": "Two", "rows": ["B", "C"]}]}
+        theme = {"colors": ["#2c6194", "#c05b6e"], "font_size": 10}
+        for w in (3.2, 1.8):     # 中等窄与极端窄：都必须升档，绝不带着 rot=0 互压出厂
+            fig, ax = plt.subplots(figsize=(w, 2.4))
+            vc.gen_dotplot(dict(base), ax, theme, None)
+            rots = {t.get_rotation() for t in ax.get_xticklabels() if t.get_text()}
+            self.assertEqual(rots, {45.0}, f"figsize={w}: x 刻度应预升档 45°，实际 {rots}")
+            self.assertTrue(getattr(ax, "_af_rowgroups_check", False), "应登记终检标记")
+            plt.close(fig)
 
     def test_row_side_right_legends_move_left(self):
         # v8.5.4 修：行标签在右时色条+尺寸图例移到左侧（旧布局图例标题压到宽行标签上）
@@ -13416,7 +13448,8 @@ class TestV80504DotplotRowGroups(unittest.TestCase):
         p1, p2, p3 = (os.path.join(td, n) for n in ("plain.json", "grp.json", "bad.json"))
         for p, d in ((p1, base), (p2, dict(base, row_groups=grp)),
                      (p3, dict(base, row_groups=[{"label": "X", "rows": ["胆红素", "血小板"]}]))):
-            json.dump(d, io.open(p, "w", encoding="utf-8"), ensure_ascii=False)
+            with io.open(p, "w", encoding="utf-8") as fh:
+                json.dump(d, fh, ensure_ascii=False)
         o1, o2 = os.path.join(td, "a.png"), os.path.join(td, "b.png")
         for p, o in ((p1, o1), (p2, o2)):
             r = subprocess.run([sys.executable, "-B", GEN, "-t", "dotplot", "-d", p,

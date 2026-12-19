@@ -2531,6 +2531,14 @@ def _dotplot_group_errors(groups, labels, unit):
     _ix = {str(c): i for i, c in enumerate(labels)}
     _seen = set()
     for g in groups:
+        _col = g.get("color")
+        if _col is not None and str(_col) != "":   # v8.5.4：color 提前校验（原来拖到 draw 才炸且文案不点名）
+            try:
+                from matplotlib.colors import is_color_like
+                if not is_color_like(_col):
+                    errs.append(f"dotplot: {gname} {g.get('label', '')!r} 的 color {_col!r} 不是合法颜色")
+            except ImportError:
+                pass
         members = g.get(unit)
         if not isinstance(members, list) or not members:
             errs.append(f"dotplot: {gname} 每组需要非空 '{unit}' 列表")
@@ -2674,43 +2682,61 @@ def gen_dotplot(data, ax, theme, cjk_fp, **kwargs):
     ax.set_axisbelow(True)
     for sp in ax.spines.values():
         sp.set_visible(False)
+    _rg = data.get("row_groups")
+    _has_rg = isinstance(_rg, list) and bool(_rg)
     if isinstance(_cg, list) and _cg:  # v8.5.3：列分组带（全高浅底色 + 顶部分组标签）
         _ci = {c: j for j, c in enumerate(cols)}
         _base = list(theme.get("colors") or ["#2c6194"])
+        _off = 2 if _has_rg else 0   # v8.5.4：行列分组同用时列带取色错开 2 位，避免与行带同色
         for _gi, _g in enumerate(_cg):
             _gcols = [_ci[str(c)] for c in (_g.get("cols") or []) if str(c) in _ci]
             if not _gcols:
                 continue
             _x0, _x1 = min(_gcols) - 0.5, max(_gcols) + 0.5
-            _hx = str(_g.get("color") or "") or _tint_hex(_base[_gi % len(_base)], 0.80)
+            _hx = str(_g.get("color") or "") or _tint_hex(_base[(_gi + _off) % len(_base)], 0.80)
             ax.axvspan(_x0, _x1, color=_hx, zorder=0, linewidth=0)
             _glab = str(_g.get("label", "") or "")
             if _glab:
                 ax.text((_x0 + _x1) / 2.0, -0.78, _glab, ha="center", va="center",
                         fontsize=theme["font_size"] - 1, color="#333333",
                         fontproperties=_fp(cjk_fp, _glab))
-    _rg = data.get("row_groups")
-    if isinstance(_rg, list) and _rg:  # v8.5.4：行分组带（全宽浅底色带 + 左侧分组标签列）
+    if _has_rg:  # v8.5.4：行分组带（全宽浅底色带 + 左侧分组标签列）
         _ri = {r: i for i, r in enumerate(rows)}
         _base = list(theme.get("colors") or ["#2c6194"])
         _fs = theme["font_size"] - 1
         _labs = [str(g.get("label", "") or "") for g in _rg]
-        # 标签列宽（数据单位）：按最长标签在**最终字号**下的宽度估——管线末段会把含中文的文本整体换成
-        # cjk_fp（字号随之变），故含中文的标签按 cjk_fp 的字号算；+20% 余量；并保守假设版面重排后
-        # 坐标区宽 ≥ 画布宽的 45%。不量行标签宽度、不依赖重排——标签始终画在坐标区内的这一列里。
-        def _lab_pt(_lb):
+
+        def _lab_pt(_lb):  # 管线末段会把含中文的文本整体换成 cjk_fp（字号随之变），故按其字号估
             if cjk_fp is not None and any(ord(ch) > 0x2E7F for ch in _lb):
                 try:
                     return float(cjk_fp.get_size_in_points())
                 except Exception:  # noqa: BLE001
                     pass
             return float(_fs)
-        _lab_in = max((sum(1.0 if ord(ch) > 0x2E7F else 0.6 for ch in _lb) * _lab_pt(_lb) / 72.0
-                       for _lb in _labs), default=0.0)
-        _cw_in = max(ax.figure.get_figwidth() * 0.45, 0.5) / (nc + 1.2)   # 单元格宽保守估算（英寸）
-        _strip = 0.0 if _lab_in <= 0 else min((_lab_in * 1.20 + 0.08) / _cw_in, 1.2 * nc)
+        _lab_w_in = {sum(1.0 if ord(ch) > 0x2E7F else 0.7 for ch in _lb) * _lab_pt(_lb) / 72.0: _lb
+                     for _lb in _labs}          # 拉丁 0.7em：对 M/W 等宽字形保守
+        _lab_in = max(_lab_w_in, default=0.0)
+        _worst = _lab_w_in.get(_lab_in, "")
+        # 标签列宽（数据单位）。标签列与矩阵同在一个坐标区里，列越宽每单位越窄，解自洽式：
+        #   strip_u × W / (nc + 0.2 + strip_u) = strip_in → strip_u = strip_in × (nc+0.2) / (W − strip_in)
+        # W = 版面重排后坐标区宽的保守下限（画布宽 × 0.45）；strip_in = 标签宽 × 1.15 + 0.08 英寸留白。
+        # 预算上限 0.70×W：超限=组名放不下，直接报错（约合多少个汉字），绝不静默溢出。
+        _W = max(ax.figure.get_figwidth() * 0.45, 0.5)
+        _strip_in = _lab_in * 1.15 + 0.08 if _lab_in > 0 else 0.0
+        _budget_in = 0.70 * _W
+        if _strip_in > _budget_in:
+            _n_em = max(1, int((_budget_in - 0.08) / 1.15 * 72.0 / max(_lab_pt(_worst), 1.0)))
+            raise ValueError(
+                f"dotplot: row_groups 组名 {_worst!r} 过长（标签列约需 {_strip_in:.2f} 英寸，上限 "
+                f"{_budget_in:.2f} 英寸，约合 {_n_em} 个汉字）——请缩短组名，或加宽画布"
+                f"（当前 {ax.figure.get_figwidth():.1f} 英寸）")
+        if _strip_in > 0.40 * _W:
+            print(f"dotplot: row_groups 组名较长，标签列约占坐标区宽 {100.0 * _strip_in / _W:.0f}%"
+                  "（建议缩短组名）", file=sys.stderr)
+        _strip = _strip_in * (nc + 0.2) / max(_W - _strip_in, 0.25) if _strip_in > 0 else 0.0
         ax.set_xlim(-0.6 - _strip, nc - 0.4)
-        import matplotlib.patheffects as _pe
+        if not (isinstance(_cg, list) and _cg):
+            ax.set_ylim(nr - 0.5, -0.5)   # 底色带盖满整个高度：不留上下各 0.1 行的网格线残段
         for _gi, _g in enumerate(_rg):
             _grows = [_ri[str(r)] for r in (_g.get("rows") or []) if str(r) in _ri]
             if not _grows:
@@ -2719,10 +2745,27 @@ def gen_dotplot(data, ax, theme, cjk_fp, **kwargs):
             _hx = str(_g.get("color") or "") or _tint_hex(_base[_gi % len(_base)], 0.80)
             ax.axhspan(_y0, _y1, color=_hx, zorder=0, linewidth=0)
             if _labs[_gi]:
+                # 不加 path_effects：描边会把文字转成矢量路径，PDF 重叠门（--verify）就看不到这个标签；
+                # 该主题下网格线与底色带只差 ≤3 级色阶，压在字后也看不出来。
                 ax.text(-0.6 - _strip / 2.0, (_y0 + _y1) / 2.0, _labs[_gi], ha="center", va="center",
-                        fontsize=_fs, color="#333333", zorder=3,
-                        path_effects=[_pe.withStroke(linewidth=2.5, foreground=_hx)],  # 同色描边遮网格线
-                        fontproperties=_fp(cjk_fp, _labs[_gi]))
+                        fontsize=_fs, color="#333333", zorder=3, fontproperties=_fp(cjk_fp, _labs[_gi]))
+        # 窄画布预检：版面重排前 x 刻度已互压（rot=0 的 bbox 判据成立）→ 预升档 45°（用户锁定的角度
+        # 会在 gen_figure 末段覆盖此处）。真正的终检（分组标签×行标签相压、锁定 0° 仍互压）挂在
+        # gen_figure 版面定稿之后（ax._af_rowgroups_check）——那里才是真实几何。
+        if rot == 0:
+            try:
+                _cv = ax.figure.canvas
+                _cv.draw()
+                _rn = _cv.get_renderer()
+                _bs = sorted([t.get_window_extent(renderer=_rn)
+                              for t in ax.get_xticklabels() if t.get_text()], key=lambda b: b.x0)
+                _min_gap = 0.03 * float(ax.figure.dpi)
+                if any(b2.x0 - b1.x1 < _min_gap for b1, b2 in zip(_bs, _bs[1:])):
+                    ax.set_xticklabels(cols, fontsize=theme["font_size"] - 2, rotation=45, ha="right",
+                                       fontproperties=_fp(cjk_fp, "".join(cols)))
+            except Exception:  # noqa: BLE001 量不到几何就交给终检
+                pass
+        ax._af_rowgroups_check = True
     if data.get("x_label"):
         _xf = str(data["x_label"])
         ax.set_xlabel(_xf, fontsize=theme["font_size"], fontproperties=_fp(cjk_fp, _xf))

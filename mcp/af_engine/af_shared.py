@@ -868,6 +868,33 @@ def apply_xtick_rotation(fig, rot):
         ax._af_xtick_locked = True
 
 
+def dotplot_rowgroups_terminal_check(fig):
+    """v8.5.4 B-1 终检（dotplot 行分组）：版面定稿后实测真实几何——分组标签×行标签相压，
+    或全部 x 刻度仍在 0° 且互压 → 显式报错（斜排 45°/90° 的 bbox 交错属正常，不作判据）。"""
+    for _ax in getattr(fig, "axes", []):
+        if not getattr(_ax, "_af_rowgroups_check", False):
+            continue
+        try:
+            fig.canvas.draw()
+            _ren = fig.canvas.get_renderer()
+        except Exception:
+            continue
+        _lb = [t.get_window_extent(renderer=_ren) for t in _ax.texts]
+        _rw = [t.get_window_extent(renderer=_ren) for t in _ax.get_yticklabels()]
+        for _a in _lb:
+            for _b in _rw:
+                if _a.x1 > _b.x0 and _a.x0 < _b.x1 and _a.y1 > _b.y0 and _a.y0 < _b.y1:
+                    raise ValueError("dotplot: row_groups 组名与行标签相压（当前画布放不下标签列）"
+                                     "——请缩短组名或加宽画布")
+        _rots = {t.get_rotation() for t in _ax.get_xticklabels() if t.get_text()}
+        if _rots <= {0.0}:
+            _bs = sorted([t.get_window_extent(renderer=_ren) for t in _ax.get_xticklabels()
+                          if t.get_text()], key=lambda b: b.x0)
+            if any(b2.x0 - b1.x1 < 0.03 * fig.dpi for b1, b2 in zip(_bs, _bs[1:])):
+                raise ValueError("dotplot: row_groups 标签列挤窄矩阵，x 刻度标签互压——"
+                                 "请用双栏版式 / 加宽画布 / --xtick-rotate 45，或缩短列标签")
+
+
 def type_scale(base):
     """v8.3.8 字号令牌：标题 +1 / 轴题 = base / 刻度与图例 −1 / 注释 ≥5.5。"""
     return {"title": base + 1.0, "axis": base, "tick": max(5.0, base - 1.0),
