@@ -2687,13 +2687,45 @@ def gen_dotplot(data, ax, theme, cjk_fp, **kwargs):
     if isinstance(_cg, list) and _cg:  # v8.5.3：列分组带（全高浅底色 + 顶部分组标签）
         _ci = {c: j for j, c in enumerate(cols)}
         _base = list(theme.get("colors") or ["#2c6194"])
-        _off = 2 if _has_rg else 0   # v8.5.4：行列分组同用时列带取色错开 2 位，避免与行带同色
+        # v8.5.4：列带取色按 **tint 后色距**挑位（AA3：跳位不等于色距达标——tint 向白压缩后
+        # 「金 #C9A227 vs 橙 #C47E4E」仅差 8）。候选位与全部已占 tint 的 max|ΔRGB| 须 ≥15，
+        # 无可行位回退灰阶并 stderr 提示；用户显式 color 优先并同样计入已占色。
+        def _t_rgb(_hx):
+            _h = _tint_hex(_hx, 0.80).lstrip("#")
+            return tuple(int(_h[i:i + 2], 16) for i in (0, 2, 4))
+        _used = []
+        if _has_rg:
+            for _g in _rg:
+                _used.append(_t_rgb(str(_g.get("color") or "") or
+                                    _base[_rg.index(_g) % len(_base)]))
         for _gi, _g in enumerate(_cg):
             _gcols = [_ci[str(c)] for c in (_g.get("cols") or []) if str(c) in _ci]
             if not _gcols:
                 continue
             _x0, _x1 = min(_gcols) - 0.5, max(_gcols) + 0.5
-            _hx = str(_g.get("color") or "") or _tint_hex(_base[(_gi + _off) % len(_base)], 0.80)
+            _cx = str(_g.get("color") or "")
+            if _cx:
+                _hx = _cx
+                _used.append(_t_rgb(_cx))
+            else:
+                # 先找 ≥15 的可行位；色位紧张时取「与已占色距最大」的近似位，<10 才告警
+                # （AA3 口径：列带×行带各对须 ≥10；列带彼此重复不属该缺陷类）
+                _best, _best_d = None, -1
+                for _k in range(len(_base)):
+                    _idx = (len(_used) + _k) % len(_base)
+                    _t = _t_rgb(_base[_idx])
+                    _d = min([max(abs(a - b) for a, b in zip(_t, _u)) for _u in _used]
+                             or [999])
+                    if _d >= 15:
+                        _best, _best_d = _t, _d
+                        break
+                    if _d > _best_d:
+                        _best, _best_d = _t, _d
+                _hx = "#%02x%02x%02x" % _best
+                _used.append(_best)
+                if _best_d < 10:
+                    print("dotplot: col_groups 第 %d 组取色与已有分组带色距仅 %d（<10，建议给该组"
+                          "显式 color 或减少分组）" % (_gi + 1, _best_d), file=sys.stderr)
             ax.axvspan(_x0, _x1, color=_hx, zorder=0, linewidth=0)
             _glab = str(_g.get("label", "") or "")
             if _glab:
@@ -2735,8 +2767,8 @@ def gen_dotplot(data, ax, theme, cjk_fp, **kwargs):
                   "（建议缩短组名）", file=sys.stderr)
         _strip = _strip_in * (nc + 0.2) / max(_W - _strip_in, 0.25) if _strip_in > 0 else 0.0
         ax.set_xlim(-0.6 - _strip, nc - 0.4)
-        if not (isinstance(_cg, list) and _cg):
-            ax.set_ylim(nr - 0.5, -0.5)   # 底色带盖满整个高度：不留上下各 0.1 行的网格线残段
+        ax.set_ylim(nr - 0.5, -0.98 if (isinstance(_cg, list) and _cg) else -0.5)
+        # 底色带盖满整个高度：底部不留网格线残段（行列分组同用时顶部仍留列分组标签头空间）
         for _gi, _g in enumerate(_rg):
             _grows = [_ri[str(r)] for r in (_g.get("rows") or []) if str(r) in _ri]
             if not _grows:
@@ -2749,22 +2781,8 @@ def gen_dotplot(data, ax, theme, cjk_fp, **kwargs):
                 # 该主题下网格线与底色带只差 ≤3 级色阶，压在字后也看不出来。
                 ax.text(-0.6 - _strip / 2.0, (_y0 + _y1) / 2.0, _labs[_gi], ha="center", va="center",
                         fontsize=_fs, color="#333333", zorder=3, fontproperties=_fp(cjk_fp, _labs[_gi]))
-        # 窄画布预检：版面重排前 x 刻度已互压（rot=0 的 bbox 判据成立）→ 预升档 45°（用户锁定的角度
-        # 会在 gen_figure 末段覆盖此处）。真正的终检（分组标签×行标签相压、锁定 0° 仍互压）挂在
-        # gen_figure 版面定稿之后（ax._af_rowgroups_check）——那里才是真实几何。
-        if rot == 0:
-            try:
-                _cv = ax.figure.canvas
-                _cv.draw()
-                _rn = _cv.get_renderer()
-                _bs = sorted([t.get_window_extent(renderer=_rn)
-                              for t in ax.get_xticklabels() if t.get_text()], key=lambda b: b.x0)
-                _min_gap = 0.03 * float(ax.figure.dpi)
-                if any(b2.x0 - b1.x1 < _min_gap for b1, b2 in zip(_bs, _bs[1:])):
-                    ax.set_xticklabels(cols, fontsize=theme["font_size"] - 2, rotation=45, ha="right",
-                                       fontproperties=_fp(cjk_fp, "".join(cols)))
-            except Exception:  # noqa: BLE001 量不到几何就交给终检
-                pass
+        # 窄画布升档在版面定稿后的终检里做（af_shared.dotplot_rowgroups_terminal_check）——
+        # 版面重排前的几何与成品差太远（AA2 实测：坐标区 251px→终态 75px），在这里判定必然失准。
         ax._af_rowgroups_check = True
     if data.get("x_label"):
         _xf = str(data["x_label"])
@@ -2799,8 +2817,11 @@ def gen_dotplot(data, ax, theme, cjk_fp, **kwargs):
         _h._af_keep_color = True
         handles.append(_h)
         labels.append(f"{float(tv):g}")
+    # 尺寸图例锚在色条+刻度的右侧之外（0.55*_pad 时代与色条区重叠，标题长时压字——AA2/AB 实测）；
+    # 仍有残余相压由终检③兜底显式报错。右侧行标签变体不受影响（图例在左）。
     leg = ax.legend(handles, labels, title=_slab, loc="upper right" if side == "right" else "upper left",
-                    bbox_to_anchor=(-_pad * 0.55 if side == "right" else 1.0 + _pad * 0.55, 0.42),
+                    bbox_to_anchor=(-_pad * 0.55 if side == "right" else 1.0 + _pad * 4.6,
+                                    0.36 if side == "right" else 0.42),  # 右侧变体锚在色条下缘之下（防压底刻度）
                     frameon=False,
                     fontsize=fs - 2, title_fontsize=fs - 1,
                     labelspacing=1.3, handletextpad=0.5, borderaxespad=0.0)

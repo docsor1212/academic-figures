@@ -13395,11 +13395,13 @@ class TestV80504DotplotRowGroups(unittest.TestCase):
         plt.close(fig)
 
     def test_narrow_canvas_auto_rotates_or_raises(self):
-        # B-1 防线：窄画布下标签列挤窄矩阵 → 预升档 x 刻度 45°（版面定稿后的终检在 gen_figure）
+        # B-1 防线（AA2 修正）：升档判定在版面定稿后的终检里做——生成时 0°（重排前几何不可信），
+        # 终检实测仍互压则自动升档 45°；用户锁定 0° 时不得改角度、改为显式报错。
         sys.path.insert(0, SCRIPT_DIR)
         import matplotlib
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
+        import af_shared
         import af_v23_charts as vc
         base = {"rows": ["A", "B", "C"],
                 "cols": [f"Stage {k}" for k in "I II III IV V VI".split()],
@@ -13407,13 +13409,93 @@ class TestV80504DotplotRowGroups(unittest.TestCase):
                 "row_groups": [{"label": "One", "rows": ["A"]},
                                {"label": "Two", "rows": ["B", "C"]}]}
         theme = {"colors": ["#2c6194", "#c05b6e"], "font_size": 10}
-        for w in (3.2, 1.8):     # 中等窄与极端窄：都必须升档，绝不带着 rot=0 互压出厂
-            fig, ax = plt.subplots(figsize=(w, 2.4))
-            vc.gen_dotplot(dict(base), ax, theme, None)
-            rots = {t.get_rotation() for t in ax.get_xticklabels() if t.get_text()}
-            self.assertEqual(rots, {45.0}, f"figsize={w}: x 刻度应预升档 45°，实际 {rots}")
-            self.assertTrue(getattr(ax, "_af_rowgroups_check", False), "应登记终检标记")
-            plt.close(fig)
+        fig, ax = plt.subplots(figsize=(3.2, 2.4))     # 窄画布：0° 必互压
+        vc.gen_dotplot(dict(base), ax, theme, None)
+        self.assertEqual({t.get_rotation() for t in ax.get_xticklabels() if t.get_text()}, {0.0},
+                         "升档判定已移到终检：生成时保持 0°")
+        self.assertTrue(getattr(ax, "_af_rowgroups_check", False), "应登记终检标记")
+        af_shared.dotplot_rowgroups_terminal_check(fig)   # 终检：自动升档 45°（其余判据均过）
+        self.assertEqual({t.get_rotation() for t in ax.get_xticklabels() if t.get_text()}, {45.0})
+        plt.close(fig)
+        # 锁定 0°（apply_xtick_rotation 的锁定标记）：终检不得改角度，改为显式报错
+        fig, ax = plt.subplots(figsize=(3.2, 2.4))
+        vc.gen_dotplot(dict(base), ax, theme, None)
+        ax._af_xtick_locked = True
+        with self.assertRaises(ValueError) as cm:
+            af_shared.dotplot_rowgroups_terminal_check(fig)
+        self.assertIn("互压", str(cm.exception))
+        self.assertEqual({t.get_rotation() for t in ax.get_xticklabels() if t.get_text()}, {0.0})
+        plt.close(fig)
+
+    def test_col_band_tint_distance_selection(self):
+        # AA3 阻断：跳位不等于色距达标（tint 向白压缩后金 vs 橙仅差 8）→ 按 tint 后色距挑位。
+        # 验收口径（AA3）：列带×行带各对 ΔRGB ≥ 10；列带彼此近似/重复不属该缺陷类。
+        sys.path.insert(0, SCRIPT_DIR)
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        from matplotlib.colors import to_hex
+        import af_v23_charts as vc
+
+        def _mx(h1, h2):
+            t = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+            a, b = t(h1), t(h2)
+            return max(abs(x - y) for x, y in zip(a, b))
+
+        data = {"rows": ["A", "B", "C"], "cols": ["C1", "C2"], "size": [[1, 2]] * 3,
+                "row_groups": [{"label": "R1", "rows": ["A"]}, {"label": "R2", "rows": ["B"]},
+                               {"label": "R3", "rows": ["C"]}],
+                "col_groups": [{"label": "K", "cols": ["C1"]}, {"label": "L", "cols": ["C2"]}]}
+        theme_hue = {"colors": ["#2c6194", "#c05b6e", "#3f8f5a", "#d98e2b"], "font_size": 10}
+        fig, ax = plt.subplots(figsize=(4, 3))
+        vc.gen_dotplot(dict(data), ax, theme_hue, None)
+        hexes = [to_hex(p.get_facecolor()) for p in ax.patches]
+        self.assertEqual(len(hexes), 5, "3 行带 + 2 列带")
+        for cr in hexes[3:]:
+            for rw in hexes[:3]:
+                self.assertGreaterEqual(_mx(cr, rw), 10, f"列带 {cr} × 行带 {rw} 色距 <10")
+        plt.close(fig)
+        # 全色位被占（色距都 <10）→ 取最优近似位 + stderr 告警，且列带不与行带同色
+        theme_greyish = {"colors": ["#111111", "#222222", "#333333", "#444444", "#555555"],
+                         "font_size": 10}
+        data4 = dict(data, rows=["A", "B", "C", "D"], size=[[1, 2]] * 4,
+                     row_groups=[{"label": "R1", "rows": ["A"]}, {"label": "R2", "rows": ["B"]},
+                                 {"label": "R3", "rows": ["C"]}, {"label": "R4", "rows": ["D"]}])
+        fig, ax = plt.subplots(figsize=(4, 3))
+        import contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stderr(buf):
+            vc.gen_dotplot(dict(data4), ax, theme_greyish, None)
+        hexes = [to_hex(p.get_facecolor()) for p in ax.patches]
+        self.assertEqual(len(hexes), 6, "4 行带 + 2 列带")
+        for cr in hexes[4:]:
+            for rw in hexes[:4]:
+                self.assertNotEqual(cr, rw, f"列带 {cr} 与行带同色")
+        self.assertIn("col_groups", buf.getvalue(), "色距不足应 stderr 告警")
+        plt.close(fig)
+
+    def test_both_groups_distinct_colors_and_full_bottom(self):
+        # AA2 残留：列带取色跳过行组已占色位（固定错 2 位在 ≥3 行组必撞）；行列同用底部盖满
+        sys.path.insert(0, SCRIPT_DIR)
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        from matplotlib.colors import to_hex
+        import af_v23_charts as vc
+        theme5 = {"colors": ["#111111", "#222222", "#333333", "#444444", "#555555"],
+                  "font_size": 10}
+        data = {"rows": ["A", "B", "C", "D"], "cols": ["C1", "C2"], "size": [[1, 2]] * 4,
+                "row_groups": [{"label": "R1", "rows": ["A"]}, {"label": "R2", "rows": ["B"]},
+                               {"label": "R3", "rows": ["C"]}, {"label": "R4", "rows": ["D"]}],
+                "col_groups": [{"label": "K", "cols": ["C1"]}, {"label": "L", "cols": ["C2"]}]}
+        fig, ax = plt.subplots(figsize=(4, 3))
+        vc.gen_dotplot(data, ax, theme5, None)
+        hexes = [to_hex(p.get_facecolor()) for p in ax.patches]
+        self.assertEqual(len(hexes), 6, "4 条行带 + 2 条列带")
+        self.assertFalse(set(hexes[:4]) & set(hexes[4:]), "列带色位须跳过全部行组占用位")
+        self.assertEqual((round(ax.get_ylim()[0], 6), round(ax.get_ylim()[1], 6)), (3.5, -0.98),
+                         "行列同用：底部盖满（无残段），顶部保留列标签头空间")
+        plt.close(fig)
 
     def test_rowgroups_terminal_check_direct(self):
         # AB2-N1：终检函数（af_shared）相交判据直接单测——上轮变异（相交条件取反）零抓获的补课

@@ -3400,7 +3400,7 @@ def main():
     # Mechanism-level anti-overlap: degrade tick labels until no axis overlaps
     apply_xtick_rotation(fig, getattr(args, "xtick_rotate", "auto")); fix_tick_overlaps(fig)
     apply_stroke_contrast(fig); audit_accessibility(fig, theme, args)  # AF93 + v8.4.0 a11y（AB2-B1 恢复）
-    dotplot_rowgroups_terminal_check(fig)  # v8.5.4 B-1 终检（dotplot 行分组，版面定稿后的真实几何）
+    dotplot_rowgroups_terminal_check(fig, clip_guard=bool(getattr(args, "journal", None)))  # v8.5.4 B-1 终检（dotplot 行分组；journal 固定画布另查裁切）
 
     # Determine output format(s) and DPI（v2.6 C1：--multi-format 一次多格式）
     out_ext = os.path.splitext(args.out)[1].lower()
@@ -3432,7 +3432,7 @@ def main():
         if not getattr(args, "journal", None):
             save_kwargs["bbox_inches"] = 'tight'
         else:
-            ensure_figure_fit(fig); dotplot_rowgroups_terminal_check(fig)  # v8.4.4 画布适配 + v8.5.4 终检在 fit 后（几何=成品）
+            ensure_figure_fit(fig); dotplot_rowgroups_terminal_check(fig, clip_guard=True)  # v8.4.4 画布适配 + v8.5.4 终检在 fit 后（几何=成品；journal 另查裁切）
         if out_format == 'pdf':
             # v4.5 R2-5：PDF 去 CreationDate → 同输入同字节（PNG 已成立）
             save_kwargs["metadata"] = {"CreationDate": None}

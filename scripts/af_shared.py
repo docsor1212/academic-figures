@@ -868,9 +868,14 @@ def apply_xtick_rotation(fig, rot):
         ax._af_xtick_locked = True
 
 
-def dotplot_rowgroups_terminal_check(fig):
-    """v8.5.4 B-1 终检（dotplot 行分组）：版面定稿后实测真实几何——分组标签×行标签相压，
-    或全部 x 刻度仍在 0° 且互压 → 显式报错（斜排 45°/90° 的 bbox 交错属正常，不作判据）。"""
+def dotplot_rowgroups_terminal_check(fig, clip_guard=False):
+    """v8.5.4 B-1 终检（dotplot 行分组）：版面定稿后实测真实几何（AA2：重排前 251px→终态 75px，
+    升档判定必须在定稿后）。四类缺陷一律显式报错，绝不静默出厂互压：
+      ①分组标签×行标签相压；②x 刻度全部 0° 且互压——用户未锁角度时自动升档 45°（斜排 bbox
+      交错属正常，不作判据），锁定 0° 仍互压则报错；③色条标题×尺寸图例标题/色条刻度相压
+      （窄版特有）；④行标签（y 刻度）相邻互压。
+    clip_guard=True（journal 固定画布）另查⑤文本渲染框超出画布——超出即内容被裁（AA3 §6.1
+    实证色条标题顶部裁切静默出厂）；非 journal 保存走 bbox_inches='tight' 自动扩边，不启用。"""
     for _ax in getattr(fig, "axes", []):
         if not getattr(_ax, "_af_rowgroups_check", False):
             continue
@@ -879,20 +884,66 @@ def dotplot_rowgroups_terminal_check(fig):
             _ren = fig.canvas.get_renderer()
         except Exception:
             continue
-        _lb = [t.get_window_extent(renderer=_ren) for t in _ax.texts]
-        _rw = [t.get_window_extent(renderer=_ren) for t in _ax.get_yticklabels()]
-        for _a in _lb:
-            for _b in _rw:
-                if _a.x1 > _b.x0 and _a.x0 < _b.x1 and _a.y1 > _b.y0 and _a.y0 < _b.y1:
+
+        def _bb(t):
+            return t.get_window_extent(renderer=_ren)
+
+        def _hit(b1, b2):
+            return b1.x1 > b2.x0 and b1.x0 < b2.x1 and b1.y1 > b2.y0 and b1.y0 < b2.y1
+
+        for _a in [_bb(t) for t in _ax.texts]:
+            for _b in [_bb(t) for t in _ax.get_yticklabels()]:
+                if _hit(_a, _b):
                     raise ValueError("dotplot: row_groups 组名与行标签相压（当前画布放不下标签列）"
-                                     "——请缩短组名或加宽画布")
-        _rots = {t.get_rotation() for t in _ax.get_xticklabels() if t.get_text()}
-        if _rots <= {0.0}:
-            _bs = sorted([t.get_window_extent(renderer=_ren) for t in _ax.get_xticklabels()
-                          if t.get_text()], key=lambda b: b.x0)
-            if any(b2.x0 - b1.x1 < 0.03 * fig.dpi for b1, b2 in zip(_bs, _bs[1:])):
+                                     "——请缩短组名或加宽画布（窄版式下中文组名通常仅 1～2 字可放下，"
+                                     "建议拉丁短词或双栏）")
+        _ticks = [t for t in _ax.get_xticklabels() if t.get_text()]
+        _rots = {t.get_rotation() for t in _ticks}
+        _bs = sorted([_bb(t) for t in _ticks], key=lambda b: b.x0)
+        _gaps = [b2.x0 - b1.x1 for b1, b2 in zip(_bs, _bs[1:])]
+        if _rots <= {0.0} and _gaps and min(_gaps) < 0.03 * fig.dpi:
+            if getattr(_ax, "_af_xtick_locked", False):   # 用户 --xtick-rotate 锁定 0°：不得改角度
                 raise ValueError("dotplot: row_groups 标签列挤窄矩阵，x 刻度标签互压——"
                                  "请用双栏版式 / 加宽画布 / --xtick-rotate 45，或缩短列标签")
+            for t in _ticks:                              # 版面定稿后仍 0° 互压 → 自动升档 45°
+                t.set_rotation(45)
+                t.set_ha("right")
+            fig.canvas.draw()
+        # ③ 色条标题 × 尺寸图例标题/色条刻度（窄版特有互压；只查带标记轴所在图）
+        _lg = _ax.get_legend()
+        _lt = _lg.get_title() if _lg is not None else None
+        for _o in getattr(fig, "axes", []):
+            if _o is _ax:
+                continue
+            _pairs = []
+            _cl = _o.yaxis.get_label()
+            if _cl.get_text():
+                _pairs.append(_cl)
+                _pairs += [t for t in _o.get_yticklabels() if t.get_text()]
+            if _lt is None or not _lt.get_text():
+                continue
+            _ltb = _bb(_lt)
+            for _t2 in _pairs:
+                if _t2.get_text() and _hit(_ltb, _bb(_t2)):
+                    raise ValueError("dotplot: 窄版式下尺寸图例标题与色条文字相压——请加宽画布 / 用双栏版式，"
+                                     "或缩短 size_label/value_label")
+        # ④ 行标签（y 刻度）相邻互压
+        _yb = sorted([_bb(t) for t in _ax.get_yticklabels() if t.get_text()], key=lambda b: b.y0)
+        for b1, b2 in zip(_yb, _yb[1:]):
+            if _hit(b1, b2):
+                raise ValueError("dotplot: row_groups 行标签相邻互压（画布高度不足）——请加高画布或减少行数")
+        if clip_guard:   # ⑤ 画布四边裁切守卫：文本渲染框出画布=内容丢失（AA3 §6.1 实证通道）
+            _cw, _ch = fig.canvas.get_width_height()
+            for _o in [_ax] + [_o2 for _o2 in getattr(fig, "axes", []) if _o2 is not _ax]:
+                _texts = list(_o.texts) + list(_o.get_xticklabels()) + list(_o.get_yticklabels())
+                _texts += [_o.xaxis.get_label(), _o.yaxis.get_label(), _o.title]
+                for t in _texts:
+                    if not t.get_text():
+                        continue
+                    _tb2 = _bb(t)
+                    if _tb2.x0 < -0.5 or _tb2.y0 < -0.5 or _tb2.x1 > _cw + 0.5 or _tb2.y1 > _ch + 0.5:
+                        raise ValueError("dotplot: row_groups 版式下有文字超出画布（内容会被裁切：%s…）"
+                                         "——请加宽/加高画布或用双栏版式" % t.get_text()[:10])
 
 
 def type_scale(base):
