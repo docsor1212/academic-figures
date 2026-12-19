@@ -6,7 +6,7 @@
 # Changelog / 版本历史（完整存档）
 
 > **何时读我**：查某个版本改了什么。Ctrl-F 版本号。
-> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.5.2、v8.5.1、v8.5.0。
+> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.5.3、v8.5.2、v8.5.1。
 > **回 INDEX**：SKILL.md「版本历史」。
 
 
@@ -14,6 +14,16 @@
 
 
 
+
+## 8.5.0 — 2026-12-16
+
+**新图型：dotplot 气泡点阵（第 45 号图型，dot-matrix / DotPlot）**：
+
+- **`-t dotplot`**：rows×cols 网格；`size` 矩阵→点面积（比例/强度）、`color` 矩阵→颜色（z-score/数值），双编码一格；`threshold` 隐藏过小点；`size_label`/`value_label` 图例标题；复合图例=右侧色条+尺寸图例；`row_side=left|right` 行标签侧、`italic_rows` 斜体（基因名惯例）；`--cmap/--vmin/--vmax` 可配（全正自动 `af_fjord` 顺序、跨 0 自动 `af_dusk` 发散；`--palette` 亦可注入）；细深描边点 + 灰网格。
+- **色带保真**：AF93 细元素压暗新增 `_af_keep_color` 对 PathCollection 的豁免——色带编码点阵须与 colorbar 同色，不得被压暗改写（`apply_stroke_contrast` 两处循环跳过）。
+- **全链同步**：EXTRA_GENERATORS / validate_extra / alt_extra / make_caption / CHART_NOTES（45 键）/ `--suggest`（rows×cols+size/color → score 90）/ `--list-flags`（--cmap/--vmin/--vmax 入域）/ `_KNOWN_DATA_FIELDS` 补 8 字段 / MCP `CHARTS` 45；SKILL 双语、README、chart-types、cheatsheet、quickstart、templates README、MCP 全链计数 44→45、模板 122→124。
+- **真实数据案例 ×2**（画廊 124 案例 / 45 图型全覆盖）：`108-dotplot-pbc-labs`（R survival::pbc n=418：6 项实验室指标 × 4 组织学分期，size=超临床阈值比例、color=中位 log2FC vs I 期）与 `109-dotplot-haireye`（R datasets::HairEyeColor n=592：4×4 头发×眼睛列联，size=占比、color=Pearson 标准化残差）。
+- 测试：`TestV80500Dotplot` 4 项（校验/色带保真+阈值/CLI PDF+alt+caption+explain/--suggest）；**799 测试**。
 
 ## 8.4.4 — 2026-12-11
 

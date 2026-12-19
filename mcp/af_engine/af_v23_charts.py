@@ -2509,6 +2509,16 @@ def gen_bump(data, ax, theme, cjk_fp, **kwargs):
 
 
 # ── v8.5.0：dotplot（气泡点阵 / dot-matrix） ─────────────────────────────
+def _tint_hex(hexc, amount=0.8):
+    """把 hex 向白色混合 amount（0-1，1=纯白）——dotplot 分组底色带用。"""
+    try:
+        rgb = [int(str(hexc)[i:i + 2], 16) for i in (1, 3, 5)]
+    except Exception:
+        return "#E8E8E8"
+    out = [int(round(v + (255 - v) * amount)) for v in rgb]
+    return "#%02x%02x%02x" % tuple(out)
+
+
 def validate_dotplot(data):
     """dotplot 数据校验（fatal 列表）。契约：rows[]×cols[] + size 和/或 color 二维矩阵。"""
     fatal = []
@@ -2542,6 +2552,31 @@ def validate_dotplot(data):
     th = data.get("threshold")
     if th is not None and (isinstance(th, bool) or not isinstance(th, (int, float)) or th < 0):
         fatal.append("dotplot: 'threshold' 必须为非负数值")
+    cg = data.get("col_groups")
+    if cg is not None:
+        if not isinstance(cg, list) or not all(isinstance(g, dict) for g in cg):
+            fatal.append("dotplot: 'col_groups' 必须为 [{\"label\":..., \"cols\":[...]}] 列表")
+        elif isinstance(cols, list) and cols:
+            _ci = {str(c): i for i, c in enumerate(cols)}
+            _seen = set()
+            for g in cg:
+                gcols = g.get("cols")
+                if not isinstance(gcols, list) or not gcols:
+                    fatal.append("dotplot: col_groups 每组需要非空 'cols' 列表")
+                    continue
+                _idx = []
+                for c in gcols:
+                    if str(c) not in _ci:
+                        fatal.append(f"dotplot: col_groups 列名 {c!r} 不在 cols 中")
+                    else:
+                        _idx.append(_ci[str(c)])
+                if len(set(_idx)) != len(_idx):
+                    fatal.append(f"dotplot: col_groups {g.get('label', '')!r} 内有重复列")
+                elif _idx and max(_idx) - min(_idx) + 1 != len(_idx):
+                    fatal.append(f"dotplot: col_groups {g.get('label', '')!r} 的列必须连续")
+                if _seen & set(_idx):
+                    fatal.append("dotplot: col_groups 各组列不能重叠")
+                _seen |= set(_idx)
     return fatal
 
 
@@ -2550,7 +2585,8 @@ def gen_dotplot(data, ax, theme, cjk_fp, **kwargs):
     size=面积（如表达比例）、color=颜色（如 z-score）；细深描边点；右侧色条+尺寸图例。
     JSON: {"rows":[...], "cols":[...], "size":[[...]], "color":[[...]](可选),
            "threshold":0.25(可选，隐藏小点), "size_label","value_label",
-           "row_side":"left|right", "italic_rows":true, "x_label","y_label"}"""
+           "row_side":"left|right", "italic_rows":true, "x_label","y_label",
+           "col_groups":[{"label":"组名","cols":[...连续列...],"color":"#e7edbd"(可选)}]}"""
     fatal = validate_dotplot(data)
     if fatal:
         raise ValueError("；".join(fatal))
@@ -2603,8 +2639,9 @@ def gen_dotplot(data, ax, theme, cjk_fp, **kwargs):
     pc_main = ax.scatter(xs, ys, s=ss, c=cs, cmap=cmap, vmin=vmin, vmax=vmax,
                          edgecolors="#444444", linewidths=0.45, zorder=3)
     pc_main._af_keep_color = True  # 色带编码点：AF93 不压暗（须与 colorbar 同色）
+    _cg = data.get("col_groups")
     ax.set_xlim(-0.6, nc - 0.4)
-    ax.set_ylim(nr - 0.4, -0.6)
+    ax.set_ylim(nr - 0.4, -0.98 if (isinstance(_cg, list) and _cg) else -0.6)
     ax.set_xticks(range(nc))
     ax.set_yticks(range(nr))
     _maxc = max((len(x) for x in cols), default=0)
@@ -2626,6 +2663,21 @@ def gen_dotplot(data, ax, theme, cjk_fp, **kwargs):
     ax.set_axisbelow(True)
     for sp in ax.spines.values():
         sp.set_visible(False)
+    if isinstance(_cg, list) and _cg:  # v8.5.3：列分组带（全高浅底色 + 顶部分组标签）
+        _ci = {c: j for j, c in enumerate(cols)}
+        _base = list(theme.get("colors") or ["#2c6194"])
+        for _gi, _g in enumerate(_cg):
+            _gcols = [_ci[str(c)] for c in (_g.get("cols") or []) if str(c) in _ci]
+            if not _gcols:
+                continue
+            _x0, _x1 = min(_gcols) - 0.5, max(_gcols) + 0.5
+            _hx = str(_g.get("color") or "") or _tint_hex(_base[_gi % len(_base)], 0.80)
+            ax.axvspan(_x0, _x1, color=_hx, zorder=0, linewidth=0)
+            _glab = str(_g.get("label", "") or "")
+            if _glab:
+                ax.text((_x0 + _x1) / 2.0, -0.78, _glab, ha="center", va="center",
+                        fontsize=theme["font_size"] - 1, color="#333333",
+                        fontproperties=_fp(cjk_fp, _glab))
     if data.get("x_label"):
         _xf = str(data["x_label"])
         ax.set_xlabel(_xf, fontsize=theme["font_size"], fontproperties=_fp(cjk_fp, _xf))

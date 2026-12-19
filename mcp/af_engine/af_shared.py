@@ -388,7 +388,7 @@ CHART_NOTES = {
     "cif": "cif: 竞争风险累计发生率（Aalen-Johansen）；JSON 需 time+event 两等长数组（0=删失 1=目标事件 ≥2=竞争事件编号），cause_labels 命名各因、time_unit 时间单位；compare_km（auto=有竞争事件才画）叠加 1−KM 高估对照虚线，percent 百分轴；多臂分组请用 -t km。",
     "beeswarm": "beeswarm: 蜂群散点（v8.4.1 第 43 号图型）——groups={组名:[数值...]}；点按值排布并水平错位避免重叠，show_median 画中位横线，sort=median|name|none；小样本分布对比优于箱线（保留全部原始点）。",
     "bump": "bump: 排名变迁图（v8.4.1 第 44 号图型）——labels=[期...]、ranks={系列:[名次...]}（1=顶部）、x_label/y_label 轴题可配；折线+圆点、两端直标系列名；适合榜单/排名随时间的升降叙事。",
-    "dotplot": "dotplot: 气泡点阵图（v8.5.0 第 45 号图型）——rows×cols 网格，size=面积（如表达比例）、color=颜色（如 z-score）；threshold 隐藏过小点；size_label/value_label 图例标题；row_side=left/right 行标签侧；italic_rows 斜体；复合图例（色条+尺寸）。",
+    "dotplot": "dotplot: 气泡点阵图（v8.5.0 第 45 号图型）——rows×cols 网格，size=面积（如表达比例）、color=颜色（如 z-score）；threshold 隐藏过小点；size_label/value_label 图例标题；row_side=left/right 行标签侧；italic_rows 斜体；col_groups=[{label,cols(连续),color?}] 列分组带（v8.5.3）；复合图例（色条+尺寸）。",
 }
 
 

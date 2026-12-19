@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.5.2", self.zh)
-        self.assertIn("version: 8.5.2", self.en)
+        self.assertIn("version: 8.5.3", self.zh)
+        self.assertIn("version: 8.5.3", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.5.2", self.zh)
-        self.assertIn("version: 8.5.2", self.en)
+        self.assertIn("version: 8.5.3", self.zh)
+        self.assertIn("version: 8.5.3", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.5.2", self.zh)
-        self.assertIn("version: 8.5.2", self.en)
+        self.assertIn("version: 8.5.3", self.zh)
+        self.assertIn("version: 8.5.3", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.5.2", zh)
+        self.assertIn("version: 8.5.3", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.5.2", t, name)
+            self.assertIn("version: 8.5.3", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.5.2", t, name)
+            self.assertIn("version: 8.5.3", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.5.2", t, name)
+            self.assertIn("version: 8.5.3", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.5.2", t, name)
+            self.assertIn("version: 8.5.3", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -13232,6 +13232,74 @@ class TestV80502McpCase(unittest.TestCase):
         self.assertIn("def get_case(", src)
         self.assertNotIn("PlotCase", src, "server.py 不应含外部产品名")
         self.assertNotIn("上限 58", src)
+
+
+class TestV80503DotplotGroups(unittest.TestCase):
+    """v8.5.3：dotplot 列分组带 col_groups（顶部分组标签 + 全高浅底色带）。"""
+
+    def test_validate_col_groups(self):
+        sys.path.insert(0, SCRIPT_DIR)
+        import af_v23_charts as vc
+        base = {"rows": ["A"], "cols": ["C1", "C2", "C3"], "size": [[1, 2, 3]]}
+        ok = dict(base, col_groups=[{"label": "G", "cols": ["C1", "C2"]}])
+        self.assertEqual(vc.validate_dotplot(ok), [])
+        # 非列表 / 未知列 / 重复 / 不连续 / 重叠
+        bads = [
+            dict(base, col_groups="G"),
+            dict(base, col_groups=[{"label": "G", "cols": ["C9"]}]),
+            dict(base, col_groups=[{"label": "G", "cols": ["C1", "C1"]}]),
+            dict(base, col_groups=[{"label": "G", "cols": ["C1", "C3"]}]),
+            dict(base, col_groups=[{"label": "G", "cols": ["C1"]},
+                                   {"label": "H", "cols": ["C1", "C2"]}]),
+        ]
+        for b in bads:
+            self.assertTrue(vc.validate_dotplot(b), f"应报错: {b}")
+
+    def test_gen_draws_bands_and_labels(self):
+        sys.path.insert(0, SCRIPT_DIR)
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import af_v23_charts as vc
+        data = {"rows": ["A", "B"], "cols": ["C1", "C2", "C3"],
+                "size": [[0.9, 0.5, 0.2], [0.3, 0.8, 0.1]],
+                "color": [[2.0, 1.0, 0.0], [-1.0, 0.5, 1.5]],
+                "col_groups": [{"label": "G1", "cols": ["C1", "C2"]},
+                               {"label": "G2", "cols": ["C3"], "color": "#EAF2D9"}]}
+        fig, ax = plt.subplots(figsize=(5, 3))
+        vc.gen_dotplot(data, ax, {"colors": ["#2c6194", "#c05b6e"], "font_size": 10}, None)
+        texts = [t.get_text() for t in ax.texts]
+        self.assertIn("G1", texts)
+        self.assertIn("G2", texts)
+        spans = [p for p in ax.patches if getattr(p, "get_facecolor", None) is not None]
+        self.assertEqual(len(spans), 2, "应有 2 条分组底色带")
+        plt.close(fig)
+
+    def test_mirror_changelog_matches_trunk(self):
+        root = os.path.join(SCRIPT_DIR, "..")
+        a = io.open(os.path.join(root, "references", "changelog.md"), encoding="utf-8").read()
+        b = io.open(os.path.join(root, "mcp", "af_engine", "changelog.md"), encoding="utf-8").read()
+        self.assertEqual(a, b, "mcp/af_engine/changelog.md 与 references/changelog.md 漂移（跑 sync_engine.sh）")
+
+    def test_cli_col_groups_png_differs_only_with_groups(self):
+        td = tempfile.mkdtemp(prefix="af853g_")
+        base = json.load(io.open(os.path.join(SCRIPT_DIR, "..", "templates",
+                                              "109-dotplot-haireye.json"), encoding="utf-8"))
+        p1 = os.path.join(td, "plain.json")
+        json.dump(base, io.open(p1, "w", encoding="utf-8"), ensure_ascii=False)
+        gp = dict(base, col_groups=[{"label": "Brown-blue", "cols": ["Brown", "Blue"]}])
+        p2 = os.path.join(td, "grp.json")
+        json.dump(gp, io.open(p2, "w", encoding="utf-8"), ensure_ascii=False)
+        o1, o2 = os.path.join(td, "a.png"), os.path.join(td, "b.png")
+        for p, o in ((p1, o1), (p2, o2)):
+            r = subprocess.run([sys.executable, "-B", GEN, "-t", "dotplot", "-d", p,
+                                "-o", o, "--dpi", "80"],
+                               capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+            self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        self.assertNotEqual(open(o1, "rb").read(), open(o2, "rb").read())
+        ex = subprocess.run([sys.executable, "-B", GEN, "--explain", "dotplot"],
+                            capture_output=True, text=True, timeout=60, cwd=SCRIPT_DIR)
+        self.assertIn("col_groups", ex.stdout)
 
 
 if __name__ == "__main__":
