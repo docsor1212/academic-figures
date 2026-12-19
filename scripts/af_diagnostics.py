@@ -150,6 +150,8 @@ _KNOWN_DATA_FIELDS = [
   "row_side", "italic_rows",
   # v8.5.3：dotplot 列分组带（全高浅底色 + 顶部分组标签）
   "col_groups",
+  # v8.5.4：dotplot 行分组带（全宽浅底色 + 左侧分组标签）
+  "row_groups",
 ]
 
 

@@ -2519,6 +2519,38 @@ def _tint_hex(hexc, amount=0.8):
     return "#%02x%02x%02x" % tuple(out)
 
 
+def _dotplot_group_errors(groups, labels, unit):
+    """dotplot 分组通用校验（v8.5.4：row_groups 与 col_groups 共用）。unit="rows"|"cols"；
+    labels=对应轴的标签数组。每组须非空、成员须存在、组内不重复、成员必须连续、组间不重叠。"""
+    gname, noun = ("col_groups", "列") if unit == "cols" else ("row_groups", "行")
+    if not isinstance(groups, list) or not all(isinstance(g, dict) for g in groups):
+        return [f"dotplot: '{gname}' 必须为 [{{\"label\":..., \"{unit}\":[...]}}] 列表"]
+    if not isinstance(labels, list) or not labels:
+        return []           # 轴标签本身不合法：已由上层报错，不重复
+    errs = []
+    _ix = {str(c): i for i, c in enumerate(labels)}
+    _seen = set()
+    for g in groups:
+        members = g.get(unit)
+        if not isinstance(members, list) or not members:
+            errs.append(f"dotplot: {gname} 每组需要非空 '{unit}' 列表")
+            continue
+        _idx = []
+        for c in members:
+            if str(c) not in _ix:
+                errs.append(f"dotplot: {gname} {noun}名 {c!r} 不在 {unit} 中")
+            else:
+                _idx.append(_ix[str(c)])
+        if len(set(_idx)) != len(_idx):
+            errs.append(f"dotplot: {gname} {g.get('label', '')!r} 内有重复{noun}")
+        elif _idx and max(_idx) - min(_idx) + 1 != len(_idx):
+            errs.append(f"dotplot: {gname} {g.get('label', '')!r} 的{noun}必须连续")
+        if _seen & set(_idx):
+            errs.append(f"dotplot: {gname} 各组{noun}不能重叠")
+        _seen |= set(_idx)
+    return errs
+
+
 def validate_dotplot(data):
     """dotplot 数据校验（fatal 列表）。契约：rows[]×cols[] + size 和/或 color 二维矩阵。"""
     fatal = []
@@ -2552,31 +2584,9 @@ def validate_dotplot(data):
     th = data.get("threshold")
     if th is not None and (isinstance(th, bool) or not isinstance(th, (int, float)) or th < 0):
         fatal.append("dotplot: 'threshold' 必须为非负数值")
-    cg = data.get("col_groups")
-    if cg is not None:
-        if not isinstance(cg, list) or not all(isinstance(g, dict) for g in cg):
-            fatal.append("dotplot: 'col_groups' 必须为 [{\"label\":..., \"cols\":[...]}] 列表")
-        elif isinstance(cols, list) and cols:
-            _ci = {str(c): i for i, c in enumerate(cols)}
-            _seen = set()
-            for g in cg:
-                gcols = g.get("cols")
-                if not isinstance(gcols, list) or not gcols:
-                    fatal.append("dotplot: col_groups 每组需要非空 'cols' 列表")
-                    continue
-                _idx = []
-                for c in gcols:
-                    if str(c) not in _ci:
-                        fatal.append(f"dotplot: col_groups 列名 {c!r} 不在 cols 中")
-                    else:
-                        _idx.append(_ci[str(c)])
-                if len(set(_idx)) != len(_idx):
-                    fatal.append(f"dotplot: col_groups {g.get('label', '')!r} 内有重复列")
-                elif _idx and max(_idx) - min(_idx) + 1 != len(_idx):
-                    fatal.append(f"dotplot: col_groups {g.get('label', '')!r} 的列必须连续")
-                if _seen & set(_idx):
-                    fatal.append("dotplot: col_groups 各组列不能重叠")
-                _seen |= set(_idx)
+    for _gk, _unit in (("col_groups", "cols"), ("row_groups", "rows")):  # v8.5.4：行列分组共用校验
+        if data.get(_gk) is not None:
+            fatal += _dotplot_group_errors(data[_gk], cols if _unit == "cols" else rows, _unit)
     return fatal
 
 
@@ -2586,7 +2596,8 @@ def gen_dotplot(data, ax, theme, cjk_fp, **kwargs):
     JSON: {"rows":[...], "cols":[...], "size":[[...]], "color":[[...]](可选),
            "threshold":0.25(可选，隐藏小点), "size_label","value_label",
            "row_side":"left|right", "italic_rows":true, "x_label","y_label",
-           "col_groups":[{"label":"组名","cols":[...连续列...],"color":"#e7edbd"(可选)}]}"""
+           "col_groups":[{"label":"组名","cols":[...连续列...],"color":"#e7edbd"(可选)}],
+           "row_groups":[{"label":"组名","rows":[...连续行...],"color":"#e7edbd"(可选)}]}"""
     fatal = validate_dotplot(data)
     if fatal:
         raise ValueError("；".join(fatal))
@@ -2678,6 +2689,40 @@ def gen_dotplot(data, ax, theme, cjk_fp, **kwargs):
                 ax.text((_x0 + _x1) / 2.0, -0.78, _glab, ha="center", va="center",
                         fontsize=theme["font_size"] - 1, color="#333333",
                         fontproperties=_fp(cjk_fp, _glab))
+    _rg = data.get("row_groups")
+    if isinstance(_rg, list) and _rg:  # v8.5.4：行分组带（全宽浅底色带 + 左侧分组标签列）
+        _ri = {r: i for i, r in enumerate(rows)}
+        _base = list(theme.get("colors") or ["#2c6194"])
+        _fs = theme["font_size"] - 1
+        _labs = [str(g.get("label", "") or "") for g in _rg]
+        # 标签列宽（数据单位）：按最长标签在**最终字号**下的宽度估——管线末段会把含中文的文本整体换成
+        # cjk_fp（字号随之变），故含中文的标签按 cjk_fp 的字号算；+20% 余量；并保守假设版面重排后
+        # 坐标区宽 ≥ 画布宽的 45%。不量行标签宽度、不依赖重排——标签始终画在坐标区内的这一列里。
+        def _lab_pt(_lb):
+            if cjk_fp is not None and any(ord(ch) > 0x2E7F for ch in _lb):
+                try:
+                    return float(cjk_fp.get_size_in_points())
+                except Exception:  # noqa: BLE001
+                    pass
+            return float(_fs)
+        _lab_in = max((sum(1.0 if ord(ch) > 0x2E7F else 0.6 for ch in _lb) * _lab_pt(_lb) / 72.0
+                       for _lb in _labs), default=0.0)
+        _cw_in = max(ax.figure.get_figwidth() * 0.45, 0.5) / (nc + 1.2)   # 单元格宽保守估算（英寸）
+        _strip = 0.0 if _lab_in <= 0 else min((_lab_in * 1.20 + 0.08) / _cw_in, 1.2 * nc)
+        ax.set_xlim(-0.6 - _strip, nc - 0.4)
+        import matplotlib.patheffects as _pe
+        for _gi, _g in enumerate(_rg):
+            _grows = [_ri[str(r)] for r in (_g.get("rows") or []) if str(r) in _ri]
+            if not _grows:
+                continue
+            _y0, _y1 = min(_grows) - 0.5, max(_grows) + 0.5
+            _hx = str(_g.get("color") or "") or _tint_hex(_base[_gi % len(_base)], 0.80)
+            ax.axhspan(_y0, _y1, color=_hx, zorder=0, linewidth=0)
+            if _labs[_gi]:
+                ax.text(-0.6 - _strip / 2.0, (_y0 + _y1) / 2.0, _labs[_gi], ha="center", va="center",
+                        fontsize=_fs, color="#333333", zorder=3,
+                        path_effects=[_pe.withStroke(linewidth=2.5, foreground=_hx)],  # 同色描边遮网格线
+                        fontproperties=_fp(cjk_fp, _labs[_gi]))
     if data.get("x_label"):
         _xf = str(data["x_label"])
         ax.set_xlabel(_xf, fontsize=theme["font_size"], fontproperties=_fp(cjk_fp, _xf))
@@ -2685,13 +2730,16 @@ def gen_dotplot(data, ax, theme, cjk_fp, **kwargs):
         _yf = str(data["y_label"])
         ax.set_ylabel(_yf, fontsize=theme["font_size"], fontproperties=_fp(cjk_fp, _yf))
     ax._af_category_axis = True
-    # 右侧：色条（上）+ 尺寸图例（下）
+    # 色条（上）+ 尺寸图例（下），默认在右侧。v8.5.4 修：行标签在右（row_side=right）时两者移到
+    # 左侧——旧做法按 0.011/字 估行标签宽度留 pad，中文宽标签远不够，尺寸图例标题压到行标签上
+    # 且 --verify 未拦（v8.5.0 起的存量问题）；右侧行标签时不画 y 轴标题、左侧为空，挪过去不依赖宽度估算。
     fs = theme["font_size"]
     fig = ax.figure
-    _pad = 0.03 if side != "right" else min(0.32, 0.05 + 0.011 * max((len(y) for y in rows), default=0))
+    _pad = 0.03
     sm = ScalarMappable(norm=Normalize(vmin=vmin, vmax=vmax), cmap=plt.get_cmap(cmap))
     sm.set_array([])
-    cbar = fig.colorbar(sm, ax=ax, fraction=0.045, pad=_pad, shrink=0.55, anchor=(0.0, 1.0))
+    cbar = fig.colorbar(sm, ax=ax, fraction=0.045, pad=_pad, shrink=0.55, anchor=(0.0, 1.0),
+                        **({"location": "left"} if side == "right" else {}))
     _vlab = str(data.get("value_label", "Value"))
     cbar.set_label(_vlab, fontsize=fs - 1, fontproperties=_fp(cjk_fp, _vlab))
     cbar.ax.tick_params(labelsize=fs - 2, length=2)
@@ -2708,8 +2756,9 @@ def gen_dotplot(data, ax, theme, cjk_fp, **kwargs):
         _h._af_keep_color = True
         handles.append(_h)
         labels.append(f"{float(tv):g}")
-    leg = ax.legend(handles, labels, title=_slab, loc="upper left",
-                    bbox_to_anchor=(1.0 + _pad * 0.55, 0.42), frameon=False,
+    leg = ax.legend(handles, labels, title=_slab, loc="upper right" if side == "right" else "upper left",
+                    bbox_to_anchor=(-_pad * 0.55 if side == "right" else 1.0 + _pad * 0.55, 0.42),
+                    frameon=False,
                     fontsize=fs - 2, title_fontsize=fs - 1,
                     labelspacing=1.3, handletextpad=0.5, borderaxespad=0.0)
     if cjk_fp and _has_cjk(_slab):
