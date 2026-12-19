@@ -3400,7 +3400,7 @@ def main():
     # Mechanism-level anti-overlap: degrade tick labels until no axis overlaps
     apply_xtick_rotation(fig, getattr(args, "xtick_rotate", "auto")); fix_tick_overlaps(fig)
     apply_stroke_contrast(fig); audit_accessibility(fig, theme, args)  # AF93 + v8.4.0 a11y（AB2-B1 恢复）
-    dotplot_rowgroups_terminal_check(fig, clip_guard=bool(getattr(args, "journal", None)))  # v8.5.4 B-1 终检（dotplot 行分组；journal 固定画布另查裁切）
+    dotplot_rowgroups_terminal_check(fig)  # B-1 终检；裁切守卫只在 fit 后（AA4-B2：fit 前查会误杀 journal 渲染）
 
     # Determine output format(s) and DPI（v2.6 C1：--multi-format 一次多格式）
     out_ext = os.path.splitext(args.out)[1].lower()

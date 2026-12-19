@@ -13497,6 +13497,44 @@ class TestV80504DotplotRowGroups(unittest.TestCase):
                          "行列同用：底部盖满（无残段），顶部保留列标签头空间")
         plt.close(fig)
 
+    def test_terminal_check_clip_guard_and_journal_regression(self):
+        # AA4-B1/B2 逃逸拦截：①裁切守卫单测（出画布必报错/画布内放行）②journal CLI 下
+        # row_groups 必须可渲染（裁切守卫不得在 fit 前误杀——上轮 3/4 旗舰图 rc=3 的回归锁）
+        sys.path.insert(0, SCRIPT_DIR)
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import af_shared
+        fig, ax = plt.subplots(figsize=(5, 3.5))
+        ax.text(0.5, 1.6, "OUT", transform=ax.transAxes, ha="center")   # 轴上方、画布之外（确定性出界）
+        fig.canvas.draw()
+        ax._af_rowgroups_check = True
+        with self.assertRaises(ValueError):
+            af_shared.dotplot_rowgroups_terminal_check(fig, clip_guard=True)
+        af_shared.dotplot_rowgroups_terminal_check(fig, clip_guard=False)  # 不启用时不拦（tight 扩边）
+        t = ax.texts[0]
+        t.set_position((0.5, 0.5))
+        fig.canvas.draw()
+        af_shared.dotplot_rowgroups_terminal_check(fig, clip_guard=True)   # 画布内放行
+        plt.close(fig)
+
+    def test_journal_cli_rowgroups_render_ok(self):
+        td = tempfile.mkdtemp(prefix="af854j_")
+        base = json.load(io.open(os.path.join(SCRIPT_DIR, "..", "templates",
+                                              "108-dotplot-pbc-labs.json"), encoding="utf-8"))
+        grp = [{"label": "肝功能", "rows": ["胆红素", "白蛋白"]},
+               {"label": "排泄与代谢", "rows": ["尿铜", "甘油三酯"]},
+               {"label": "血液与凝血", "rows": ["血小板", "凝血酶原时间"]}]
+        p = os.path.join(td, "grp.json")
+        with io.open(p, "w", encoding="utf-8") as fh:
+            json.dump(dict(base, row_groups=grp), fh, ensure_ascii=False)
+        o = os.path.join(td, "out.pdf")
+        r = subprocess.run([sys.executable, "-B", GEN, "-t", "dotplot", "-d", p, "-o", o,
+                            "--dpi", "80", "--journal", "nejm"],
+                           capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        self.assertTrue(os.path.exists(o), "journal 渲染必须产出文件")
+
     def test_rowgroups_terminal_check_direct(self):
         # AB2-N1：终检函数（af_shared）相交判据直接单测——上轮变异（相交条件取反）零抓获的补课
         sys.path.insert(0, SCRIPT_DIR)
