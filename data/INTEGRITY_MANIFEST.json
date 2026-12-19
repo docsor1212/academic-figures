@@ -25,8 +25,8 @@
    "sha256": "8b864c5dc18224c62ee13ab336dc13d2f805132d5c2614951b1bc58a46dc7e3f"
   },
   "references/changelog.md": {
-   "bytes": 37393,
-   "sha256": "4b357f68d359bfec8a341eda5ce55fa87155fc6c2011111fd659373d9140fd90"
+   "bytes": 37436,
+   "sha256": "f8eefaa183a3e29f80f3915849c77ca52c141862d40d5189d0701baa72208775"
   },
   "references/chart-types.md": {
    "bytes": 15893,

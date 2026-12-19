@@ -13415,6 +13415,29 @@ class TestV80504DotplotRowGroups(unittest.TestCase):
             self.assertTrue(getattr(ax, "_af_rowgroups_check", False), "应登记终检标记")
             plt.close(fig)
 
+    def test_rowgroups_terminal_check_direct(self):
+        # AB2-N1：终检函数（af_shared）相交判据直接单测——上轮变异（相交条件取反）零抓获的补课
+        sys.path.insert(0, SCRIPT_DIR)
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import af_shared
+        fig, ax = plt.subplots(figsize=(4, 2))
+        fig.canvas.draw()
+        ren = fig.canvas.get_renderer()
+        tb = ax.get_yticklabels()[0].get_window_extent(renderer=ren)
+        inv = ax.transAxes.inverted()
+        px, py = inv.transform((tb.x1 - 1.0, (tb.y0 + tb.y1) / 2.0))
+        t = ax.text(px, py, "X", fontsize=20, ha="left", va="center")
+        fig.canvas.draw()
+        ax._af_rowgroups_check = True
+        with self.assertRaises(ValueError):
+            af_shared.dotplot_rowgroups_terminal_check(fig)   # 相压 → 显式报错
+        t.set_position((0.5, 0.5))
+        fig.canvas.draw()
+        af_shared.dotplot_rowgroups_terminal_check(fig)       # 分离 → 放行（不抛）
+        plt.close(fig)
+
     def test_row_side_right_legends_move_left(self):
         # v8.5.4 修：行标签在右时色条+尺寸图例移到左侧（旧布局图例标题压到宽行标签上）
         fig, ax, plt = self._gen(row_side="right")
