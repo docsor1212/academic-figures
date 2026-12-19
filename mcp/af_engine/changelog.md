@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.5.3（当前）** | 2026-12-16 | dotplot 列分组带 `col_groups`：连续列分组→顶部分组标签+全高浅底色带（默认底色=主题首色向白混合 80%）；未知列/重复/不连续/重叠校验；explain/白名单同步；809 测试 |
+| **v8.5.4（当前）** | 2026-12-20 | dotplot 行分组带 `row_groups`：连续行分组→左侧分组标签列+全宽浅底色带（标签列按最长标签自适应，行标签在右侧时仍在左）；修 `row_side=right` 时尺寸图例压行标签（色条/图例移左侧）；未知行/重复/不连续/重叠/非法 color 校验；窄版式下实测布局并自动转刻度或显式报错；explain/白名单同步；821 测试 |
+| v8.5.3 | 2026-12-16 | dotplot 列分组带 `col_groups`：连续列分组→顶部分组标签+全高浅底色带（默认底色=主题首色向白混合 80%）；未知列/重复/不连续/重叠校验；explain/白名单同步；809 测试 |
 | v8.5.2 | 2026-12-16 | MCP 案例面升级：新增 `get_case` 工具（模板 JSON 全量数据+命令+解读+预览路径，未命中给模糊候选）；`query_case` limit 上限 58→200（124 模板可全取）；server.py docstring 中性化；805 测试 |
 | v8.5.1 | 2026-12-16 | 色族分层板 `--palette-family GxW`（如 3x3）：G 色族 × W 档明度阶梯（族内 ΔL*≥12）、族优先展开；`af_palette.families()/families_colors()` API；显式 `--palette` 优先、`--export-palette` 可导出；802 测试 |
 | v8.5.0 | 2026-12-16 | 新图型 dotplot 气泡点阵（第 45 号）：size=比例/color=z 双编码、threshold 隐藏小点、色条+尺寸复合图例、行标签右侧/斜体、`--cmap/--vmin/--vmax` 入域；色带保真豁免 AF93 压暗；真实数据案例 ×2（pbc 临床异常谱 / HairEyeColor 列联残差）；模板 124、画廊 45 图型全覆盖；799 测试 |
@@ -117,6 +118,18 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.5.4 — 2026-12-20
+
+**dotplot 行分组带 `row_groups`**：
+
+- **数据键 `row_groups`**：`[{"label": "肝功能", "rows": ["胆红素", "白蛋白"], "color": "#e7edbd"(可选)}]`——每组行画全宽浅底色带（axhspan，zorder 0）+ 左侧「分组标签列」里的组名；默认底色 = 主题首色向白混合 80%，可给自定义 color。与 `col_groups`（v8.5.3）可同时使用。
+- **标签列定位**：坐标区左侧留一条专用标签列，宽度按最长标签在最终字号下的宽度估算并解自洽式（标签列本身也占坐标区宽度，列越宽每单位越窄）。**过长的组名直接报错**（标签列最多占坐标区预算的 70%，报错里给出约合多少个汉字），不再静默探出底色带或压到行标签；较长时 stderr 提示建议缩短。窄版式（单栏/小画布）下**实测渲染几何**：x 刻度互压先预升档 45°（用户锁定的角度以其为准）；版面定稿后再终检——分组标签与行标签相压、或锁定 0° 仍互压 → 显式报错。绝不静默出厂互压。标签不加描边（描边会把文字转成矢量路径，`--verify` 重叠门会看不到）；底色带盖满整个高度，不留网格线残段；行、列分组同时使用时列带取色错开，避免与行带同色。
+- **修复（存量）**：`row_side=right` 且行标签较宽（如中文）时，右侧尺寸图例标题压到行标签上（v8.5.0 起；旧的按 0.011/字 估宽远不够，`--verify` 亦未拦）——现改为行标签在右时色条与尺寸图例移到坐标区左侧（此时左侧为空），不再依赖宽度估算；行标签在左的默认布局不变。
+- **校验**：必须为列表；每组 rows 非空、行名须在 rows 中、组内不重复、行必须连续、组间不重叠、color 须为合法颜色（任一违规 fatal 中文报错，提前到数据校验阶段而非渲染时）；行列分组共用同一校验函数，列分组报错文案与 v8.5.3 逐字一致。
+- **真实数据用法**：`templates/108-dotplot-pbc-labs.json`（R survival::pbc）加 `"row_groups":[{"label":"肝功能","rows":["胆红素","白蛋白"]},{"label":"排泄与代谢","rows":["尿铜","甘油三酯"]},{"label":"血液与凝血","rows":["血小板","凝血酶原时间"]}]` 即得分组点阵。
+- **联动**：`CHART_NOTES` dotplot 补 row_groups；`_KNOWN_DATA_FIELDS` 加 `row_groups`；chart-types/cheatsheet 同步。
+- 测试：`TestV80504DotplotRowGroups` 12 项（校验 5 种坏输入+非法 color/标签列+底色带位置：无描边、盖满全高/行标签在右时分组标签仍在左/升档在版面定稿后终检（锁 0° 报错）/列带按 tint 后色距挑位（<10 告警）/journal 终检另查画布裁切（仅 fit 后启用）+ journal CLI 渲染回归锁/行列同用底部盖满/终检函数相交判据直接单测（相压必报错、分离必放行）/过长组名报错且预算内通过并验自洽式/行列分组同用时底色带不撞色/行标签在右时色条与图例移到左侧且默认布局不变/真实数据 CLI 有组与无组输出不同且坏输入报错且 explain 含 row_groups/白名单注册）；**821 测试**。
+
 ## 8.5.3 — 2026-12-16
 
 **dotplot 列分组带 `col_groups`**：
@@ -135,13 +148,3 @@
 - **中性化**：`mcp/server.py` docstring 移除外部产品名；源码锁测试 `assertNotIn("PlotCase")`。
 - 文档：`mcp/README.md` Tools 表补 `query_case`/`get_case` 两行；MCP 工具 7 个（render/suggest/doctor/query_capability/query_case/get_case + 资源/提示）。
 - 测试：`TestV80502McpCase` 3 项（get_case 全量+模糊/limit=200 取全 124/工具注册与中性化）；**805 测试**。
-
-## 8.5.1 — 2026-12-16
-
-**色族分层板：`--palette-family`**：
-
-- **`--palette-family GxW`**（如 `3x3`）：G 个色族（1–6，取 atlas 6 色相锚）× W 档明度阶梯（OKLab L 0.42→0.80 等距，CIELAB L*≈33→78；3 档 ΔL*≈22、4 档 ≈15）；族优先（group-major）展开；坏规格显式 `ERROR: --palette-family` + exit 2；stderr `[palette-family] G 组 × W 档 = N 色`。
-- **API**：`af_palette.families(n_groups, n_within)` → `[[hex...], ...]`；`families_colors()`；`parse_family_spec("3x3|3×3|3,3")`。
-- **优先级**：显式 `--palette` 压过 `--palette-family`；色族板视为显式 CLI 配色（阻断语义角色层）；`--export-palette` 导出当前色族板；`--list-flags` 通用旗标表补 `--palette-family`。
-- **文档**：`references/color-guide.md` 新增「色族分层板」节；SKILL 双语旗标表同步。
-- 测试：`TestV80501FamilyPalette` 3 项（族结构+族内亮度差/CLI 与覆盖优先级/导出与文档锁）；**802 测试**。

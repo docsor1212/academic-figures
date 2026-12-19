@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v8.5.3: Publication-quality academic figure generator.
+academic-figures v8.5.4: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -51,7 +51,7 @@ except ImportError:  # v2.3 新图型/统计模块不在同目录时降级
 import af_palette as afpal
 from af_shared import (has_cjk, HATCH_PATTERNS, _STYLE_NO_GRID, _SKETCH_MODE,
                         _ensure_ylabel_clear, CHART_NOTES, DEMO_DATA, list_flags_query, parse_inline_data, hero_panel_mode,
-                        add_sig_bracket_arg, add_sig_auto_arg, add_to_mermaid_arg, load_cjk_font, ensure_figure_fit, advise_colorblind, parse_palette, apply_stroke_contrast, apply_font_choice, type_scale, apply_xtick_rotation, audit_accessibility, apply_palette_spec)
+                        add_sig_bracket_arg, add_sig_auto_arg, add_to_mermaid_arg, load_cjk_font, ensure_figure_fit, advise_colorblind, dotplot_rowgroups_terminal_check, parse_palette, apply_stroke_contrast, apply_font_choice, type_scale, apply_xtick_rotation, audit_accessibility, apply_palette_spec)
 from af_draw import (GENERATORS, apply_base_style, _darken_color, _sig_stars, suggest_arena_note,
                      pairwise_vs_first, draw_bootstrap_brackets, annotate_bootstrap_stats, draw_stat_brackets,
                      annotate_auto_stats, annotate_multi_stats, gen_bar,
@@ -3399,7 +3399,8 @@ def main():
 
     # Mechanism-level anti-overlap: degrade tick labels until no axis overlaps
     apply_xtick_rotation(fig, getattr(args, "xtick_rotate", "auto")); fix_tick_overlaps(fig)
-    apply_stroke_contrast(fig); audit_accessibility(fig, theme, args)  # AF93 + v8.4.0 a11y
+    apply_stroke_contrast(fig); audit_accessibility(fig, theme, args)  # AF93 + v8.4.0 a11y（AB2-B1 恢复）
+    dotplot_rowgroups_terminal_check(fig)  # B-1 终检；裁切守卫只在 fit 后（AA4-B2：fit 前查会误杀 journal 渲染）
 
     # Determine output format(s) and DPI（v2.6 C1：--multi-format 一次多格式）
     out_ext = os.path.splitext(args.out)[1].lower()
@@ -3431,7 +3432,7 @@ def main():
         if not getattr(args, "journal", None):
             save_kwargs["bbox_inches"] = 'tight'
         else:
-            ensure_figure_fit(fig)  # v8.4.4：精确画布内容适配（底部旋转刻度/xlabel 防裁切）
+            ensure_figure_fit(fig); dotplot_rowgroups_terminal_check(fig, clip_guard=True)  # v8.4.4 画布适配 + v8.5.4 终检在 fit 后（几何=成品；journal 另查裁切）
         if out_format == 'pdf':
             # v4.5 R2-5：PDF 去 CreationDate → 同输入同字节（PNG 已成立）
             save_kwargs["metadata"] = {"CreationDate": None}

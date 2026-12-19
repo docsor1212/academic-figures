@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.5.3", self.zh)
-        self.assertIn("version: 8.5.3", self.en)
+        self.assertIn("version: 8.5.4", self.zh)
+        self.assertIn("version: 8.5.4", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.5.3", self.zh)
-        self.assertIn("version: 8.5.3", self.en)
+        self.assertIn("version: 8.5.4", self.zh)
+        self.assertIn("version: 8.5.4", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.5.3", self.zh)
-        self.assertIn("version: 8.5.3", self.en)
+        self.assertIn("version: 8.5.4", self.zh)
+        self.assertIn("version: 8.5.4", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.5.3", zh)
+        self.assertIn("version: 8.5.4", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.5.3", t, name)
+            self.assertIn("version: 8.5.4", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.5.3", t, name)
+            self.assertIn("version: 8.5.4", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.5.3", t, name)
+            self.assertIn("version: 8.5.4", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.5.3", t, name)
+            self.assertIn("version: 8.5.4", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -13300,6 +13300,320 @@ class TestV80503DotplotGroups(unittest.TestCase):
         ex = subprocess.run([sys.executable, "-B", GEN, "--explain", "dotplot"],
                             capture_output=True, text=True, timeout=60, cwd=SCRIPT_DIR)
         self.assertIn("col_groups", ex.stdout)
+
+class TestV80504DotplotRowGroups(unittest.TestCase):
+    """v8.5.4：dotplot 行分组带 row_groups（全宽浅底色带 + 左侧分组标签，排在行标签外侧）。"""
+
+    def test_validate_row_groups(self):
+        sys.path.insert(0, SCRIPT_DIR)
+        import af_v23_charts as vc
+        base = {"rows": ["A", "B", "C"], "cols": ["C1", "C2"], "size": [[1, 2], [3, 4], [5, 6]]}
+        ok = dict(base, row_groups=[{"label": "G", "rows": ["A", "B"]}])
+        self.assertEqual(vc.validate_dotplot(ok), [])
+        both = dict(ok, col_groups=[{"label": "K", "cols": ["C1"]}])
+        self.assertEqual(vc.validate_dotplot(both), [], "行分组与列分组可同时使用")
+        # 非列表 / 未知行 / 重复 / 不连续 / 重叠
+        bads = [
+            dict(base, row_groups="G"),
+            dict(base, row_groups=[{"label": "G", "rows": ["Z9"]}]),
+            dict(base, row_groups=[{"label": "G", "rows": ["A", "A"]}]),
+            dict(base, row_groups=[{"label": "G", "rows": ["A", "C"]}]),
+            dict(base, row_groups=[{"label": "G", "rows": ["A"]},
+                                   {"label": "H", "rows": ["A", "B"]}]),
+        ]
+        for b in bads:
+            errs = vc.validate_dotplot(b)
+            self.assertTrue(errs, f"应报错: {b}")
+            self.assertTrue(all("row_groups" in e for e in errs), errs)
+        # 非法 color 提前校验（原来拖到 draw 才炸且文案不点名）
+        bad_col = dict(base, row_groups=[{"label": "G", "rows": ["A", "B"], "color": "not-a-color"}])
+        errs = vc.validate_dotplot(bad_col)
+        self.assertTrue(any("不是合法颜色" in e for e in errs), errs)
+        ok_col = dict(base, row_groups=[{"label": "G", "rows": ["A", "B"], "color": "#e7edbd"}])
+        self.assertEqual(vc.validate_dotplot(ok_col), [])
+        bad_col2 = dict(base, col_groups=[{"label": "K", "cols": ["C1", "C2"], "color": 12345}])
+        self.assertTrue(any("col_groups" in e and "不是合法颜色" in e for e in vc.validate_dotplot(bad_col2)),
+                        vc.validate_dotplot(bad_col2))
+        # 列分组校验改走共用函数后，报错文案与 v8.5.3 保持一致
+        col_bad = {"rows": ["A"], "cols": ["C1", "C2", "C3"], "size": [[1, 2, 3]],
+                   "col_groups": [{"label": "G", "cols": ["C1", "C3"]}]}
+        self.assertEqual(vc.validate_dotplot(col_bad), ["dotplot: col_groups 'G' 的列必须连续"])
+
+    def _gen(self, **extra):
+        sys.path.insert(0, SCRIPT_DIR)
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import af_v23_charts as vc
+        data = {"rows": ["Albumin-long", "Bilirubin-long", "Copper", "Trigly"],
+                "cols": ["S1", "S2", "S3"],
+                "size": [[0.9, 0.5, 0.2], [0.3, 0.8, 0.1], [0.5, 0.5, 0.5], [0.2, 0.3, 0.4]],
+                "row_groups": [{"label": "Liver", "rows": ["Albumin-long", "Bilirubin-long"]},
+                               {"label": "Metab", "rows": ["Copper", "Trigly"], "color": "#EAF2D9"}],
+                "y_label": "Lab"}
+        data.update(extra)
+        fig, ax = plt.subplots(figsize=(5, 3))
+        vc.gen_dotplot(data, ax, {"colors": ["#2c6194", "#c05b6e"], "font_size": 10}, None)
+        return fig, ax, plt
+
+    def test_gen_row_bands_and_left_labels(self):
+        fig, ax, plt = self._gen()
+        # 分组标签画在坐标区左侧的专用标签列里（矩阵左缘为 -0.6），不依赖行标签宽度
+        texts = {t.get_text(): t for t in ax.texts}
+        self.assertEqual(sorted(texts), ["Liver", "Metab"])
+        x0, x1 = ax.get_xlim()
+        self.assertLess(x0, -0.6 - 0.5, "矩阵左侧应留出分组标签列")
+        self.assertLess(-0.6 - x0, 3 + 0.2, "标签列不应比矩阵还宽（预算内）")
+        self.assertEqual(x1, 3 - 0.4)
+        for t in texts.values():
+            self.assertTrue(x0 < t.get_position()[0] < -0.6, t.get_position())
+        # 两条分组底色带：各覆盖对应两行（y 区间），且横贯整个坐标区（含标签列）
+        # （axhspan 的补丁带坐标变换，范围须显式换算到数据坐标再比）
+        # y 轴倒置：变换后的包围盒两端不保证大小顺序，统一按 min/max 比
+        _lohi = lambda b, k: (round(min(getattr(b, k + "0"), getattr(b, k + "1")), 3),
+                              round(max(getattr(b, k + "0"), getattr(b, k + "1")), 3))
+        ext = sorted((p.get_extents().transformed(ax.transData.inverted()) for p in ax.patches),
+                     key=lambda b: min(b.y0, b.y1))
+        self.assertEqual([_lohi(b, "y") for b in ext], [(-0.5, 1.5), (1.5, 3.5)])
+        self.assertTrue(all(_lohi(b, "x") == (round(x0, 3), round(x1, 3)) for b in ext),
+                        "行分组底色带须横贯整个坐标区")
+        # 标签在坐标区内，y 轴标题无需让位（默认 labelpad 不动）；不加描边（描边会把文字转成矢量路径，
+        # --verify 重叠门就看不到这个标签）；底色带盖满整个高度（不留网格线残段）
+        self.assertEqual((ax.get_ylabel(), ax.yaxis.labelpad), ("Lab", 4.0))
+        self.assertTrue(all(not t.get_path_effects() for t in texts.values()))
+        self.assertEqual((round(ax.get_ylim()[0], 6), round(ax.get_ylim()[1], 6)), (3.5, -0.5))
+        plt.close(fig)
+
+    def test_gen_row_side_right_keeps_labels_left(self):
+        fig, ax, plt = self._gen(row_side="right")
+        texts = {t.get_text(): t for t in ax.texts}
+        self.assertEqual(sorted(texts), ["Liver", "Metab"])
+        # 行标签在右：分组标签仍在左侧标签列（右侧留给色条+尺寸图例）；行标签确实移到了右侧
+        self.assertTrue(all(t.get_position()[0] < -0.6 for t in texts.values()))
+        self.assertEqual(ax.yaxis.get_ticks_position(), "right")
+        self.assertEqual(ax.get_ylabel(), "", "右侧行标签时不画 y 轴标题")
+        plt.close(fig)
+
+    def test_narrow_canvas_auto_rotates_or_raises(self):
+        # B-1 防线（AA2 修正）：升档判定在版面定稿后的终检里做——生成时 0°（重排前几何不可信），
+        # 终检实测仍互压则自动升档 45°；用户锁定 0° 时不得改角度、改为显式报错。
+        sys.path.insert(0, SCRIPT_DIR)
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import af_shared
+        import af_v23_charts as vc
+        base = {"rows": ["A", "B", "C"],
+                "cols": [f"Stage {k}" for k in "I II III IV V VI".split()],
+                "size": [[1] * 6] * 3,
+                "row_groups": [{"label": "One", "rows": ["A"]},
+                               {"label": "Two", "rows": ["B", "C"]}]}
+        theme = {"colors": ["#2c6194", "#c05b6e"], "font_size": 10}
+        fig, ax = plt.subplots(figsize=(3.2, 2.4))     # 窄画布：0° 必互压
+        vc.gen_dotplot(dict(base), ax, theme, None)
+        self.assertEqual({t.get_rotation() for t in ax.get_xticklabels() if t.get_text()}, {0.0},
+                         "升档判定已移到终检：生成时保持 0°")
+        self.assertTrue(getattr(ax, "_af_rowgroups_check", False), "应登记终检标记")
+        af_shared.dotplot_rowgroups_terminal_check(fig)   # 终检：自动升档 45°（其余判据均过）
+        self.assertEqual({t.get_rotation() for t in ax.get_xticklabels() if t.get_text()}, {45.0})
+        plt.close(fig)
+        # 锁定 0°（apply_xtick_rotation 的锁定标记）：终检不得改角度，改为显式报错
+        fig, ax = plt.subplots(figsize=(3.2, 2.4))
+        vc.gen_dotplot(dict(base), ax, theme, None)
+        ax._af_xtick_locked = True
+        with self.assertRaises(ValueError) as cm:
+            af_shared.dotplot_rowgroups_terminal_check(fig)
+        self.assertIn("互压", str(cm.exception))
+        self.assertEqual({t.get_rotation() for t in ax.get_xticklabels() if t.get_text()}, {0.0})
+        plt.close(fig)
+
+    def test_col_band_tint_distance_selection(self):
+        # AA3 阻断：跳位不等于色距达标（tint 向白压缩后金 vs 橙仅差 8）→ 按 tint 后色距挑位。
+        # 验收口径（AA3）：列带×行带各对 ΔRGB ≥ 10；列带彼此近似/重复不属该缺陷类。
+        sys.path.insert(0, SCRIPT_DIR)
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        from matplotlib.colors import to_hex
+        import af_v23_charts as vc
+
+        def _mx(h1, h2):
+            t = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+            a, b = t(h1), t(h2)
+            return max(abs(x - y) for x, y in zip(a, b))
+
+        data = {"rows": ["A", "B", "C"], "cols": ["C1", "C2"], "size": [[1, 2]] * 3,
+                "row_groups": [{"label": "R1", "rows": ["A"]}, {"label": "R2", "rows": ["B"]},
+                               {"label": "R3", "rows": ["C"]}],
+                "col_groups": [{"label": "K", "cols": ["C1"]}, {"label": "L", "cols": ["C2"]}]}
+        theme_hue = {"colors": ["#2c6194", "#c05b6e", "#3f8f5a", "#d98e2b"], "font_size": 10}
+        fig, ax = plt.subplots(figsize=(4, 3))
+        vc.gen_dotplot(dict(data), ax, theme_hue, None)
+        hexes = [to_hex(p.get_facecolor()) for p in ax.patches]
+        self.assertEqual(len(hexes), 5, "3 行带 + 2 列带")
+        for cr in hexes[3:]:
+            for rw in hexes[:3]:
+                self.assertGreaterEqual(_mx(cr, rw), 10, f"列带 {cr} × 行带 {rw} 色距 <10")
+        plt.close(fig)
+        # 全色位被占（色距都 <10）→ 取最优近似位 + stderr 告警，且列带不与行带同色
+        theme_greyish = {"colors": ["#111111", "#222222", "#333333", "#444444", "#555555"],
+                         "font_size": 10}
+        data4 = dict(data, rows=["A", "B", "C", "D"], size=[[1, 2]] * 4,
+                     row_groups=[{"label": "R1", "rows": ["A"]}, {"label": "R2", "rows": ["B"]},
+                                 {"label": "R3", "rows": ["C"]}, {"label": "R4", "rows": ["D"]}])
+        fig, ax = plt.subplots(figsize=(4, 3))
+        import contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stderr(buf):
+            vc.gen_dotplot(dict(data4), ax, theme_greyish, None)
+        hexes = [to_hex(p.get_facecolor()) for p in ax.patches]
+        self.assertEqual(len(hexes), 6, "4 行带 + 2 列带")
+        for cr in hexes[4:]:
+            for rw in hexes[:4]:
+                self.assertNotEqual(cr, rw, f"列带 {cr} 与行带同色")
+        self.assertIn("col_groups", buf.getvalue(), "色距不足应 stderr 告警")
+        plt.close(fig)
+
+    def test_both_groups_distinct_colors_and_full_bottom(self):
+        # AA2 残留：列带取色跳过行组已占色位（固定错 2 位在 ≥3 行组必撞）；行列同用底部盖满
+        sys.path.insert(0, SCRIPT_DIR)
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        from matplotlib.colors import to_hex
+        import af_v23_charts as vc
+        theme5 = {"colors": ["#111111", "#222222", "#333333", "#444444", "#555555"],
+                  "font_size": 10}
+        data = {"rows": ["A", "B", "C", "D"], "cols": ["C1", "C2"], "size": [[1, 2]] * 4,
+                "row_groups": [{"label": "R1", "rows": ["A"]}, {"label": "R2", "rows": ["B"]},
+                               {"label": "R3", "rows": ["C"]}, {"label": "R4", "rows": ["D"]}],
+                "col_groups": [{"label": "K", "cols": ["C1"]}, {"label": "L", "cols": ["C2"]}]}
+        fig, ax = plt.subplots(figsize=(4, 3))
+        vc.gen_dotplot(data, ax, theme5, None)
+        hexes = [to_hex(p.get_facecolor()) for p in ax.patches]
+        self.assertEqual(len(hexes), 6, "4 条行带 + 2 条列带")
+        self.assertFalse(set(hexes[:4]) & set(hexes[4:]), "列带色位须跳过全部行组占用位")
+        self.assertEqual((round(ax.get_ylim()[0], 6), round(ax.get_ylim()[1], 6)), (3.5, -0.98),
+                         "行列同用：底部盖满（无残段），顶部保留列标签头空间")
+        plt.close(fig)
+
+    def test_terminal_check_clip_guard_and_journal_regression(self):
+        # AA4-B1/B2 逃逸拦截：①裁切守卫单测（出画布必报错/画布内放行）②journal CLI 下
+        # row_groups 必须可渲染（裁切守卫不得在 fit 前误杀——上轮 3/4 旗舰图 rc=3 的回归锁）
+        sys.path.insert(0, SCRIPT_DIR)
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import af_shared
+        fig, ax = plt.subplots(figsize=(5, 3.5))
+        ax.text(0.5, 1.6, "OUT", transform=ax.transAxes, ha="center")   # 轴上方、画布之外（确定性出界）
+        fig.canvas.draw()
+        ax._af_rowgroups_check = True
+        with self.assertRaises(ValueError):
+            af_shared.dotplot_rowgroups_terminal_check(fig, clip_guard=True)
+        af_shared.dotplot_rowgroups_terminal_check(fig, clip_guard=False)  # 不启用时不拦（tight 扩边）
+        t = ax.texts[0]
+        t.set_position((0.5, 0.5))
+        fig.canvas.draw()
+        af_shared.dotplot_rowgroups_terminal_check(fig, clip_guard=True)   # 画布内放行
+        plt.close(fig)
+
+    def test_journal_cli_rowgroups_render_ok(self):
+        td = tempfile.mkdtemp(prefix="af854j_")
+        base = json.load(io.open(os.path.join(SCRIPT_DIR, "..", "templates",
+                                              "108-dotplot-pbc-labs.json"), encoding="utf-8"))
+        grp = [{"label": "肝功能", "rows": ["胆红素", "白蛋白"]},
+               {"label": "排泄与代谢", "rows": ["尿铜", "甘油三酯"]},
+               {"label": "血液与凝血", "rows": ["血小板", "凝血酶原时间"]}]
+        p = os.path.join(td, "grp.json")
+        with io.open(p, "w", encoding="utf-8") as fh:
+            json.dump(dict(base, row_groups=grp), fh, ensure_ascii=False)
+        o = os.path.join(td, "out.pdf")
+        r = subprocess.run([sys.executable, "-B", GEN, "-t", "dotplot", "-d", p, "-o", o,
+                            "--dpi", "80", "--journal", "nejm"],
+                           capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        self.assertTrue(os.path.exists(o), "journal 渲染必须产出文件")
+
+    def test_rowgroups_terminal_check_direct(self):
+        # AB2-N1：终检函数（af_shared）相交判据直接单测——上轮变异（相交条件取反）零抓获的补课
+        sys.path.insert(0, SCRIPT_DIR)
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import af_shared
+        fig, ax = plt.subplots(figsize=(4, 2))
+        fig.canvas.draw()
+        ren = fig.canvas.get_renderer()
+        tb = ax.get_yticklabels()[0].get_window_extent(renderer=ren)
+        inv = ax.transAxes.inverted()
+        px, py = inv.transform((tb.x1 - 1.0, (tb.y0 + tb.y1) / 2.0))
+        t = ax.text(px, py, "X", fontsize=20, ha="left", va="center")
+        fig.canvas.draw()
+        ax._af_rowgroups_check = True
+        with self.assertRaises(ValueError):
+            af_shared.dotplot_rowgroups_terminal_check(fig)   # 相压 → 显式报错
+        t.set_position((0.5, 0.5))
+        fig.canvas.draw()
+        af_shared.dotplot_rowgroups_terminal_check(fig)       # 分离 → 放行（不抛）
+        plt.close(fig)
+
+    def test_row_side_right_legends_move_left(self):
+        # v8.5.4 修：行标签在右时色条+尺寸图例移到左侧（旧布局图例标题压到宽行标签上）
+        fig, ax, plt = self._gen(row_side="right")
+        self.assertEqual(ax.yaxis.get_ticks_position(), "right")
+        others = [a for a in fig.axes if a is not ax]
+        self.assertEqual(len(others), 1, "应恰有一个色条坐标区")
+        self.assertLessEqual(others[0].get_position().x1, ax.get_position().x0 + 1e-9,
+                             "行标签在右时色条移到坐标区左侧")
+        leg = ax.get_legend()
+        self.assertIsNotNone(leg)
+        fig.canvas.draw()
+        ren = fig.canvas.get_renderer()
+        self.assertLessEqual(leg.get_window_extent(ren).x1, ax.get_window_extent(ren).x0 + 0.5,
+                             "尺寸图例移到坐标区左侧")
+        tb = [t.get_window_extent(ren) for t in ax.get_yticklabels()]
+        self.assertTrue(all(b.x0 >= ax.get_window_extent(ren).x1 - 0.5 for b in tb), "行标签在坐标区右侧")
+        plt.close(fig)
+        fig2, ax2, plt2 = self._gen()          # 默认（行标签在左）布局不变：色条仍在右
+        o2 = [a for a in fig2.axes if a is not ax2]
+        self.assertEqual(len(o2), 1)
+        self.assertGreaterEqual(o2[0].get_position().x0, ax2.get_position().x1 - 1e-9)
+        plt2.close(fig2)
+
+    def test_cli_real_data_png_differs_and_explain(self):
+        td = tempfile.mkdtemp(prefix="af854g_")
+        base = json.load(io.open(os.path.join(SCRIPT_DIR, "..", "templates",
+                                              "108-dotplot-pbc-labs.json"), encoding="utf-8"))
+        grp = [{"label": "肝功能", "rows": ["胆红素", "白蛋白"]},
+               {"label": "排泄与代谢", "rows": ["尿铜", "甘油三酯"]},
+               {"label": "血液与凝血", "rows": ["血小板", "凝血酶原时间"]}]
+        p1, p2, p3 = (os.path.join(td, n) for n in ("plain.json", "grp.json", "bad.json"))
+        for p, d in ((p1, base), (p2, dict(base, row_groups=grp)),
+                     (p3, dict(base, row_groups=[{"label": "X", "rows": ["胆红素", "血小板"]}]))):
+            with io.open(p, "w", encoding="utf-8") as fh:
+                json.dump(d, fh, ensure_ascii=False)
+        o1, o2 = os.path.join(td, "a.png"), os.path.join(td, "b.png")
+        for p, o in ((p1, o1), (p2, o2)):
+            r = subprocess.run([sys.executable, "-B", GEN, "-t", "dotplot", "-d", p,
+                                "-o", o, "--dpi", "80"],
+                               capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+            self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        self.assertNotEqual(open(o1, "rb").read(), open(o2, "rb").read())
+        rb = subprocess.run([sys.executable, "-B", GEN, "-t", "dotplot", "-d", p3,
+                             "-o", os.path.join(td, "c.png")],
+                            capture_output=True, text=True, timeout=120, cwd=SCRIPT_DIR)
+        self.assertNotEqual(rb.returncode, 0, "不连续的行分组必须报错")
+        self.assertIn("row_groups", (rb.stdout or "") + (rb.stderr or ""))
+        ex = subprocess.run([sys.executable, "-B", GEN, "--explain", "dotplot"],
+                            capture_output=True, text=True, timeout=60, cwd=SCRIPT_DIR)
+        self.assertIn("row_groups", ex.stdout)
+
+    def test_whitelist_registered(self):
+        sys.path.insert(0, SCRIPT_DIR)
+        import af_diagnostics as dg
+        self.assertIn("row_groups", dg._KNOWN_DATA_FIELDS)
+        self.assertIn("col_groups", dg._KNOWN_DATA_FIELDS)
 
 
 if __name__ == "__main__":
