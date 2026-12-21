@@ -6,13 +6,24 @@
 # Changelog / 版本历史（完整存档）
 
 > **何时读我**：查某个版本改了什么。Ctrl-F 版本号。
-> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.5.4、v8.5.3、v8.5.2。
+> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.5.5、v8.5.4、v8.5.3。
 > **回 INDEX**：SKILL.md「版本历史」。
 
 
 
 
 
+
+
+## 8.5.2 — 2026-12-16
+
+**MCP 案例面升级**：
+
+- **新工具 `get_case(name)`**：返回单案例完整内容——模板 JSON 全部数据字段（`data`）、可运行 `command`、`_insight`/`_note`、成品图 `preview` 路径；未命中返回 `ok:false` + `candidates` 模糊候选（≤8），空 name 显式报错。与 `query_case` 配合形成「检索→取整案例→复现」闭环。
+- **`query_case` limit 上限 58→200**：模板已 124 套，旧上限 58 导致最多只能返回不到一半；默认 8 不变，usage 文案同步（上限 200）。
+- **中性化**：`mcp/server.py` docstring 移除外部产品名；源码锁测试 `assertNotIn("PlotCase")`。
+- 文档：`mcp/README.md` Tools 表补 `query_case`/`get_case` 两行；MCP 工具 7 个（render/suggest/doctor/query_capability/query_case/get_case + 资源/提示）。
+- 测试：`TestV80502McpCase` 3 项（get_case 全量+模糊/limit=200 取全 124/工具注册与中性化）；**805 测试**。
 
 
 ## 8.5.1 — 2026-12-16

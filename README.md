@@ -55,7 +55,7 @@ python3 scripts/gen_figure.py -t km -d survival.json -o km.png --cjk
 - Getting started: `references/quickstart.md` · One-page cheatsheet:
   `references/cheatsheet.md` · Limits & flag interactions: `references/limits.md`
 - Scenario templates: `templates/` (124, each with a ready-to-run command; 66 real-public-data case studies since v8.2.4)
-- Regression suite: `tests/run_tests.py` (821 tests)
+- Regression suite: `tests/run_tests.py` (821 tests; in the repository — the ClawHub package ships without it)
 
 ## Install
 

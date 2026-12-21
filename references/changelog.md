@@ -1,6 +1,6 @@
 # Changelog / 版本历史
 
-> **何时读我**：查某版本改了什么。**版本索引一表总览；最近三版展开详情；完整历史见 `changelog-full.md`**（v5.6.0 拆分：降低单文件篇幅，内容零删减）。
+> **何时读我**：查某版本改了什么。**版本索引一表总览；最近三版展开详情；完整历史见 `changelog-full.md`**（GitHub 仓库侧随仓库分发；ClawHub 精简包不含，v5.6.0 拆分：降低单文件篇幅，内容零删减）。
 
 > **回 INDEX**：SKILL.md「版本历史」。
 
@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.5.4（当前）** | 2026-12-20 | dotplot 行分组带 `row_groups`：连续行分组→左侧分组标签列+全宽浅底色带（标签列按最长标签自适应，行标签在右侧时仍在左）；修 `row_side=right` 时尺寸图例压行标签（色条/图例移左侧）；未知行/重复/不连续/重叠/非法 color 校验；窄版式下实测布局并自动转刻度或显式报错；explain/白名单同步；821 测试 |
+| **v8.5.5（当前）** | 2026-12-22 | ClawHub 包瘦身：CH 包去随包测试套件与完整变更日志存档（平台安全扫描器约 55 分钟超时的体积成因），SH/GitHub 包不变；SKILL/README 回归指引改指仓库；打包管线新增 claw 瘦身对账闸与 claw 包冒烟；引擎与模板与 v8.5.4 完全一致；821 测试 |
+| v8.5.4 | 2026-12-20 | dotplot 行分组带 `row_groups`：连续行分组→左侧分组标签列+全宽浅底色带（标签列按最长标签自适应，行标签在右侧时仍在左）；修 `row_side=right` 时尺寸图例压行标签（色条/图例移左侧）；未知行/重复/不连续/重叠/非法 color 校验；窄版式下实测布局并自动转刻度或显式报错；explain/白名单同步；821 测试 |
 | v8.5.3 | 2026-12-16 | dotplot 列分组带 `col_groups`：连续列分组→顶部分组标签+全高浅底色带（默认底色=主题首色向白混合 80%）；未知列/重复/不连续/重叠校验；explain/白名单同步；809 测试 |
 | v8.5.2 | 2026-12-16 | MCP 案例面升级：新增 `get_case` 工具（模板 JSON 全量数据+命令+解读+预览路径，未命中给模糊候选）；`query_case` limit 上限 58→200（124 模板可全取）；server.py docstring 中性化；805 测试 |
 | v8.5.1 | 2026-12-16 | 色族分层板 `--palette-family GxW`（如 3x3）：G 色族 × W 档明度阶梯（族内 ΔL*≥12）、族优先展开；`af_palette.families()/families_colors()` API；显式 `--palette` 优先、`--export-palette` 可导出；802 测试 |
@@ -118,6 +119,15 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.5.5 — 2026-12-22
+
+**发布包瘦身（ClawHub 通道修复）**：
+
+- **CH 包瘦身**：ClawHub 发布包去掉随包回归测试套件（`tests/`，含 fixtures/压力脚本）与完整变更日志存档（`references/changelog-full.md`）——ClawHub 平台安全扫描器对本包长期约 55 分钟超时（`checks_failed/scanner_incomplete`，平台不自动重试），大体积测试夹具是主要成因；瘦身包 zip 体积 2.7MB→0.8MB 级。
+- **SH/GitHub 包不变**：SkillHub 包与 GitHub 仓库仍携带完整 `tests/`（821 项可复现回归）与完整变更日志；打包管线新增 claw 瘦身对账闸（瘦身未生效即拦停）与 claw 包冒烟（主题表+真实渲染）。
+- **文档指针**：SKILL/README 的回归套件指引改指仓库（ClawHub 包内不再自带 `tests/`）。
+- 引擎零改动：模板 124、图型 45、主题 11、测试 821 均与 v8.5.4 一致。
+
 ## 8.5.4 — 2026-12-20
 
 **dotplot 行分组带 `row_groups`**：
@@ -138,13 +148,3 @@
 - **校验**：必须为列表；每组 cols 非空、列名须在 cols 中、组内不重复、列必须连续、组间不重叠（任一违规 fatal 中文报错）。
 - **联动**：`CHART_NOTES` dotplot 补 col_groups；`_KNOWN_DATA_FIELDS` 加 `col_groups`；chart-types/cheatsheet 同步。
 - 测试：`TestV80503DotplotGroups` 4 项（校验 5 种坏输入/gen 带+标签断言/CLI 有组与无组输出不同且 explain 含 col_groups/镜像 changelog 与 trunk 逐字节一致锁）；**809 测试**。
-
-## 8.5.2 — 2026-12-16
-
-**MCP 案例面升级**：
-
-- **新工具 `get_case(name)`**：返回单案例完整内容——模板 JSON 全部数据字段（`data`）、可运行 `command`、`_insight`/`_note`、成品图 `preview` 路径；未命中返回 `ok:false` + `candidates` 模糊候选（≤8），空 name 显式报错。与 `query_case` 配合形成「检索→取整案例→复现」闭环。
-- **`query_case` limit 上限 58→200**：模板已 124 套，旧上限 58 导致最多只能返回不到一半；默认 8 不变，usage 文案同步（上限 200）。
-- **中性化**：`mcp/server.py` docstring 移除外部产品名；源码锁测试 `assertNotIn("PlotCase")`。
-- 文档：`mcp/README.md` Tools 表补 `query_case`/`get_case` 两行；MCP 工具 7 个（render/suggest/doctor/query_capability/query_case/get_case + 资源/提示）。
-- 测试：`TestV80502McpCase` 3 项（get_case 全量+模糊/limit=200 取全 124/工具注册与中性化）；**805 测试**。
