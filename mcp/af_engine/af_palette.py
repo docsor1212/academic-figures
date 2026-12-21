@@ -312,6 +312,60 @@ def edge_tone(hex, l_floor=0.30, c_boost=1.12):
     return oklch_to_hex(L2, min(0.14, C * c_boost + 0.008), H)
 
 
+def mute_series(hex, c_factor=0.5, l_target=0.72):
+    """衬托系列色（v8.7.0 剂量与主角系统）：OKLCH C 折半 + L 拉向 l_target——
+    主角保本色深/饱和，衬托降存在感（aesthete data-viz 法则一：一个主角其余衬托）。
+    与 tint_fill 分工：tint=面积填充浅档；mute=系列实体色（线/点/柱面）的低饱和版。
+    大小写跟随输入（大写入→大写出）——AF93 披露行与主题声明的大小写契约稳定。"""
+    L, C, H = hex_to_oklch(hex)
+    L2 = L + (l_target - L) * 0.55 if L < l_target else L
+    out = oklch_to_hex(min(0.86, L2), C * c_factor, H)
+    return out.upper() if str(hex).lstrip("#").isupper() else out
+
+
+def protagonist_colors(colors, names, protagonist):
+    """主角系统取色（v8.7.0）：返回 (逐系列色列表, 主角索引或 None)。
+
+    protagonist=None/无效 → 全本色兜底（stderr 提示）；"auto" → 取值和最大系列
+    由调用方先解析成名称传入。语义色/显式色板路径不走本函数（调用方 skip）。"""
+    out = [str(c) for c in colors]
+    if protagonist is None or protagonist in ("off", "none", ""):
+        return out, None
+    if isinstance(protagonist, int):
+        p = protagonist if 0 <= protagonist < len(names) else None
+    else:
+        p = next((i for i, n in enumerate(names)
+                  if str(n).strip().lower() == str(protagonist).strip().lower()), None)
+    if p is None:
+        import sys as _sys
+        print(f"[ignored] --protagonist '{protagonist}' 不在系列中——按全本色渲染",
+              file=_sys.stderr)  # v8.7.0：显式意图丢失必须有信号（Judge W B3）
+        return out, None
+    out = [mute_series(c) if i != p else out[i] for i, c in enumerate(out)]
+    return out, p
+
+
+def stable_series_color(name, palette, used=()):
+    """跨图主色一致性（v8.7.0 --consistent-colors）：同系列名 → 同色（sha1 稳定映射）。
+
+    used=本图已分配色集合（调用方按系列序累计传入）：哈希槽被占时线性探测
+    顺延到首个未用槽（真·碰撞解——v8.7.0 首版 seen 集写错成死代码，Judge W
+    B1 实锤同图同色双系列）；全部占满则回退哈希原槽。哈希只吃 strip().lower()。"""
+    import hashlib
+    pal = [str(c) for c in palette]
+    if not pal:
+        return None
+    taken = {str(c).lower() for c in (used or ())}
+    key = hashlib.sha1(str(name).strip().lower().encode("utf-8")).hexdigest()
+    idx0 = int(key[:8], 16) % len(pal)
+    idx = idx0
+    for _ in range(len(pal)):
+        if pal[idx].lower() not in taken:
+            return pal[idx]
+        idx = (idx + 1) % len(pal)
+    return pal[idx0]
+
+
 def area_face(hex, theme=None):
     """面积标记的填充色决策：theme 开了 area_fill='tint' 就给浅填充，否则原色。"""
     if theme and theme.get("area_fill") == "tint":

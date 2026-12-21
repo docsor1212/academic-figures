@@ -435,6 +435,19 @@ def gen_bar(data, ax, theme, cjk_fp, **kwargs):
                 hatch_val = None  # 单系列斜纹豁免（v3.10：斜纹=系列区分工具；glm-brand 不豁免）
                 print("[ignored] --hatch 单系列已豁免斜纹（系列区分工具；"
                       "--style glm-brand 不豁免）", file=sys.stderr)
+        elif kwargs.get("protagonist") and n_series > 1:
+            # v8.7.0 主角系统（多系列柱）：主角柱保本色+描边 1.2，衬托 mute
+            from af_palette import protagonist_colors as _pc
+            _bn = list(series.keys())
+            _bp = kwargs.get("protagonist")
+            if _bp == "auto" and _bn:
+                _bp = max(_bn, key=lambda n: sum(abs(float(v)) for v in series[n]))
+            _pc_base = (kwargs.get("_protag_base")
+                        or [colors[i % len(colors)] for i in range(len(_bn))])
+            _pc_cols, _pc_idx = _pc(_pc_base, _bn, _bp)
+            bar_colors = _pc_cols[i]
+            if _pc_idx is not None:
+                theme["_protag_exempt"] = colors[_pc_idx % len(colors)]  # 主角不 tint（保持最深）
         else:
             bar_colors = colors[i % len(colors)]
         if arena and n_series == 1 and _aci is not None:
@@ -721,9 +734,17 @@ def gen_scatter(data, ax, theme, cjk_fp, **kwargs):
         if len(groups) > n:
             groups = groups[:n]
         unique_groups = list(dict.fromkeys(groups))  # preserve order
+        # v8.7.0 主角系统（分组散点）：auto=点数最多的组（最大样本群=主角）
+        _sg = kwargs.get("protagonist")
+        _sl = list(map(str, unique_groups))
+        if _sg == "auto" and _sl:
+            _sg = max(_sl, key=lambda g: sum(1 for gg in groups if str(gg) == g))
+        from af_palette import protagonist_colors as _psc
+        _scols, _spidx = _psc([theme["colors"][i % len(theme["colors"])]
+                               for i in range(len(unique_groups))], _sl, _sg)
         for i, g in enumerate(unique_groups):
             mask = [j for j in range(len(groups)) if groups[j] == g]
-            c = theme["colors"][i % len(theme["colors"])]
+            c = _scols[i]
             ax.scatter(x_data[mask], y_data[mask], s=60 if not _raster else 12,
                        rasterized=_raster, c=c,
                        edgecolors='white', linewidth=0.5, alpha=0.85,
@@ -790,10 +811,26 @@ def gen_line(data, ax, theme, cjk_fp, **kwargs):
     x = np.arange(len(labels)) if not any(isinstance(l, (int, float)) for l in labels) else np.array(labels)
 
     _line_ends = []  # v3.4 直接标注收集器
+    # ── v8.7.0 剂量与主角系统：主角保本色+线宽 1.5×，衬托 mute 低饱和 ──
+    from af_palette import protagonist_colors as _protag_colors
+    from af_palette import stable_series_color as _stable_color
+    _names = list(series.keys())
+    _protag = kwargs.get("protagonist")
+    if _protag == "auto" and _names:  # v8.7.0：auto=值和最大系列（aesthete「想让读者先看的」）
+        _protag = max(_names, key=lambda n: sum(abs(float(v)) for v in series[n]))
+    _base_cols = [theme["colors"][i % len(theme["colors"])] for i in range(len(_names))]
+    if kwargs.get("consistent_colors"):
+        _base_cols = []
+        _used = []
+        for _n in _names:
+            _c = _stable_color(_n, theme["colors"], _used)
+            _used.append(_c)
+            _base_cols.append(_c)
+    _cols, _pidx = _protag_colors(_base_cols, _names, _protag)
     for i, (name, values) in enumerate(series.items()):
-        c = theme["colors"][i % len(theme["colors"])]
+        c = _cols[i]
         mk = markers[i % len(markers)]
-        lw = kwargs.get("linewidth", 2)
+        lw = kwargs.get("linewidth", 2) * (1.5 if i == _pidx else 1.0)
         ax.plot(x, values, c=c, marker=mk, markersize=6, linewidth=lw, label=name, zorder=3)
 
         # Error band/fill

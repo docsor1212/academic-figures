@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.6.0", self.zh)
-        self.assertIn("version: 8.6.0", self.en)
+        self.assertIn("version: 8.7.0", self.zh)
+        self.assertIn("version: 8.7.0", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.6.0", self.zh)
-        self.assertIn("version: 8.6.0", self.en)
+        self.assertIn("version: 8.7.0", self.zh)
+        self.assertIn("version: 8.7.0", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.6.0", self.zh)
-        self.assertIn("version: 8.6.0", self.en)
+        self.assertIn("version: 8.7.0", self.zh)
+        self.assertIn("version: 8.7.0", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.6.0", zh)
+        self.assertIn("version: 8.7.0", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.6.0", t, name)
+            self.assertIn("version: 8.7.0", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.6.0", t, name)
+            self.assertIn("version: 8.7.0", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.6.0", t, name)
+            self.assertIn("version: 8.7.0", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.6.0", t, name)
+            self.assertIn("version: 8.7.0", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -13758,6 +13758,109 @@ class TestV80600AtelierCraft(unittest.TestCase):
                            capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
         self.assertNotEqual(r.returncode, 0,
                             "窄版式互压必须被终检拦停（接线已还原；Judge W 面 A 复现路径）")
+
+    def test_protagonist_system(self):
+        """v8.7.0 剂量与主角系统：mute/protagonist/stable 三助手 + auto 解析 + 豁免。"""
+        pf = self.pf
+        cols, p = pf.protagonist_colors(pf.PALETTES["atelier"],
+                                        ["对照", "低剂量", "高剂量"], "高剂量")
+        self.assertEqual(p, 2)
+        self.assertEqual(cols[2], "#266b64", "主角保本色")
+        self.assertNotEqual(cols[0], pf.PALETTES["atelier"][0], "衬托必须 mute")
+        for i, c in enumerate(cols):
+            if i != p:
+                self.assertNotEqual(c, pf.PALETTES["atelier"][i], f"衬托 {i} 未降饱和")
+        cols2, p2 = pf.protagonist_colors(pf.PALETTES["atelier"], ["a", "b"], "不存在")
+        self.assertIsNone(p2, "无效主角名→兜底全本色")
+        cols3, p3 = pf.protagonist_colors(pf.PALETTES["atelier"], ["a", "b"], None)
+        self.assertIsNone(p3)
+        self.assertEqual(cols3, [c.lower() for c in pf.PALETTES["atelier"]])
+        self.assertEqual(pf.stable_series_color("Treatment", pf.PALETTES["atelier"]),
+                         pf.stable_series_color("treatment ", pf.PALETTES["atelier"]),
+                         "stable 同名（含大小写/空格）必同色")
+        m = pf.mute_series("#2b5074")
+        self.assertNotEqual(m, "#2b5074")
+        self.assertEqual(pf.mute_series("#2b5074"), m, "mute 非确定")
+
+    def test_protagonist_render_hierarchy(self):
+        """经 main()：atelier 多系列 grouped_bar auto → 主角柱=主题色原色（不被 tint 提亮）。"""
+        import tempfile, json, subprocess, os
+        td = tempfile.mkdtemp(prefix="af870_")
+        data = {"labels": ["Wk0", "Wk4", "Wk8"],
+                "series": {"对照": [10, 12, 14], "低剂量": [12, 22, 34], "高剂量": [14, 30, 52]}}
+        dp = os.path.join(td, "d.json")
+        with io.open(dp, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        op = os.path.join(td, "o.png")
+        r = subprocess.run([sys.executable, "-B", GEN, "-t", "grouped_bar", "-d", dp,
+                            "-o", op, "--dpi", "80"],
+                           capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        im = _PILImage.open(op).convert("RGB")
+        from collections import Counter
+        cnt = Counter(im.getdata())
+        full = tuple(int(self.gf.THEMES["atelier"]["colors"][2][i:i + 2], 16) for i in (1, 3, 5))
+        n_full = sum(n for c, n in cnt.items()
+                     if all(abs(c[i] - full[i]) <= 6 for i in range(3)))
+        self.assertGreater(n_full, 5000, "主角柱必须保本色深松青（不被 tint 提亮）")
+        muted = tuple(int(self.pf.mute_series("#2b5074")[i:i + 2], 16) for i in (1, 3, 5))
+        n_muted = sum(n for c, n in cnt.items()
+                      if all(abs(c[i] - muted[i]) <= 6 for i in range(3)))
+        self.assertGreater(n_muted, 3000, "衬托柱必须是 mute 灰调")
+
+    def test_protagonist_guards(self):
+        """v8.7.0 修复回归锁（Judge W B1/B2/B3）：碰撞探测真解、>8 系列不崩、
+        无效主角名有信号、palette-file × auto 双色共存。"""
+        import subprocess as _sp
+        # B1：碰撞组全异色
+        used, out = [], []
+        for n in ("Control", "DrugA", "DrugB", "Wk0", "Wk4"):
+            c = self.pf.stable_series_color(n, self.gf.THEMES["atelier"]["colors"], used)
+            used.append(c); out.append(c)
+        self.assertEqual(len(set(out)), len(out), f"碰撞未解: {out}")
+        # B2：9 系列柱 + --protagonist 不崩
+        td = tempfile.mkdtemp(prefix="af870b_")
+        data = {"labels": ["A", "B"], "series": {f"S{i}": [i + 1, 9 - i] for i in range(9)}}
+        dp = os.path.join(td, "d.json")
+        with io.open(dp, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        for extra in ([], ["--protagonist", "S8"], ["--protagonist", "S3"]):
+            op = os.path.join(td, f"o{abs(hash(tuple(extra)))}.png")
+            r = _sp.run([sys.executable, "-B", GEN, "-t", "grouped_bar", "-d", dp,
+                         "-o", op, "--dpi", "70"] + extra,
+                        capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+            self.assertEqual(r.returncode, 0,
+                             f"9 系列柱 {extra} 不得越界崩溃: {(r.stderr or '')[-200:]}")
+        # B3：无效主角名 stderr 信号
+        r = _sp.run([sys.executable, "-B", GEN, "-t", "line", "-d", dp,
+                     "-o", os.path.join(td, "x.png"), "--dpi", "60",
+                     "--protagonist", "不存在的系列"],
+                    capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("[ignored] --protagonist", r.stderr + r.stdout)
+        # palette-file × auto：双色共存（上轮回归实锤的闸）
+        spec = {"colors": ["#123456", "#778899"],
+                "charts": {"line": ["#8b0000", "#551a8b"]}}
+        sp = os.path.join(td, "spec.json")
+        with io.open(sp, "w", encoding="utf-8") as f:
+            json.dump(spec, f)
+        data2 = {"labels": ["t1", "t2"], "series": {"A": [1, 2], "B": [2, 1]}}
+        dp2 = os.path.join(td, "d2.json")
+        with io.open(dp2, "w", encoding="utf-8") as f:
+            json.dump(data2, f)
+        op = os.path.join(td, "pf.png")
+        r = _sp.run([sys.executable, "-B", GEN, "-t", "line", "-d", dp2,
+                     "-o", op, "--dpi", "80", "--palette-file", sp],
+                    capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertEqual(r.returncode, 0)
+        im = _PILImage.open(op).convert("RGB")
+        from collections import Counter
+        cnt = Counter(im.getdata())
+        for want in ("#8b0000", "#551a8b"):
+            w = tuple(int(want[i:i + 2], 16) for i in (1, 3, 5))
+            n = sum(n for c, n in cnt.items()
+                    if all(abs(c[i] - w[i]) <= 10 for i in range(3)))
+            self.assertGreater(n, 300, f"palette-file 色 {want} 被主角系统吞掉")
 
     def test_direct_label_tri_state(self):
         """v8.6.0 修复回归锁（Judge W 残留 1）：--direct-label/--no-direct-label 三态——
