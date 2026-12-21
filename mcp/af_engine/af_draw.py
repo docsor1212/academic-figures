@@ -265,7 +265,7 @@ def apply_base_style(ax, theme):
         ax.grid(False)
         ax.tick_params(labelsize=_tk, length=3, width=1.0)
         return
-    ax.yaxis.grid(True, alpha=theme["grid_alpha"], linestyle='--')
+    ax.yaxis.grid(True, alpha=theme["grid_alpha"], linestyle=theme.get("grid_linestyle", '--'))
     ax.tick_params(labelsize=_tk)
 
 
@@ -767,7 +767,7 @@ def gen_scatter(data, ax, theme, cjk_fp, **kwargs):
             ax.scatter(mx, my, s=150, c=c, edgecolors='black', linewidth=1.2,
                        marker='o', zorder=4)
 
-    ax.xaxis.grid(True, alpha=theme["grid_alpha"], linestyle='--')
+    ax.xaxis.grid(True, alpha=theme["grid_alpha"], linestyle=theme.get("grid_linestyle", '--'))
 
     # v8.2.5 AF84：数据级轴标题（提供才生效；bar 族横竖两态同契约）
     _xl = str(data.get("x_label", "") or "")
@@ -1450,7 +1450,7 @@ def gen_km(data, ax, theme, cjk_fp, **kwargs):
 
     ax.set_ylim(-0.02, 1.02)
     ax.set_xlim(left=0)
-    ax.xaxis.grid(True, alpha=theme["grid_alpha"], linestyle='--')
+    ax.xaxis.grid(True, alpha=theme["grid_alpha"], linestyle=theme.get("grid_linestyle", '--'))
     # v8.2.3：数据级轴标题（提供才生效，默认零变化；风险表头仍为独立文字）
     _xl = str(data.get("x_label", "") or "")
     _yl = str(data.get("y_label", "") or "")
@@ -1583,11 +1583,12 @@ def gen_roc(data, ax, theme, cjk_fp, **kwargs):
                   fontproperties=cjk_fp if cjk_fp and has_cjk(_roc_xl) else None)
     ax.set_ylabel(_roc_yl, fontsize=theme["font_size"],
                   fontproperties=cjk_fp if cjk_fp and has_cjk(_roc_yl) else None)
-    ax.xaxis.grid(True, alpha=theme["grid_alpha"], linestyle='--')
+    ax.xaxis.grid(True, alpha=theme["grid_alpha"], linestyle=theme.get("grid_linestyle", '--'))
 
 
 def gen_stacked_bar(data, ax, theme, cjk_fp, **kwargs):
     """Stacked bar chart for compositional data (e.g., subgroup proportions)."""
+    from af_palette import area_face as _area_face  # v8.6.0：标签黑白按 tint 后有效面色判
     labels = data.get("labels", data.get("x", []))
     series = data.get("series", data.get("datasets", {}))
     percentage = data.get("percentage", False)  # normalize to 100%
@@ -1615,7 +1616,7 @@ def gen_stacked_bar(data, ax, theme, cjk_fp, **kwargs):
             if total > 0 and v / total > 0.05:  # only label segments > 5%
                 ax.text(x[j], bottoms[j] + v / 2, (f'{v:g}' if float(v).is_integer() else f'{v:.1f}') if not percentage else f'{v/total*100:.1f}%',
                         ha='center', va='center', fontsize=7,
-                        color=cell_text_color(c), fontweight='bold', zorder=3)  # v8.3.6：按段底色选黑白（明度阶梯浅段可读）
+                        color=cell_text_color(_area_face(c, theme)), fontweight='bold', zorder=3)  # v8.3.6 按段底色选黑白；v8.6.0 改按 tint 后有效面色（面积浅档）判
 
         bottoms += vals
 
@@ -3279,9 +3280,9 @@ def gen_flow(data, ax, theme, cjk_fp, **kwargs):
     theme = dict(theme)
     if kwargs.get("palette"):
         theme["colors"] = kwargs["palette"]
-    elif theme.get("theme_key") == "atlas":
+    elif theme.get("theme_key") in ("atlas", "atelier"):
         # v8.3.6：默认主题下角色化分配——主链基色=主色，终点强调=次色(玫瑰)，
-        # 分支浅填充=浅色（sky）
+        # 分支浅填充=浅色（sky）；v8.6.0 atelier 同构（[0]墨蓝主链/[5]雾蓝/[1]陶土）
         _c = list(theme.get("colors") or _FLOW_SERIES)
         if len(_c) < 6:  # 短色板保底：补足角色序，防索引越界
             _c += [x for x in _FLOW_SERIES if x not in _c]

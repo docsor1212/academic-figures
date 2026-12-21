@@ -1158,3 +1158,81 @@ def apply_stroke_contrast(fig, min_ratio=3.0, max_l=55.0, disclose=True):
               + ("…" if len(changed) > 4 else "") + "（白底 WCAG≥3.0、L*≤55；面积元素豁免）",
               file=_sys.stderr)
     return changed
+
+
+def apply_theme_craft(theme):
+    """v8.6.0 图面工艺注入：theme 携带 craft 键（ink/ink_muted/hairline/grid_color）
+    时经 rcParams 全局生效——墨阶文字/刻度、发丝轴线、安静网格色宽。
+    旧主题无键→零变化（返回 False）。显式覆盖文字色的图型样式不受影响。"""
+    ink = (theme or {}).get("ink")
+    if not ink:
+        return False
+    import matplotlib as _M
+    _M.rcParams.update({
+        "text.color": ink,
+        "axes.labelcolor": ink,
+        "xtick.color": (theme or {}).get("ink_muted", ink),
+        "ytick.color": (theme or {}).get("ink_muted", ink),
+        "xtick.labelcolor": ink,
+        "ytick.labelcolor": ink,
+        "axes.edgecolor": (theme or {}).get("hairline", ink),
+        "axes.linewidth": 0.8,
+        "grid.color": (theme or {}).get("grid_color", "#d9d2c6"),
+        "grid.linewidth": 0.6,
+    })
+    return True
+
+
+def apply_area_tint(fig, theme, disclose=True, skip=False):
+    """v8.6.0 剂量架构保存前 pass（theme['area_fill']=='tint' 且 skip=False 才生效）：
+    把「面积标记」（Rectangle/Polygon/Wedge 且面色恰=主题系列色）改写为 tint_fill
+    浅填充 + edge_tone 同色相深描边。线条/散点/色带编码点不经本 pass（非 Patch 或
+    豁免旗）；alpha 填充（山脊/软高亮）跳过——本来就软；面色不等于系列色的装饰元素
+    （分组底色带=首色混白 80%、tint 梯）天然不匹配、不误伤。图例 Patch 手柄同规则
+    改写，保证图例与数据同源（§8 教训）。skip=True=显式色彩意图（语义角色/自定义
+    色板/alternate/arena）下不稀释用户指定色——语义「一色一义」跨面板契约优先。
+    返回 {原色: 新填充色}。"""
+    if skip or not theme or theme.get("area_fill") != "tint":
+        return {}
+    from matplotlib.colors import to_hex
+    from matplotlib.patches import Patch as _Patch, Polygon as _Poly
+    from matplotlib.patches import Rectangle as _Rect, Wedge as _Wedge
+    import af_palette as _P
+    series = {c.lower() for c in (theme.get("colors") or [])}
+    changed = {}
+
+    def _tint_one(p):
+        try:
+            fc = p.get_facecolor()
+            if len(fc) == 4 and fc[3] < 0.99:
+                return
+            h = to_hex(fc).lower()
+        except Exception:
+            return
+        if h not in series:
+            return
+        fill = _P.tint_fill(h)
+        p.set_facecolor(fill)
+        p.set_edgecolor(_P.edge_tone(h))
+        if (p.get_linewidth() or 0) < 0.9:
+            p.set_linewidth(0.9)
+        changed[h] = fill
+
+    for ax in getattr(fig, "axes", []):
+        for p in list(getattr(ax, "patches", [])):
+            if isinstance(p, (_Rect, _Poly, _Wedge)):
+                _tint_one(p)
+        leg = ax.get_legend()
+        if leg is not None:
+            for hd in (getattr(leg, "legend_handles", None)
+                       or getattr(leg, "legendHandles", []) or []):
+                if isinstance(hd, _Patch):
+                    _tint_one(hd)
+
+    if disclose and changed:
+        import sys as _sys
+        _parts = ["%s→%s" % (o, n) for o, n in list(changed.items())[:4]]
+        print("面积剂量 tint：" + "，".join(_parts)
+              + ("…" if len(changed) > 4 else "") + "（面积标记浅填充+同色相深描边）",
+              file=_sys.stderr)
+    return changed
