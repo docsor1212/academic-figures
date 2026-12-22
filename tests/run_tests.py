@@ -492,14 +492,14 @@ class TestGenLegend(unittest.TestCase):
 # ── v2.0.1: theme system, style presets, demo/explain, setup_env ───────
 
 class TestV20001ThemeSystem(unittest.TestCase):
-    def test_default_theme_is_atlas(self):
-        # v8.3.5 默认变更为 atlas（OKLCH 亮度阶梯分类色板）；glm 系列保留为显式主题
-        self.assertEqual(gen_figure.resolve_theme(None), "atlas")
+    def test_default_theme_is_atelier(self):
+        # v8.6.0 默认变更为 atelier（aesthete 暖纸编辑部语域移植）；v8.3.5 atlas 与 glm 系列保留为显式主题
+        self.assertEqual(gen_figure.resolve_theme(None), "atelier")
         self.assertEqual(gen_figure.resolve_theme("glm"), "glm")
 
     def test_classic_alias_kept(self):
-        # default 别名必须跟随引擎默认（v8.3.5 起=atlas）
-        self.assertEqual(gen_figure.resolve_theme("default"), "atlas")
+        # default 别名必须跟随引擎默认（v8.6.0 起=atelier）
+        self.assertEqual(gen_figure.resolve_theme("default"), "atelier")
         self.assertEqual(gen_figure.resolve_theme("classic"), "classic")
         self.assertIn("classic", gen_figure.THEMES)
 
@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.5.5", self.zh)
-        self.assertIn("version: 8.5.5", self.en)
+        self.assertIn("version: 8.6.0", self.zh)
+        self.assertIn("version: 8.6.0", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.5.5", self.zh)
-        self.assertIn("version: 8.5.5", self.en)
+        self.assertIn("version: 8.6.0", self.zh)
+        self.assertIn("version: 8.6.0", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.5.5", self.zh)
-        self.assertIn("version: 8.5.5", self.en)
+        self.assertIn("version: 8.6.0", self.zh)
+        self.assertIn("version: 8.6.0", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.5.5", zh)
+        self.assertIn("version: 8.6.0", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.5.5", t, name)
+            self.assertIn("version: 8.6.0", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.5.5", t, name)
+            self.assertIn("version: 8.6.0", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.5.5", t, name)
+            self.assertIn("version: 8.6.0", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.5.5", t, name)
+            self.assertIn("version: 8.6.0", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -7418,14 +7418,14 @@ class TestV70600(unittest.TestCase):
     def setUpClass(cls):
         cls.root = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
 
-    def test_default_theme_is_atlas(self):
-        """resolve_theme(None)=atlas 机制锁（v8.3.5 起默认=Atlas 编辑风）。"""
+    def test_default_theme_is_atelier(self):
+        """resolve_theme(None) 机制锁（v8.6.0 起=Atelier 暖纸编辑部风；v8.3.5 atlas 保留显式主题）。"""
         sys.path.insert(0, os.path.join(self.root, "scripts"))
         import gen_figure as _g
-        self.assertEqual(_g.resolve_theme(None), "atlas")
+        self.assertEqual(_g.resolve_theme(None), "atelier")
         src = io.open(os.path.join(self.root, "scripts", "gen_figure.py"),
                       encoding="utf-8").read()
-        self.assertIn('return "atlas"  # v8.3.5 默认', src)
+        self.assertIn('return "atelier"  # v8.6.0 默认', src)
 
     def test_brand_hatch_auto_and_render(self):
         """glm-brand 主题自动开斜纹（品牌斜纹=组成部分）+零参数真渲染 smoke。"""
@@ -7556,7 +7556,7 @@ class TestV70700(unittest.TestCase):
         sys.path.insert(0, os.path.join(self.root, "scripts"))
         import af_shared as _as
         self.assertIn("--arena on", self._rd("SKILL.md"))
-        self.assertIn("OFF by default under the `atlas` theme", self._rd("SKILL.md"))
+        self.assertIn("OFF by default under the default themes (`atlas`/`atelier`", self._rd("SKILL.md"))  # v8.6.0 声明同步
         self.assertIn("--arena on", self._rd("references/cheatsheet.md"))
         self.assertIn("--arena on", self._rd("references/limits.md"))
         self.assertIn("--arena off", self._rd("references/antipatterns.md"))
@@ -7689,7 +7689,7 @@ class TestV70701(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr[-300:])
         lines = [l for l in r.stdout.splitlines() if "（默认）" in l]
         self.assertEqual(len(lines), 1, f"「（默认）」标记 {len(lines)} 行: {lines}")
-        self.assertIn("atlas", lines[0])
+        self.assertIn("atelier", lines[0])
 
 
 class TestV70702(unittest.TestCase):
@@ -12136,7 +12136,7 @@ class TestV80305PaletteEngine(unittest.TestCase):
 
     def test_atlas_palette_probe(self):
         import af_palette as pf
-        pal = pf.PALETTES["atlas"]
+        pal = pf.PALETTES[gen_figure.resolve_theme(None)]  # v8.6.0：brute 与默认主题同源
         self.assertEqual(len(pal), 8)
         # 填充色板按 ΔE/色盲可辨判据；细线/点由 AF93 保存前自动压暗到 3:1
         probs = pf.categorical_probe(pal, min_contrast=1.0, min_delta_e=9.0,
@@ -12159,7 +12159,7 @@ class TestV80305PaletteEngine(unittest.TestCase):
         self.assertLess(abs(d[0] - d[-1]), 4.0, d)
 
     def test_default_theme_is_atlas_and_heatmap_defaults(self):
-        self.assertEqual(gen_figure.resolve_theme(None), "atlas")
+        self.assertEqual(gen_figure.resolve_theme(None), "atelier")
         self.assertEqual(gen_figure.THEMES["atlas"]["colors"],
                          gen_figure.afpal.PALETTES["atlas"])
         fig, ax = plt.subplots(figsize=(6, 4))
@@ -12251,14 +12251,15 @@ class TestV80306FamilyDefaults(unittest.TestCase):
         self.assertIn("afpal.apply_family_theme(theme", src)
 
     def test_single_bar_no_arena_by_default(self):
-        # atlas 默认：单序列柱不加竞技场（异质填充+皇冠）；显式 --arena on 才启用
+        # v8.6.0 双语义：atelier（新默认）单序列=Top-N 主角强调（[2,6] 色簇）；
+        # atlas（显式）保持全柱主色 [1]；显式 --arena on=异质填充（v7.7 原语义不回改）
         td = tempfile.mkdtemp(prefix="af836_")
         data = {"labels": ["A", "B", "C"], "series": {"v": [3, 5, 4]}}
         dp = os.path.join(td, "d.json")
         with io.open(dp, "w", encoding="utf-8") as f:
             json.dump(data, f)
         counts = []
-        for extra in ([], ["--arena", "on"]):
+        for extra in ([], ["--theme", "atlas"], ["--arena", "on"]):
             op = os.path.join(td, f"o{len(counts)}.png")
             r = subprocess.run([sys.executable, "-B", GEN, "-t", "bar", "-d", dp,
                                 "-o", op, "--dpi", "90"] + extra,
@@ -12270,8 +12271,9 @@ class TestV80306FamilyDefaults(unittest.TestCase):
             chromatic = [c for c, n in cnt.items()
                          if n > 1500 and (max(c) - min(c)) > 25 and max(c) > 40]
             counts.append(len(chromatic))
-        self.assertEqual(counts[0], 1, counts)   # 默认：单一柱色
-        self.assertGreater(counts[1], counts[0], counts)  # arena on：异质填充
+        self.assertTrue(2 <= counts[0] <= 6, counts)      # atelier 默认：Top-N 主角+淡化衬托
+        self.assertEqual(counts[1], 1, counts)            # atlas 显式：单一柱色（v8.3.6 语义）
+        self.assertGreater(counts[2], counts[1], counts)  # arena on：异质填充
 
     def test_stacked_light_segment_label_contrast(self):
         # 明度阶梯浅段内的数值标签必须自动转深色（白字在浅填充上不可读）
@@ -12644,10 +12646,10 @@ class TestV80400A11y(unittest.TestCase):
         rep = json.load(io.open(jp, encoding="utf-8"))
         self.assertEqual(rep["problems"], [])
         self.assertGreaterEqual(rep["palette"]["grayscale_min_delta_l"], 4.0)
-        self.assertEqual(rep["theme"], "atlas")
+        self.assertEqual(rep["theme"], "atelier")  # v8.6.0 新默认（灰度闸同强度过闸）
         import itertools
         import af_palette as pf
-        pal = pf.PALETTES["atlas"]
+        pal = pf.PALETTES[gen_figure.resolve_theme(None)]  # v8.6.0：brute 与默认主题同源
         brute = min(abs(pf.lstar(a) - pf.lstar(b)) for a, b in itertools.combinations(pal, 2))
         self.assertAlmostEqual(rep["palette"]["grayscale_min_delta_l"], round(brute, 1), delta=0.15,
                                msg="灰度统计必须是全对最小值，不是声明顺序邻居")
@@ -13021,7 +13023,7 @@ class TestV80404PaletteValidation(unittest.TestCase):
         r = self._gen('{"roles": {"treatment": "#0a7d5a"}}',
                       extra=["--palette", "#111,#222", "--semantic", "on"])
         self.assertEqual(r.returncode, 0, r.stderr[-200:])
-        self.assertIn("语义角色层（roles/--semantic）仅在默认 atlas 主题", r.stderr)
+        self.assertIn("语义角色层（roles/--semantic）仅在默认主题（atlas/atelier）", r.stderr)  # v8.6.0 文案同步
 
 
 class TestV80404GalleryCoverage(unittest.TestCase):
@@ -13614,6 +13616,180 @@ class TestV80504DotplotRowGroups(unittest.TestCase):
         import af_diagnostics as dg
         self.assertIn("row_groups", dg._KNOWN_DATA_FIELDS)
         self.assertIn("col_groups", dg._KNOWN_DATA_FIELDS)
+
+
+class TestV80600AtelierCraft(unittest.TestCase):
+    """v8.6.0：Atelier 暖纸编辑部默认主题——aesthete 语域移植（面积剂量 tint +
+    墨阶工艺键控 + 暖色相板）。craft/tint 键只对己主题生效，旧主题零行为变化。"""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, SCRIPT_DIR)
+        import af_palette as _pf
+        import gen_figure as _gf
+        import af_shared as _ash
+        cls.pf, cls.gf, cls.ash = _pf, _gf, _ash
+
+    def test_default_theme_is_atelier(self):
+        self.assertEqual(self.gf.resolve_theme(None), "atelier")
+        self.assertEqual(self.gf.resolve_theme("default"), "atelier")
+        self.assertEqual(self.gf.resolve_theme("atelier"), "atelier")
+        # 旧默认仍可显式选用
+        self.assertEqual(self.gf.resolve_theme("atlas"), "atlas")
+
+    def test_atelier_palette_gates(self):
+        pal = self.gf.THEMES["atelier"]["colors"]
+        self.assertEqual(len(pal), 8)
+        probs = self.pf.categorical_probe(pal, min_contrast=1.0, min_delta_e=10.0)
+        self.assertEqual(probs, [], "Atelier 色板须过 ΔE10 全闸（与 atlas 同强度）")
+        # atlas 原色板冻结不回改
+        self.assertEqual(self.pf.PALETTES["atlas"],
+                         ["#2c6194", "#c05b6e", "#005956", "#cea856",
+                          "#4d2456", "#99cedf", "#8a8a8a", "#0b1017"])
+
+    def test_tint_edge_ladder(self):
+        """tint_fill 浅档 / edge_tone 深档：L* 窗口 + 确定性 + 色相保持。"""
+        for c in self.gf.THEMES["atelier"]["colors"]:
+            t = self.pf.tint_fill(c)
+            e = self.pf.edge_tone(c)
+            lt, le = self.pf.lstar(t), self.pf.lstar(e)
+            self.assertTrue(60 <= lt <= 79, f"{c} tint L*={lt:.0f} 出窗")
+            self.assertLessEqual(le, 40, f"{c} edge L*={le:.0f} 过亮")
+            h0 = self.pf.hex_to_oklch(c)[2]
+            h1 = self.pf.hex_to_oklch(t)[2]
+            self.assertLess(abs(h0 - h1) % 360 if abs(h0 - h1) < 180 else 360 - abs(h0 - h1), 8.0,
+                            f"{c} tint 色相漂移 >8°")
+            self.assertEqual(self.pf.tint_fill(c), t, "tint 非确定")
+            self.assertEqual(self.pf.edge_tone(c), e, "edge 非确定")
+
+    def test_area_face_theme_keyed(self):
+        th = self.gf.THEMES["atelier"]
+        c = "#2b5074"
+        self.assertNotEqual(self.pf.area_face(c, th), c, "atelier 面积须提亮")
+        self.assertEqual(self.pf.area_face(c, self.gf.THEMES["atlas"]), c,
+                         "atlas（无 area_fill 键）面积原色")
+        self.assertEqual(self.pf.area_face(c, None), c)
+
+    def test_apply_theme_craft_keyed(self):
+        import matplotlib as _M
+        _keys = ("text.color", "axes.labelcolor", "xtick.color", "ytick.color",
+                 "xtick.labelcolor", "ytick.labelcolor", "axes.edgecolor",
+                 "axes.linewidth", "grid.color", "grid.linewidth")
+        before = {k: _M.rcParams[k] for k in _keys}
+        self.assertFalse(self.ash.apply_theme_craft(self.gf.THEMES["atlas"]),
+                         "atlas 无 craft 键→零行为")
+        th = self.gf.THEMES["atelier"]
+        self.assertTrue(self.ash.apply_theme_craft(th))
+        self.assertEqual(_M.rcParams["text.color"], th["ink"])
+        self.assertEqual(_M.rcParams["axes.edgecolor"], th["hairline"])
+        self.assertEqual(_M.rcParams["grid.linewidth"], 0.6)
+        _M.rcParams.update(before)  # 全键还原（Judge W：2/6 还原会污染后续类）
+
+    def test_apply_area_tint_pass(self):
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        from matplotlib.patches import Rectangle
+        th = self.gf.THEMES["atelier"]
+        c0, c1 = th["colors"][0], th["colors"][1]
+        fig, ax = plt.subplots()
+        ax.bar([0, 1], [2, 3], color=[c0, c1], label="氮肥 N")
+        ax.add_patch(Rectangle((2, 0), 0.5, 1, facecolor="#123456"))  # 非系列色→不误伤
+        ax.fill_between([0, 1], [0.2, 0.3], alpha=0.35)  # alpha 填充→跳过
+        lg = ax.legend()
+        changed = self.ash.apply_area_tint(fig, th, disclose=False)
+        self.assertIn(c0.lower(), changed)
+        self.assertIn(c1.lower(), changed)
+        bar = ax.patches[0]
+        self.assertEqual(bar.get_facecolor()[:3],
+                         tuple(int(th["colors"][0][i:i+2], 16) / 255 for i in (1, 3, 5)) if False else
+                         __import__("matplotlib.colors", fromlist=["to_hex"]).to_rgb(self.pf.tint_fill(c0)),
+                         "系列柱面须变 tint 浅档")
+        self.assertGreater(bar.get_linewidth() or 0, 0.8, "tint 后须带深描边")
+        self.assertEqual(__import__("matplotlib.colors", fromlist=["to_hex"]).to_hex(bar.get_edgecolor()).lower(),
+                         self.pf.edge_tone(c0).lower())
+        self.assertEqual(__import__("matplotlib.colors", fromlist=["to_hex"]).to_hex(
+            ax.patches[2].get_facecolor()).lower(), "#123456", "非系列色不得误伤")
+        # 图例手柄同源
+        self.assertEqual(__import__("matplotlib.colors", fromlist=["to_hex"]).to_rgb(
+            lg.legend_handles[0].get_facecolor()),
+            __import__("matplotlib.colors", fromlist=["to_hex"]).to_rgb(self.pf.tint_fill(c0)),
+            "图例手柄须与数据同源")
+        # 旧主题 no-op
+        fig2, ax2 = plt.subplots()
+        ax2.bar([0], [1], color="#2c6194")
+        self.assertEqual(self.ash.apply_area_tint(fig2, self.gf.THEMES["atlas"], disclose=False), {})
+        self.assertEqual(__import__("matplotlib.colors", fromlist=["to_hex"]).to_hex(
+            ax2.patches[0].get_facecolor()).lower(), "#2c6194")
+        plt.close("all")
+
+    def test_atelier_grid_and_spine_keys(self):
+        th = self.gf.THEMES["atelier"]
+        self.assertEqual(th["grid_linestyle"], "-")
+        self.assertEqual(th["spines"], ["top", "right"])
+        self.assertEqual(th["area_fill"], "tint")
+        self.assertNotIn("area_fill", self.gf.THEMES["atlas"], "旧主题不得携带 tint 键")
+        self.assertNotIn("ink", self.gf.THEMES["atlas"])
+        self.assertEqual(self.gf.THEME_ORDER[0], "atelier")
+
+    def test_terminal_check_wired_in_main(self):
+        """v8.6.0 修复回归锁（Judge W 面 A）：dotplot 终检必须以独立语句接线
+        （曾被行尾注释吞并成死调用——AB2-B1 同型三犯防线）+ 经 main() 的
+        窄版式互压真拦停（exit≠0）。"""
+        import re as _re
+        src = io.open(os.path.join(SCRIPT_DIR, "gen_figure.py"),
+                      encoding="utf-8").read()
+        self.assertTrue(
+            _re.search(r"(?m)^\s*dotplot_rowgroups_terminal_check\(fig\)\s*(#.*)?$", src),
+            "终检必须独立语句（不得并入行尾注释）")
+        td = tempfile.mkdtemp(prefix="af860a_")
+        data = {"rows": ["R1", "R2", "R3", "R4"],
+                "cols": ["丙氨酸氨基转移酶活力测定", "天门冬氨酸氨基转移酶测定",
+                         "碱性磷酸酶同工酶电泳", "γ-谷氨酰转移酶活性",
+                         "乳酸脱氢酶同工酶谱", "胆碱酯酶活性动态"],
+                "size": [[0.5] * 6, [0.6] * 6, [0.55] * 6, [0.45] * 6],
+                "row_groups": [{"label": "肝功能", "rows": ["R1", "R2", "R3", "R4"]}]}
+        dp = os.path.join(td, "d.json")
+        with io.open(dp, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        r = subprocess.run([sys.executable, "-B", GEN, "-t", "dotplot", "-d", dp,
+                            "-o", os.path.join(td, "o.png"), "--theme", "atlas",
+                            "--xtick-rotate", "0", "--width", "3.2"],
+                           capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+        self.assertNotEqual(r.returncode, 0,
+                            "窄版式互压必须被终检拦停（接线已还原；Judge W 面 A 复现路径）")
+
+    def test_direct_label_tri_state(self):
+        """v8.6.0 修复回归锁（Judge W 残留 1）：--direct-label/--no-direct-label 三态——
+        未设=None（atelier 默认路径自动开）、显式关=False（默认路径不得吞掉）。"""
+        import argparse as _ap
+        src = io.open(os.path.join(SCRIPT_DIR, "gen_figure.py"),
+                      encoding="utf-8").read()
+        import re as _re
+        m = _re.search(r'def build_parser\(\):', src) or _re.search(r'add_argument\("--direct-label"', src)
+        self.assertIsNotNone(m, "找不到 direct-label 参数定义")
+        td = tempfile.mkdtemp(prefix="af860b_")
+        data = {"labels": ["0", "2.5", "5"], "series": {"Response %": [3, 33, 58]}}
+        dp = os.path.join(td, "d.json")
+        with io.open(dp, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        # 三态解析锁：未设=None / 显式开=True / 显式关=False
+        sys.path.insert(0, SCRIPT_DIR)
+        import gen_figure as _gf
+        _p = _gf.build_parser() if hasattr(_gf, "build_parser") else None
+        if _p is None:  # 解析器非独立函数：走 CLI 冒烟口径（渲染双形态 rc=0）
+            for extra in (["--direct-label"], ["--no-direct-label"]):
+                r = subprocess.run([sys.executable, "-B", GEN, "-t", "line", "-d", dp,
+                                    "-o", os.path.join(td, "s.png"), "--dpi", "60"] + extra,
+                                   capture_output=True, text=True, timeout=240, cwd=SCRIPT_DIR)
+                self.assertEqual(r.returncode, 0, (r.stderr or "")[-300:])
+        else:
+            for extra, want in (([], None), (["--direct-label"], True), (["--no-direct-label"], False)):
+                a = _p.parse_args(["-t", "line", "-d", dp, "-o", "x.png"] + extra)
+                self.assertEqual(a.direct_label, want, f"三态语义破坏: {extra}")
+        # 源码锁：atelier 默认门必须判 is None（三态），不得用 not 吞掉显式关闭
+        self.assertIn("args.direct_label is None:", src,
+                      "atelier 直接标注门必须三态判（is None）")
 
 
 if __name__ == "__main__":

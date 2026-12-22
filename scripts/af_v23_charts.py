@@ -737,15 +737,19 @@ def gen_pca(data, ax, theme, cjk_fp, **kwargs):
         ax.add_patch(_mpatches.FancyArrowPatch(
             (0, 0), (lx, ly), arrowstyle="->", mutation_scale=16,
             color=_ac, lw=1.3, zorder=5, shrinkA=0, shrinkB=0))
-        # 近共线向量（PL/PW 类）标签沿箭头方向逐个错位，锚定箭头端点
-        _off = 0.014 + 0.020 * _li
+        # 近共线向量（PL/PW 类）标签沿箭头方向逐个错位，锚定箭头端点；
+        # v8.6.0：ha/va 按方向翻转（左向/下向箭头标签向外伸，不再折回箭身上方
+        # 被箭尖刺字——Judge V 8.6.0 实锤「萼宽」）+ 净空加算箭头体（mutation 16）
+        _off = 0.020 + 0.020 * _li
         _norm = _m.hypot(lx, ly) or 1.0
+        _tx = lx + lx / _norm * _sx * _off + (_sx * 0.008 if lx >= 0 else -_sx * 0.008)
+        _ty = ly + ly / _norm * _sy * _off + (_sy * 0.008 if ly >= 0 else -_sy * 0.008)
         label_texts.append(ax.text(
-            lx + lx / _norm * _sx * _off, ly + ly / _norm * _sy * _off,
+            _tx, _ty,
             feature_names[idx],
             fontsize=max(6, theme["font_size"] - 2), color=_ac,
             fontproperties=_fp(cjk_fp, feature_names[idx]), zorder=7,
-            ha="left", va="bottom"))
+            ha="left" if lx >= 0 else "right", va="bottom" if ly >= 0 else "top"))
         _anchors.append((lx, ly))
     ax.axhline(0, color="#CCCCCC", lw=0.8, zorder=1)
     ax.axvline(0, color="#CCCCCC", lw=0.8, zorder=1)

@@ -15,6 +15,16 @@
 
 
 
+
+## 8.5.3 — 2026-12-16
+
+**dotplot 列分组带 `col_groups`**：
+
+- **数据键 `col_groups`**：`[{"label": "NPC-OPC-like", "cols": ["C1", "C2"], "color": "#e7edbd"(可选)}]`——每组列画全高浅底色带（axvspan，zorder 0）+ 顶部居中组标签（加头空间 ylim 上沿 -0.98）；默认底色 = 主题首色向白混合 80%，可给自定义 color。
+- **校验**：必须为列表；每组 cols 非空、列名须在 cols 中、组内不重复、列必须连续、组间不重叠（任一违规 fatal 中文报错）。
+- **联动**：`CHART_NOTES` dotplot 补 col_groups；`_KNOWN_DATA_FIELDS` 加 `col_groups`；chart-types/cheatsheet 同步。
+- 测试：`TestV80503DotplotGroups` 4 项（校验 5 种坏输入/gen 带+标签断言/CLI 有组与无组输出不同且 explain 含 col_groups/镜像 changelog 与 trunk 逐字节一致锁）；**809 测试**。
+
 ## 8.5.2 — 2026-12-16
 
 **MCP 案例面升级**：

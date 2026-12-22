@@ -292,11 +292,49 @@ def ramp_probe(colors, min_step_l=8.0):
     return probs
 
 
+# ── 剂量架构（v8.6.0：面积标记=同色相浅填充+深描边，线条/散点保持本色） ────
+# 来源：aesthete-agent data-viz 法则（大面积低剂量、accent 稀缺）+ 顶刊语料
+# 「低饱和填充+深色细描边」。T3 mock（artifacts_856）五镜验证通过后固化为引擎。
+def tint_fill(hex, l_target=0.76, c_factor=0.80):
+    """面积标记填充色：同色相把 L 提到 l_target 附近（已亮过目标则原样），C 微降。
+    只对「大面积填充」使用——线条/散点保持系列本色，AF93 压暗不受影响（面积豁免）。"""
+    L, C, H = hex_to_oklch(hex)
+    if L >= l_target:
+        return hex
+    L2 = min(l_target, L + (l_target - L) * 0.85)
+    return oklch_to_hex(L2, C * c_factor, H)
+
+
+def edge_tone(hex, l_floor=0.30, c_boost=1.12):
+    """同色相深描边：L 压向 l_floor（按比例），C 微提——与 tint_fill 成对使用。"""
+    L, C, H = hex_to_oklch(hex)
+    L2 = max(l_floor, L * 0.58)
+    return oklch_to_hex(L2, min(0.14, C * c_boost + 0.008), H)
+
+
+def area_face(hex, theme=None):
+    """面积标记的填充色决策：theme 开了 area_fill='tint' 就给浅填充，否则原色。"""
+    if theme and theme.get("area_fill") == "tint":
+        return tint_fill(hex)
+    return hex
+
+
+def area_edge(hex, theme=None):
+    """面积标记的描边色决策：theme 开了 area_fill='tint' 给同色相深描边，否则原色。"""
+    if theme and theme.get("area_fill") == "tint":
+        return edge_tone(hex)
+    return hex
+
+
 # ── AF 调色板注册表（v8.3.5 起；所有默认色板在此单一来源） ────────────
 # 分类色板：OKLCH 亮度阶梯构造（灰度可分）+ 色相分离（duplicate 红绿对规避）
 PALETTES = {
     "atlas": ["#2c6194", "#c05b6e", "#005956", "#cea856",
               "#4d2456", "#99cedf", "#8a8a8a", "#0b1017"],
+    # v8.6.0 Atelier 暖编辑部板：保 atlas L/C 几何（过闸 dp ΔE10 零问题）+ 暖色相性格；
+    # 面积标记由 area_fill=tint 出浅档（见 tint_fill/edge_tone）
+    "atelier": ["#2b5074", "#99624c", "#266b64", "#b9a272",
+                "#3f2007", "#90c0d0", "#8e8881", "#060301"],
 }
 
 # 色带锚点 {位置: (OKLCH L, C, h)}；L 单调是硬约束（ramp_probe 锁）
@@ -386,7 +424,7 @@ def semantic_colors(names, base="atlas", roles=None, auto=False, role_hex=None, 
 def apply_semantic_theme(theme, data, theme_key=None, has_palette=False, auto=False):
     """按数据 roles（或 --semantic on 自动识别）替换 theme['colors']。
 
-    仅 atlas 默认主题且未显式 --palette 时生效；返回 (theme, used, ignored)。
+    仅默认主题（atlas/atelier）且未显式 --palette 时生效；返回 (theme, used, ignored)。
     used=命中角色数；ignored=声明了 roles 但主题不是 atlas 时为 True（调用方提示）。"""
     t = dict(theme)
     key = theme_key or t.get("theme_key")
@@ -396,9 +434,9 @@ def apply_semantic_theme(theme, data, theme_key=None, has_palette=False, auto=Fa
     if not roles and not auto:
         return t, 0, False
     _ro = t.get("role_overrides") if isinstance(t, dict) else None
-    if key != "atlas" or has_palette:  # 显式 --palette 优先（文件 roles 也整体让位，v8.4.3 修复）
+    if key not in ("atlas", "atelier") or has_palette:  # v8.6.0 atelier 同权；显式 --palette 优先（文件 roles 也整体让位，v8.4.3 修复）
         if roles or auto:
-            print("[ignored] 语义角色层（roles/--semantic）仅在默认 atlas 主题"
+            print("[ignored] 语义角色层（roles/--semantic）仅在默认主题（atlas/atelier）"
                   "且未显式 --palette 时生效", file=sys.stderr)
         return t, 0, bool(roles)
     ser = data.get("series") or data.get("datasets") or {}
@@ -409,6 +447,7 @@ def apply_semantic_theme(theme, data, theme_key=None, has_palette=False, auto=Fa
     if hit:
         t["colors"] = semantic_colors(names, "atlas", roles=roles, auto=auto,
                                       role_hex=_ro, fallback=t.get("colors"))
+        t["_semantic_applied"] = True  # v8.6.0：语义「一色一义」契约——面积 tint 不得稀释
         print(f"[semantic] 已按语义角色取色 {len(hit)} 个系列"
               "（对照=灰/处理=主色/疾病=玫瑰/获益=深青）", file=sys.stderr)
     return t, len(hit), False
@@ -583,9 +622,11 @@ def family_colors(chart_type, n, base="atlas"):
 
 
 def apply_family_theme(theme, chart_type, data, theme_key=None, has_palette=False):
-    """按图型族替换 theme['colors']（仅 atlas 默认主题、且未显式 --palette 时）。"""
+    """按图型族替换 theme['colors']（仅默认主题 atlas/atelier、且未显式 --palette 时；
+    v8.6.0：base 跟随主题色板——atelier 单序列取 atelier 主色而非 atlas 钢蓝）。"""
     t = dict(theme)
     key = theme_key or t.get("theme_key")
-    if key == "atlas" and not has_palette:
-        t["colors"] = family_colors(chart_type, series_count(chart_type, data))
+    if key in ("atlas", "atelier") and not has_palette:
+        base = key if key in PALETTES else "atlas"
+        t["colors"] = family_colors(chart_type, series_count(chart_type, data), base=base)
     return t
