@@ -1183,6 +1183,33 @@ def apply_theme_craft(theme):
     return True
 
 
+def apply_protagonist_arg(args, theme):
+    """v8.7.0 主角系统 CLI 解析：返回传给绘图层的 protagonist 值或 None。
+
+    规则：显式 --protagonist 名称/索引直传；"auto" 直传；未设时仅 atelier 默认
+    主题下的多系列主角图型（line/grouped_bar/scatter）auto 开（剂量语域）；
+    显式色彩意图（--palette/--palette-family/alternate/_semantic_applied）与非
+    默认主题一律忽略并 stderr 披露。"""
+    protag = getattr(args, "protagonist", None)
+    blocked = (getattr(args, "palette", None)
+               or getattr(args, "palette_file", None)  # v8.7.1 前哨：品牌逐图配色=显式意图（TestV80403 实锤）
+               or getattr(args, "palette_family", None) is not None
+               or getattr(args, "alternate", False)
+               or (theme or {}).get("_semantic_applied")
+               or (theme or {}).get("theme_key") not in ("atlas", "atelier"))
+    if protag is not None and blocked:
+        print("[ignored] --protagonist 与显式色彩意图/非默认主题互斥", file=sys.stderr)
+        return None
+    # v8.7.1 前哨：auto 默认分支同样受 blocked 管辖（TestV80403 实锤——palette-file
+    # 品牌逐图配色曾被 atelier 自动主角 mute 掉第二系列色）
+    if (protag is None and not blocked
+            and (theme or {}).get("theme_key") == "atelier"
+            and getattr(args, "style", None) is None
+            and getattr(args, "type", None) in ("line", "grouped_bar", "scatter")):
+        return "auto"
+    return protag
+
+
 def apply_area_tint(fig, theme, disclose=True, skip=False):
     """v8.6.0 剂量架构保存前 pass（theme['area_fill']=='tint' 且 skip=False 才生效）：
     把「面积标记」（Rectangle/Polygon/Wedge 且面色恰=主题系列色）改写为 tint_fill
@@ -1199,6 +1226,9 @@ def apply_area_tint(fig, theme, disclose=True, skip=False):
     from matplotlib.patches import Rectangle as _Rect, Wedge as _Wedge
     import af_palette as _P
     series = {c.lower() for c in (theme.get("colors") or [])}
+    _ex = theme.get("_protag_exempt")  # v8.7.0：主角色不 tint（主角=最深，衬托才浅）
+    exempt = {(_ex if isinstance(_ex, str) else _ex).lower()} if _ex else set()
+    series -= exempt
     changed = {}
 
     def _tint_one(p):

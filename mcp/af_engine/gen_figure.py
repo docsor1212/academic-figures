@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v8.6.0: Publication-quality academic figure generator.
+academic-figures v8.7.0: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -51,7 +51,7 @@ except ImportError:  # v2.3 新图型/统计模块不在同目录时降级
 import af_palette as afpal
 from af_shared import (has_cjk, HATCH_PATTERNS, _STYLE_NO_GRID, _SKETCH_MODE,
                         _ensure_ylabel_clear, CHART_NOTES, DEMO_DATA, list_flags_query, parse_inline_data, hero_panel_mode,
-                        add_sig_bracket_arg, add_sig_auto_arg, add_to_mermaid_arg, load_cjk_font, ensure_figure_fit, advise_colorblind, dotplot_rowgroups_terminal_check, parse_palette, apply_theme_craft, apply_area_tint, apply_stroke_contrast, apply_font_choice, type_scale, apply_xtick_rotation, audit_accessibility, apply_palette_spec)
+                        add_sig_bracket_arg, add_sig_auto_arg, add_to_mermaid_arg, load_cjk_font, ensure_figure_fit, advise_colorblind, dotplot_rowgroups_terminal_check, parse_palette, apply_theme_craft, apply_area_tint, apply_stroke_contrast, apply_protagonist_arg, apply_font_choice, type_scale, apply_xtick_rotation, audit_accessibility, apply_palette_spec)
 from af_draw import (GENERATORS, apply_base_style, _darken_color, _sig_stars, suggest_arena_note,
                      pairwise_vs_first, draw_bootstrap_brackets, annotate_bootstrap_stats, draw_stat_brackets,
                      annotate_auto_stats, annotate_multi_stats, gen_bar,
@@ -74,8 +74,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 # ── Style presets ──────────────────────────────────────────────────────
 THEMES = {
     "atlas": {"figsize": (10, 6), "dpi": 600, "font_size": 11, "colors": afpal.PALETTES["atlas"], "grid_alpha": 0.10, "spines": ["top", "right"], "colorblind_safe": True},
-    # v8.6.0 Atelier：aesthete 语域移植；craft/tint 键只在己主题生效，其余主题零行为变化
-    "atelier": {"figsize": (10, 6), "dpi": 600, "font_size": 11, "colors": afpal.PALETTES["atelier"], "grid_alpha": 0.55, "spines": ["top", "right"], "colorblind_safe": True, "ink": "#26221c", "ink_muted": "#6e675e", "hairline": "#d9d2c6", "grid_color": "#d9d2c6", "grid_linestyle": "-", "area_fill": "tint"},
+    "atelier": {"figsize": (10, 6), "dpi": 600, "font_size": 11, "colors": afpal.PALETTES["atelier"], "grid_alpha": 0.55, "spines": ["top", "right"], "colorblind_safe": True, "ink": "#26221c", "ink_muted": "#6e675e", "hairline": "#d9d2c6", "grid_color": "#d9d2c6", "grid_linestyle": "-", "area_fill": "tint"},  # v8.6.0 aesthete 语域移植
     # v7.9.0 AF29：默认 glm-brand（品牌标识）。NOT colorblind-safe（字典如实标注；
     # 色盲安全场景用 okabe-ito，3+ 系列 stderr 提示）。语义色见各主题注释。
     # The old matplotlib-default palette is preserved as "classic".
@@ -2720,6 +2719,8 @@ def main():
                         help="线图直接标注系列名于线末端（替代图例框，Nature 风格；v3.4）")
     parser.add_argument("--no-direct-label", dest="direct_label", action="store_const", const=False, default=None,
                         help="关闭直接标注（glm-brand/nature-clean 主题下 line 默认开启）")
+    parser.add_argument("--protagonist", nargs="?", const="auto", default=None, metavar="系列名|auto|off", help="剂量主角系统（v8.7.0）：主角保本色+线宽 1.5×，其余 mute 衬托；auto=值和最大系列")
+    parser.add_argument("--consistent-colors", action="store_true", help="跨图主色一致性（v8.7.0）：同系列名→同色（sha1 稳定映射），多面板/批量语义锁定")
     parser.add_argument("--legend-loc", default=None, metavar="LOC",
                         help="图例位置：best/upper right/upper left/lower left/lower "
                              "right/right/center left/center right/center 等九宫格")
@@ -3225,7 +3226,7 @@ def main():
     apply_theme_craft(theme); fig, ax, risk_axes = _make_fig()
     gen_func = GENERATORS[args.type]
     kwargs = {
-        "show_values": args.show_values, "arena": args.arena,
+        "show_values": args.show_values, "arena": args.arena, "protagonist": apply_protagonist_arg(args, theme), "consistent_colors": getattr(args, "consistent_colors", False),
         "arena_default": args.arena is None and args.type == "bar" and not args.horizontal and theme_key not in ("atlas", "atelier") and not getattr(args, "pub_ready_applied", False),
         "trend": args.trend and not args.no_trend,
         "peak_label": getattr(args, "peak_label", False),
@@ -3401,7 +3402,6 @@ def main():
     apply_xtick_rotation(fig, getattr(args, "xtick_rotate", "auto")); fix_tick_overlaps(fig)  # Mechanism-level anti-overlap
     apply_area_tint(fig, theme, skip=bool(getattr(args, "palette", None) or getattr(args, "palette_family", None) is not None or getattr(args, "alternate", False) or theme.get("_semantic_applied") or getattr(args, "arena", None) not in (None, "off"))); apply_stroke_contrast(fig); audit_accessibility(fig, theme, args)  # v8.6.0 面积剂量（显式色彩意图跳过）+ AF93 + a11y
     dotplot_rowgroups_terminal_check(fig)  # B-1 终检（v8.6.0 修复：曾被行尾注释吞并成死调用——Judge W 8.6.0 面 A）；裁切守卫只在 fit 后（AA4-B2）
-
     # Determine output format(s) and DPI（v2.6 C1：--multi-format 一次多格式）
     out_ext = os.path.splitext(args.out)[1].lower()
     fmt_map = {'.png': 'png', '.svg': 'svg', '.pdf': 'pdf', '.tiff': 'tiff', '.tif': 'tiff', '.eps': 'eps'}
