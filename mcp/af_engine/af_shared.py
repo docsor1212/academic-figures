@@ -1181,6 +1181,10 @@ def apply_theme_craft(theme):
         "grid.color": (theme or {}).get("grid_color", "#d9d2c6"),
         "grid.linewidth": 0.6,
     })
+    if (theme or {}).get("facecolor"):
+        _M.rcParams["figure.facecolor"] = (theme or {}).get("facecolor")
+        _M.rcParams["axes.facecolor"] = (theme or {}).get("facecolor")
+        _M.rcParams["savefig.facecolor"] = (theme or {}).get("facecolor")
     return True
 
 

@@ -9,7 +9,7 @@ description: >-
   PRISMA 2020 flow, funnel, Galbraith radial,
   Bland-Altman, PCA, venn 2-4 sets, upset (5+ sets), oncology waterfall
   (RECIST), raincloud, swimmer,
-  clustered heatmap, dual-axis), 12 themes (Atelier default; colorblind-safe
+  clustered heatmap, dual-axis), 16 themes (Atelier default; colorblind-safe
   Okabe-Ito, NEJM/Lancet/Science), 9 journal presets, YAML
   pipeline, TIFF/PNG/PDF, Python API, --wizard,
   render watchdog, overlap gate, 600dpi. 100% local, data stays on machine. Use for — paper/submission figures, data files to
@@ -35,7 +35,7 @@ ZCode skill auto-discovery reads ONLY the frontmatter whitelist keys
 (name / description / when_to_use / license / metadata); a description over
 1024 chars is silently dropped (root cause of the v2.x discovery failure).
 Keys moved out of frontmatter (info preserved):
-  version: 8.9.0
+  version: 9.0.0
   date: 2026-12-27
   author: docsor1212
   metadata: {clawdbot: {emoji: "📊", category: visualization}}
@@ -205,7 +205,7 @@ data JSON. Deep dive: `references/advanced.md`.
 
 ## Scenario Templates (v2.6; covering 46 chart types incl. nomogram/rcs/subgroup/galbraith/cif/labbe/lollipop)
 
-`templates/` ships 124 end-to-end templates (scenario + per-type quick templates), each with a ready-to-run `_command` + caption note. Full index: `templates/README.md`.
+`templates/` ships 126 end-to-end templates (scenario + per-type quick templates), each with a ready-to-run `_command` + caption note. Full index: `templates/README.md`.
 
 ## Data Validation & Exit Codes (v2.0 / v2.8 grading)
 

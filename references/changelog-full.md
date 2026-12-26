@@ -16,6 +16,16 @@
 
 
 
+## 8.7.0 — 2026-12-22
+
+**剂量与主角系统（aesthete data-viz 法则一落地）**：
+
+- **`--protagonist`**：多系列图指定主角（名称/索引/`auto`=值和最大系列）——主角系列保本色深饱和+线宽 1.5×，其余系列 `mute_series` 降饱和衬托（OKLCH C 折半+L 拉向 0.72）；atelier 默认主题下 line/grouped_bar/scatter 自动开（`auto`），显式名称/`off` 可覆盖。
+- **主角不 tint 豁免**：面积 tint 与主角系统协同——主角系列面色保持本色（全版最深），衬托柱走 tint 浅档或 mute 灰调，杜绝「主角反被提亮」的层级反转（像素回归锁）。
+- **`--consistent-colors`**：同系列名→同色（sha1 稳定映射+线性探测解碰撞），跨面板/批量渲染语义锁定；与主角系统可叠加。
+- **跳过语义**：显式 `--palette`/`--palette-family`/`--alternate`/语义角色/非默认主题下 protagonist 自动忽略并 stderr 披露（显式色彩意图优先）。
+- 测试：`TestV80600AtelierCraft` 扩 3 项（主角助手三态/渲染层级像素锁：主角柱 #266b64 保本色 >5000px、衬托 mute >3000px/守卫四连：碰撞解+9 系列不崩+无效名信号+palette-file 双色共存）；**833 测试**。
+
 ## 8.6.0 — 2026-12-22
 
 **Atelier 暖纸编辑部默认主题（aesthete-agent 语域移植）**：
