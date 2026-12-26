@@ -16,6 +16,15 @@
 
 
 
+## 8.5.5 — 2026-12-22
+
+**发布包瘦身（ClawHub 通道修复）**：
+
+- **CH 包瘦身**：ClawHub 发布包去掉随包回归测试套件（`tests/`，含 fixtures/压力脚本）与完整变更日志存档（`references/changelog-full.md`）——ClawHub 平台安全扫描器对本包长期约 55 分钟超时（`checks_failed/scanner_incomplete`，平台不自动重试），大体积测试夹具是主要成因；瘦身包 zip 体积 2.7MB→0.8MB 级。
+- **SH/GitHub 包不变**：SkillHub 包与 GitHub 仓库仍携带完整 `tests/`（821 项可复现回归）与完整变更日志；打包管线新增 claw 瘦身对账闸（瘦身未生效即拦停）与 claw 包冒烟（主题表+真实渲染）。
+- **文档指针**：SKILL/README 的回归套件指引改指仓库（ClawHub 包内不再自带 `tests/`）。
+- 引擎零改动：模板 124、图型 45、主题 11、测试 821 均与 v8.5.4 一致。
+
 ## 8.5.4 — 2026-12-20
 
 **dotplot 行分组带 `row_groups`**：
