@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v9.0.0: Publication-quality academic figure generator.
+academic-figures v9.1.0: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -51,7 +51,7 @@ except ImportError:  # v2.3 新图型/统计模块不在同目录时降级
 import af_palette as afpal
 from af_shared import (has_cjk, HATCH_PATTERNS, _STYLE_NO_GRID, _SKETCH_MODE,
                         _ensure_ylabel_clear, CHART_NOTES, DEMO_DATA, list_flags_query, parse_inline_data, hero_panel_mode,
-                        add_sig_bracket_arg, add_sig_auto_arg, add_to_mermaid_arg, load_cjk_font, ensure_figure_fit, advise_colorblind, dotplot_rowgroups_terminal_check, parse_palette, apply_theme_craft, apply_area_tint, apply_stroke_contrast, apply_protagonist_arg, apply_font_choice, type_scale, apply_xtick_rotation, audit_accessibility, apply_palette_spec)
+                        add_sig_bracket_arg, add_sig_auto_arg, add_to_mermaid_arg, load_cjk_font, ensure_figure_fit, advise_colorblind, dotplot_rowgroups_terminal_check, parse_palette, apply_theme_craft, apply_area_tint, apply_stroke_contrast, apply_protagonist_arg, apply_font_choice, type_scale, apply_xtick_rotation, audit_accessibility, apply_palette_spec, legend_place)
 from af_draw import (GENERATORS, apply_base_style, _darken_color, _sig_stars, suggest_arena_note,
                      pairwise_vs_first, draw_bootstrap_brackets, annotate_bootstrap_stats, draw_stat_brackets,
                      annotate_auto_stats, annotate_multi_stats, gen_bar,
@@ -3352,8 +3352,7 @@ def main():
         # 主流程无参 ax.legend() 会用主轴 handles 重建→右轴系列（如 CRP）从图例消失。
         if not _dl and args.type != "dual_axis" and not args.no_legend \
                 and args.legend and ax.get_legend_handles_labels()[1]:
-            ax.legend(fontsize=type_scale(theme["font_size"])["legend"], loc='best', framealpha=0.9,
-                      prop=cjk_fp if cjk_fp else None)
+            legend_place(ax, theme, args.type, cjk_fp)  # v9.1.0：atelier stacked 外置（实测宽让边距）；他型 loc=best 原行为
         if args.type in ("bar", "grouped_bar", "hbar", "horizontal_bar", "line", "stacked_bar"):
             n_series = len(data.get("series", data.get("datasets", {})))
         elif args.type == "scatter":
@@ -3402,7 +3401,7 @@ def main():
 
     if not is_self_managed:
         if theme.get("poster_margins"): fig.subplots_adjust(**theme["poster_margins"])
-        else: plt.tight_layout()
+        elif not getattr(fig, "_af_legend_outside", False): plt.tight_layout()  # v9.1.0：外置图例已按实测宽让边距，重排会压回轴内
         if getattr(args, "source", None): fig.subplots_adjust(bottom=0.18)  # v7.6.1 来源注与两行 x 标签防挤压
 
     apply_xtick_rotation(fig, getattr(args, "xtick_rotate", "auto")); fix_tick_overlaps(fig)  # Mechanism-level anti-overlap

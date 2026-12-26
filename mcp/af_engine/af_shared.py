@@ -1161,6 +1161,44 @@ def apply_stroke_contrast(fig, min_ratio=3.0, max_l=55.0, disclose=True):
     return changed
 
 
+def measure_text_width(ax, text, fontsize):
+    """v9.1.0 排版工艺：matplotlib renderer 实测文字宽度（替代硬编码系数）。
+    返回宽度（数据坐标）。用于标签列宽/注释框尺寸的精确计算。"""
+    if getattr(ax.figure.canvas, "_renderer", None) is None:
+        ax.figure.canvas.draw()  # 未渲染过的 canvas 实测宽不稳定（实测差 2×）——先按真实状态建 renderer
+    t = ax.text(0, 0, text, fontsize=fontsize)  # 挂真实 figure（裸 Text 无 figure 引用，get_window_extent 取 dpi 即崩）
+    try:
+        bbox = t.get_window_extent(renderer=ax.figure.canvas.get_renderer())
+    finally:
+        t.remove()
+    inv = ax.transData.inverted()
+    x0, _ = inv.transform((bbox.x0, bbox.y0))
+    x1, _ = inv.transform((bbox.x1, bbox.y1))
+    return abs(x1 - x0)
+
+
+def legend_place(ax, theme, chart_type, cjk_fp=None):
+    """v9.1.0 排版工艺：主流程图例放置。atelier+stacked_bar → 右上外置：
+    measure_text_width 实测最长图例文字（数据坐标）→ 收 subplots right 让出外置带，
+    并置 fig._af_legend_outside 令牌（保存前 tight_layout 跳过，防重排把图例压回轴内）。
+    其余图型/主题 loc='best' 原行为（Judge V 9.1.0：死变量 _leg_outside 真实现）。
+    返回 'outside' 或 'best'。"""
+    fs_l = type_scale(theme["font_size"])["legend"]
+    kw = dict(fontsize=fs_l, framealpha=0.9, prop=cjk_fp if cjk_fp else None)
+    handles, labs = ax.get_legend_handles_labels()
+    if chart_type == "stacked_bar" and theme.get("theme_key") == "atelier" and labs:
+        w_max = max((measure_text_width(ax, s, fs_l) for s in labs), default=0.0)
+        xa, xb = ax.get_xlim()
+        w_frac = w_max / max(xb - xa, 1e-9)
+        right_new = max(0.62, 0.92 - min(0.28, w_frac * 1.4 + 0.05))
+        ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1.0), **kw)
+        ax.figure.subplots_adjust(right=right_new)
+        ax.figure._af_legend_outside = True
+        return "outside"
+    ax.legend(loc='best', **kw)
+    return "best"
+
+
 def apply_theme_craft(theme):
     """v8.6.0 图面工艺注入：theme 携带 craft 键（ink/ink_muted/hairline/grid_color）
     时经 rcParams 全局生效——墨阶文字/刻度、发丝轴线、安静网格色宽。

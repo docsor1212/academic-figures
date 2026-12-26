@@ -35,7 +35,7 @@ ZCode skill auto-discovery reads ONLY the frontmatter whitelist keys
 (name / description / when_to_use / license / metadata); a description over
 1024 chars is silently dropped (root cause of the v2.x discovery failure).
 Keys moved out of frontmatter (info preserved):
-  version: 9.0.0
+  version: 9.1.0
   date: 2026-12-27
   author: docsor1212
   metadata: {clawdbot: {emoji: "📊", category: visualization}}
@@ -142,7 +142,7 @@ python3 scripts/gen_figure.py -t heatmap -d data.json -o heatmap.png --cjk \
 
 ## Chart Types
 
-46 canonical types (+3 aliases). Full type-by-type table (commands + key features) now lives in `references/chart-types.md` (progressive disclosure); quick routing: `--list-types`, decision tree below.
+46 canonical types (+3 aliases; v8.9.0 added the `dendrogram` hierarchical clustering tree). Full type-by-type table (commands + key features) now lives in `references/chart-types.md` (progressive disclosure); quick routing: `--list-types`, decision tree below.
 
 ## Chart Decision Tree (compact; full version + getting-started: references/quickstart.md)
 
@@ -273,7 +273,7 @@ High-frequency flags (full cheatsheet: `references/cheatsheet.md`):
 | `--xtick-rotate [0\|30\|45\|90\|auto]` | Fix x tick angle and lock it (v8.3.9); `auto` keeps the degradation ladder; see `references/layout-guide.md` |
 | `--font [sans\|helvetica\|arial\|serif]` | Font family (v8.3.8) with availability fallback (Arial→Liberation Sans, Helvetica→Nimbus Sans, serif→DejaVu Serif); CJK still auto-attaches; see `references/typography.md` |
 | `--protagonist [系列名\|auto\|off]` | Dosage protagonist system (v8.7.0): protagonist series keeps full color + 1.5× stroke, rest muted; auto = largest-total series; auto-on for line/grouped_bar/scatter under atelier |
-| `--consistent-colors` | Cross-figure color consistency (v8.7.0): same series name → same color (sha1 stable mapping), for multi-panel/batch semantic locking |
+| `--consistent-colors（碰撞组内按占用顺延）` | Cross-figure color consistency (v8.7.0): same series name → same color (sha1 stable mapping), for multi-panel/batch semantic locking |
 | `--semantic [on\|off]` | Semantic color roles (v8.3.7): data `roles` map (series → control/treatment/disease/benefit) applies under the default themes (`atlas`/`atelier`); `--semantic on` also auto-detects names; explicit theme/palette wins |
 | `--arena [on\|name\|off]` | Benchmark-arena style for single-series vertical bar: OFF by default under the default themes (`atlas`/`atelier`, v8.3.6/v8.6.0, clean editorial bars), still default-ON for other themes (v7.7); `--arena on` enables per-bar fill cycle with champion (max bar) in teal + golden crown + bold value; negative metrics: `--arena off`; `--arena "Name"` pins by label; leaderboard look: `--arena on --style sketch` |
 | `--order "C,A,B" \| auto` | Reorder categories (bar/box/violin/line; explicit list must cover all labels; auto = descending by value/median) |

@@ -24,7 +24,7 @@ when_to_use: >-
 ZCode 技能自动发现只读 frontmatter 白名单键（name/description/when_to_use/
 license/metadata），description 超 1024 字符被静默丢弃（v2.x 失效根因）。
 移出键（信息不丢失）：
-  version: 9.0.0
+  version: 9.1.0
   date: 2026-12-27
   author: docsor1212
   lang: zh
@@ -93,7 +93,7 @@ python3 scripts/gen_figure.py -t bar -d data.json -o fig --pub-ready
 
 ## 图表类型
 
-45 canonical 图型（+3 别名）。逐图型命令与要点详表已下沉至 `references/chart-types.md`（渐进式披露）；快速路由：`--list-types` 与下方选图决策树。
+46 canonical 图型（+3 别名，含 v8.9.0 新增 dendrogram 层次聚类树）。逐图型命令与要点详表已下沉至 `references/chart-types.md`（渐进式披露）；快速路由：`--list-types` 与下方选图决策树。
 
 ## 选图决策树（精简版；完整版+上手四步见 references/quickstart.md）
 
@@ -242,7 +242,7 @@ python3 scripts/gen_figure.py -t cluster_heatmap --data big.json --downsample 20
 | `--xtick-rotate [0\|30\|45\|90\|auto]` | 固定 x 刻度角度并锁定（v8.3.9）；`auto` 恢复自动降级；详见 `references/layout-guide.md` |
 | `--font [sans\|helvetica\|arial\|serif]` | 字体家族（v8.3.8）：按可用性回退（Arial→Liberation Sans、Helvetica→Nimbus Sans、serif→DejaVu Serif）；中文仍自动挂 CJK 字体；详见 `references/typography.md` |
 | `--protagonist [系列名\|auto\|off]` | 剂量主角系统（v8.7.0）：主角系列保本色+线宽 1.5×，其余 mute 衬托；auto=值和最大系列；atelier 下 line/grouped_bar/scatter 自动开 |
-| `--consistent-colors` | 跨图主色一致性（v8.7.0）：同系列名→同色（sha1 稳定映射），多面板/批量渲染语义锁定 |
+| `--consistent-colors（碰撞组内按占用顺延）` | 跨图主色一致性（v8.7.0）：同系列名→同色（sha1 稳定映射），多面板/批量渲染语义锁定 |
 | `--semantic [on\|off]` | 语义配色角色（v8.3.7）：数据 `roles` 映射（系列→对照/处理/疾病/获益）在默认主题（`atlas`/`atelier`）下生效；`--semantic on` 另按名称自动识别；显式主题/色板优先 |
 | `--arena [on\|名称\|off]` | 基准对比竞技场风格（bar 单系列）：默认主题（`atlas`/`atelier`）下默认关闭（v8.3.6/v8.6.0，编辑风净柱），其他主题仍默认启用（v7.7）；`--arena on` 启用每柱异质填充循环，冠军柱（=最高柱）深青绿+金色皇冠+数值加粗；负面指标（最高=最差）用 `--arena off` 关闭；`--arena "名称"` 按标签指定；榜单图用 `--arena on --style sketch` |
 | `--order "C,A,B" \| auto` | 类别顺序重排（bar/box/violin/line；显式列表须覆盖全部标签；auto=按值/中位数降序） |
@@ -326,7 +326,7 @@ matplotlib/numpy/pymupdf/scipy 四依赖并镜像回退）；自动行为（降�
 | Python 里调用 | `references/python-api.md` |
 | 版本历史 | `references/changelog.md`（版本索引+最近三版详情；完整存档 `references/changelog-full.md`） |
 
-代码布局：`scripts/gen_figure.py`（主生成器，41 图型）+ `gen_legend.py`（期刊图例）+
+代码布局：`scripts/gen_figure.py`（主生成器，46 图型）+ `gen_legend.py`（期刊图例）+
 `audit_pdf.py`（字号门禁）+ `verify_overlap_pixel.py`（重叠验证）+ `setup_env.py` +
 `journal/*.json`（9 预设：nature/nejm/lancet/jama/science/cell/cma/cn-core/ieee）；
 `templates/`（126 个，各带 `_command`+`_insight` 案例解读；索引 `references/case-gallery.md`，MCP `query_case` 可检索）、`examples/`（含
