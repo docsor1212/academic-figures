@@ -17,24 +17,24 @@
    "sha256": "e4b34ad7c2809ef657afea6da9bf56bb4dd2c72a9922776f9e0fa70f4ed850fe"
   },
   "references/case-gallery.md": {
-   "bytes": 56011,
-   "sha256": "32408b5f8fe5c076f45c9b6be71615ce65a07d714da4916ac90b70d07f0e5200"
+   "bytes": 57628,
+   "sha256": "f26d9a523ca0ff53f01431f0466b685bf4dbf5372eefe282e973e0139495f33b"
   },
   "references/changelog-full.md": {
-   "bytes": 218822,
-   "sha256": "365deeaf87a179365f71458e85f77ddabc101a7ca97d18995b5314e3ffa9f8df"
+   "bytes": 219692,
+   "sha256": "a0a3a4d7a92076457cace34721c737dd400e76e279531ba2d64fa3986531d06b"
   },
   "references/changelog.md": {
-   "bytes": 37310,
-   "sha256": "f8875e4a5e8fb5e6fd9d974a8bcd00113a43249729fca8ff77a3abf9abe008e0"
+   "bytes": 37785,
+   "sha256": "0e8b02a858da51a5e3a47dfd4c3937c1adf43ac9d250d862dd59b83963bb6b44"
   },
   "references/chart-types.md": {
-   "bytes": 16540,
-   "sha256": "2690e26c836fb22dd28c861cdb8b1ea1ecde8b3856a80e617eb9a140ba38941b"
+   "bytes": 17540,
+   "sha256": "1784cfe36265e1ca6d2c81a2de1f2a68ab58ce07337a6939422beacd7a0e071c"
   },
   "references/cheatsheet.md": {
    "bytes": 8162,
-   "sha256": "1b2509a3acb5b76e0af40a6c7a13c6a7fd2b3502b73aeec6e8f23acc0c1b1318"
+   "sha256": "d20e4de87d7145c9a18a0b96f808e0821726191c203bd355f346cd39b06fee0c"
   },
   "references/clinical-lab-trends.md": {
    "bytes": 4209,
@@ -65,8 +65,8 @@
    "sha256": "4796a22a3f61e440e1c4c517a16d6914a39c5599c316c89880101847861082b2"
   },
   "references/limits.md": {
-   "bytes": 19591,
-   "sha256": "ab90be63f9d221fc4b7ddd2800468688948f69d69b1643501fefb9490ad7f4d6"
+   "bytes": 19765,
+   "sha256": "967ee9571e5fcccf2cae416a66276d3b5a341712fd45ee2cb4a1855a0c331ff6"
   },
   "references/pitfalls.md": {
    "bytes": 22868,
@@ -82,7 +82,7 @@
   },
   "references/quickstart.md": {
    "bytes": 5300,
-   "sha256": "bea8f41957cbe3fe06b81878062d41b15f40f8e1a20445a33d0cfb2bc00f4ae8"
+   "sha256": "7dca06ad2a0dbbe9b41e88bf070b68fa5a8b3d98cc1deaf528d8532c3f1aa1c5"
   },
   "references/reverse-engineering-colors.md": {
    "bytes": 3252,
@@ -105,6 +105,6 @@
    "sha256": "5e901931348c7cb3510b3c1a1c8f112b85415a881cb7e996ed406b63251d251a"
   }
  },
- "generated_by": "af release pipeline v9.1.0",
+ "generated_by": "af release pipeline v9.2.0",
  "scope": "data/ + references/ only (v7.9.0 semantic lock)"
 }
