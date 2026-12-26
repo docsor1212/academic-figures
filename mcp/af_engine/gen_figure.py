@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v8.7.0: Publication-quality academic figure generator.
+academic-figures v8.8.0: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -104,7 +104,7 @@ THEMES = {
         "figsize": (8, 5.5),
         "dpi": 600,
         "font_size": 7,
-        "colors": ["#C0504D", "#3B6BA5", "#4E8A63", "#6E5A8E", "#D08A5A", "#4E8C8C", "#C9A227", "#8A8A8A", "#2A2A2E", "#8FB3C8"],
+        "colors": ["#a04340", "#205591", "#5f856b", "#342947", "#c29d86", "#007b7b", "#d4b04d", "#9d8851", "#12003c", "#7ecef9"],  # v8.8.0 双闸重派（灰度/CVD 全过）
         "grid_alpha": 0.2,
         "spines": ["top", "right"],
         "colorblind_safe": False,
@@ -113,7 +113,7 @@ THEMES = {
         "figsize": (9, 6),
         "dpi": 600,
         "font_size": 7,
-        "colors": ["#24557A", "#B4525A", "#55A07C", "#C08A3E", "#6B5A7E", "#4E8C8C", "#8A7B6B", "#8A8A8A", "#5B8FA8", "#A8B59A"],
+        "colors": ["#003354", "#643537", "#86b099", "#c48e41", "#654981", "#437878", "#825a2b", "#8b7c53", "#1795c3", "#a6c87c"],  # v8.8.0 双闸重派
         "grid_alpha": 0.25,
         "spines": ["top", "right"],
         "colorblind_safe": False,
@@ -123,7 +123,7 @@ THEMES = {
         "figsize": (9, 6),
         "dpi": 600,
         "font_size": 8,
-        "colors": ["#A94438", "#2E5E8F", "#C47E4E", "#6E8B6A", "#C9A227", "#7A4E6E", "#8A8A8A", "#4E8C8C"],
+        "colors": ["#69423c", "#425c78", "#c59271", "#3d7b35", "#d0ad4c", "#513048", "#aa8a28", "#008f90"],  # v8.8.0 双闸重派
         "grid_alpha": 0.25,
         "spines": ["top", "right"],
         "colorblind_safe": False,
@@ -133,7 +133,7 @@ THEMES = {
         "figsize": (8, 5.5),
         "dpi": 600,
         "font_size": 7,
-        "colors": ["#1F3A5F", "#B23A48", "#3F7F63", "#6E5A8E", "#C9A227", "#4E8C8C", "#8A8A8A", "#4E7CA8", "#8A8A4E", "#2A2A2E"],
+        "colors": ["#00285a", "#711f29", "#006e4c", "#5a4d6f", "#cebe92", "#4ea3a3", "#968761", "#497fb1", "#737100", "#010006"],  # v8.8.0 双闸重派
         "grid_alpha": 0.2,
         "spines": ["top", "right"],
         "colorblind_safe": False,
