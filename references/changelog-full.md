@@ -16,6 +16,17 @@
 
 
 
+## 8.9.0 — 2026-12-27
+
+**第 46 号图型 `dendrogram` 层次聚类树**：
+
+- **数据**：`matrix`（行=样本）→ scipy linkage 自动聚类，或 `linkage_matrix` 预计算；`method`（Ward/average/complete/single）×`metric`（euclidean 等）。
+- **方向**：`orientation` top/left/right/bottom——top 竖向叶标签 90° 旋转适合长名，left 适合基因/蛋白长标签。
+- **颜色**：`color_threshold`（比例×最大树高）以下链段按聚类分支着色（主题色系），以上链段 muted；`leaf_font_size` 控叶标签。
+- **守护**：样本 ≤500 行护栏；诊断白名单补 method/metric/orientation/color_threshold/leaf_font_size/linkage_matrix。
+- 模板 ×2（Iris 四特征 Ward 聚类 / 基因表达横向聚类），真实公开数据。
+- 测试：TestV80600 扩 dendrogram 渲染+白名单；**834 测试**。
+
 ## 8.8.0 — 2026-12-26
 
 **四刊联动主题色双闸重派**：

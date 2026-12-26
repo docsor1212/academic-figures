@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v9.1.0（当前）** | 2026-12-27 | 排版工艺 v2：measure_text_width 实测文字宽度（替代硬编码系数）；atelier stacked 图例外置；--consistent-colors 碰撞限定语补文档；836 测试 |
+| **v9.2.0（当前）** | 2026-12-27 | 图型批 2：第 47 号 `treemap` 矩形树图（squarified 布局+group/value 双着色+实测宽度自适应直标）与第 48 号 `hexbin` 六边形密度箱图（分箱计数+色条）；模板 ×4 真实公开数据，案例 126→130 |
+| v9.1.0 | 2026-12-27 | 排版工艺 v2：measure_text_width 实测文字宽度（替代硬编码系数）；atelier stacked 图例外置；--consistent-colors 碰撞限定语补文档；840 测试 |
 | v9.0.0 | 2026-12-27 | 主题系统 v3·aesthete 语域族：+4 主题（editorial 出版编辑/gallery 画廊冷调/product 产品 ledger/deep-pine 暗底 Pine），总 12→16 套；全部过灰度+CVD 双闸（灰度 6.4-6.9、CVD 10.5-14.9）；暗底 deep-pine 自带 ink/hairline/grid craft 键控；838 测试 |
 | v8.9.0 | 2026-12-27 | 第 46 号图型 `dendrogram` 层次聚类树（scipy linkage：Ward/average/complete/single × 多度量，orientation top/left/right/bottom，color_threshold 颜色分簇，预计算 linkage_matrix 入口）；TestV80600 扩 1 项 dendrogram 渲染；835 测试 |
 | v8.8.0 | 2026-12-26 | 四刊联动主题色双闸重派：nature/lancet/nejm/science 色板按身份约束差分进化重派（hue 固定+逐槽 L* 身份带±12），灰度 ΔL* 5.2-5.3、CVD 10.5-13.4 全闸零问题（旧板 0.2-1.7/最差 3.0）；测试 +3 项（四刊闸锁）；836 测试 |
@@ -125,6 +126,16 @@
 
 ## 最近版本详情 Recent Details
 
+## 9.2.0 — 2026-12-27
+
+**图型批 2（47/48 号）**：
+
+- **`treemap` 矩形树图（47 号）**：squarified 布局（Bruls 算法内实现，面积∝数值）；`items` 或 `labels`+`values[/groups]`；`color_mode=group`（主题分组着色）|`value`（单色相 OKLCH 渐变+色条）；格子内直标名称+数值+占比（`measure_text_width` 实测宽度自适应字号/小格免字 `label_min_area`）；条目 ≤200 护栏。
+- **`hexbin` 六边形密度箱图（48 号）**：x/y 点云六边形分箱计数；`gridsize`（5~120）/`mincnt`/`cmap`/`extent`/`colorbar`；≥30 点与 20 万点内存双护栏；发丝网格垫底。
+- 模板 ×4 全真实公开数据：世界人口 Top12（UN WPP 2023）/中国分省人口（2023 公报）/餐厅小费（seaborn tips 244 单）/Palmer 企鹅（342 只）。
+- 模板/案例 126→130、真实公开数据案例 66→70；`--list-types` 48 canonical。
+- 测试：TestV90200 新增 7 项（注册锁/双模板渲染/双护栏/value 模式/**value 渐变单调闸**）；**847 测试**（合并 9.1.0 后）。
+
 ## 9.1.0 — 2026-12-27
 
 **排版工艺 v2**：
@@ -143,16 +154,3 @@
 - 全部过灰度+CVD 双闸（灰度 ΔL* 6.4-6.9、CVD deutan/protan ≥10.5）。
 - deep-pine 为首个暗底主题——暗底面积浅填充/发丝轴/墨阶文字全部反转适配。
 - 测试：TestV80600 +4 项（四主题色闸+暗底键控检查）；**838 测试**。
-
-
-## 8.9.0 — 2026-12-27
-
-**第 46 号图型 `dendrogram` 层次聚类树**：
-
-- **数据**：`matrix`（行=样本）→ scipy linkage 自动聚类，或 `linkage_matrix` 预计算；`method`（Ward/average/complete/single）×`metric`（euclidean 等）。
-- **方向**：`orientation` top/left/right/bottom——top 竖向叶标签 90° 旋转适合长名，left 适合基因/蛋白长标签。
-- **颜色**：`color_threshold`（比例×最大树高）以下链段按聚类分支着色（主题色系），以上链段 muted；`leaf_font_size` 控叶标签。
-- **守护**：样本 ≤500 行护栏；诊断白名单补 method/metric/orientation/color_threshold/leaf_font_size/linkage_matrix。
-- 模板 ×2（Iris 四特征 Ward 聚类 / 基因表达横向聚类），真实公开数据。
-- 测试：TestV80600 扩 dendrogram 渲染+白名单；**834 测试**。
-
