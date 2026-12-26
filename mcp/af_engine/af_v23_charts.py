@@ -36,6 +36,94 @@ def _warn(msg):
     print(f"WARNING: {msg}", file=sys.stderr)
 
 
+# ── dendrogram 层次聚类树状图 ────────────────────────────────────────
+
+def gen_dendrogram(data, ax, theme, cjk_fp, **kwargs):
+    """层次聚类树状图：矩阵行按 linkage 聚类，树高=合并距离，叶=样本。
+
+    数据: {"matrix": [[...]], "row_labels": [...](可选), "method": "ward"(可选),
+           "metric": "euclidean"(可选), "orientation": "top"(可选),
+           "color_threshold": 0.7(可选, 相对最大树高), "leaf_font_size": 9(可选)}
+    或 {"linkage_matrix": [[i, j, dist, count], ...]}（预计算）
+    """
+    from scipy.cluster.hierarchy import linkage as _lh_linkage, dendrogram as _lh_dendro
+    Z = data.get("linkage_matrix")
+    labels = list(data.get("row_labels", data.get("labels", [])))
+    method = data.get("method", "ward")
+    metric = data.get("metric", "euclidean")
+    orient = data.get("orientation", "top")
+    ct = data.get("color_threshold", 0.7)
+    leaf_fs = data.get("leaf_font_size", max(6, theme.get("font_size", 10) - 1))
+
+    if Z is None:
+        matrix = data.get("matrix", data.get("values", None))
+        if matrix is None or not isinstance(matrix, (list, tuple)) or len(matrix) < 3:
+            raise ValueError("dendrogram: 需要 'matrix'（二维数值数组，行=样本，≥3 行）或 'linkage_matrix'")
+        X = np.asarray(matrix, dtype=float)
+        if X.ndim != 2:
+            raise ValueError("dendrogram: matrix 须为二维数组")
+        if X.shape[0] < 3:
+            raise ValueError(f"dendrogram: 样本行数 ≥3（当前 {X.shape[0]}）")
+        if X.shape[0] > 500:
+            raise ValueError(f"dendrogram: 样本行数 ≤500（当前 {X.shape[0]}）——过大请先聚类预筛或用 cluster_heatmap")
+        if np.any(~np.isfinite(X)):
+            raise ValueError("dendrogram: matrix 含 NaN/Inf——请先补全或剔除")
+        Z = _lh_linkage(X, method=method, metric=metric)
+    else:
+        Z = np.asarray(Z, dtype=float)
+        if Z.ndim != 2 or Z.shape[1] != 4:
+            raise ValueError("dendrogram: linkage_matrix 须为 N×4 数组（scipy linkage 格式）")
+
+    n_leaves = Z.shape[0] + 1
+    if labels and len(labels) != n_leaves:
+        raise ValueError(f"dendrogram: row_labels 数量 {len(labels)} ≠ 叶数 {n_leaves}")
+    if not labels:
+        labels = [f"S{i+1}" for i in range(n_leaves)]
+
+    _ink = theme.get("ink", "#000000")
+    _ac = theme["colors"][0]
+    _muted = theme.get("ink_muted", "#888888")
+
+    # scipy dendrogram 自绘到 ax（no_plot=False → 直接画线段+叶标签）
+    _lh_dendro(Z, ax=ax, labels=labels, orientation=orient,
+               color_threshold=ct * max(Z[:, 2]),
+               above_threshold_color=_muted,
+               leaf_font_size=leaf_fs, leaf_rotation=90 if orient in ("top", "bottom") else 0)
+    # 覆样式：主题色重上链段（scipy 默认彩虹色→主题色系）、线宽统一、标签颜色
+    from matplotlib.collections import LineCollection as _LC
+    _pal = [str(c).lower() for c in (theme.get("colors") or ["#2b5074"])]
+    _ci = 0
+    for coll in ax.collections:
+        if isinstance(coll, _LC):
+            _cols = coll.get_colors()
+            _new = []
+            for c in _cols:
+                _hex = "#{:02x}{:02x}{:02x}".format(*(int(round(v * 255)) for v in c[:3]))
+                if _hex == _muted.lower():
+                    _new.append(c)  # 阈值以上保持 muted
+                else:
+                    _new.append(_pal[_ci % len(_pal)])
+                    _ci += 1
+            coll.set_color(_new)
+        coll.set_linewidth(1.3)
+    ax.tick_params(axis="x" if orient in ("top", "bottom") else "y",
+                   labelsize=leaf_fs)
+    for lbl in ax.get_xticklabels() + ax.get_yticklabels():
+        lbl.set_color(_ink)
+        _p = _fp(cjk_fp, lbl.get_text())
+        if _p is not None:
+            lbl.set_fontproperties(_p)
+    ax.tick_params(length=3, width=0.8)
+
+    if orient in ("top", "bottom"):
+        _yl = "合并距离" if (cjk_fp or theme.get("ink")) else "Merge distance"
+        ax.set_ylabel(_yl)
+
+    _info = {"n_leaves": n_leaves, "method": method, "metric": metric,
+             "max_dist": round(float(Z[:, 2].max()), 4)}
+    return _info
+
+
 # ── funnel 漏斗图 ─────────────────────────────────────────────────────
 
 def gen_funnel(data, ax, theme, cjk_fp, **kwargs):
@@ -2848,6 +2936,7 @@ EXTRA_GENERATORS = {
     "cluster_heatmap": gen_cluster_heatmap,
     "lollipop": gen_lollipop,
     "beeswarm": gen_beeswarm,
+    "dendrogram": gen_dendrogram,
     "bump": gen_bump,
     "dotplot": gen_dotplot,
 }
@@ -2861,6 +2950,13 @@ EXTRA_DEMO_DATA = {
                 "color": [[1.8, 0.4, -0.3], [-0.2, 2.2, 0.9], [-0.5, 0.5, 2.5], [0.9, -0.1, -0.6]],
                 "threshold": 0.1, "size_label": "Expression proportion",
                 "value_label": "z-score", "italic_rows": True},
+    "dendrogram": {"matrix": [[5.1, 3.5, 1.4, 0.2], [4.9, 3.0, 1.4, 0.2], [6.7, 3.1, 4.4, 1.4],
+                              [6.3, 2.5, 5.0, 1.9], [5.8, 2.7, 4.1, 1.2], [7.0, 3.2, 4.7, 1.4],
+                              [4.6, 3.1, 1.5, 0.3], [6.1, 2.8, 4.7, 1.2], [5.0, 3.6, 1.1, 0.1],
+                              [6.4, 3.2, 4.5, 1.5], [4.4, 2.9, 1.4, 0.2], [6.9, 3.1, 5.1, 2.3]],
+                   "row_labels": ["Set 1", "Set 2", "Set 3", "Set 4", "Set 5", "Set 6",
+                                  "Set 7", "Set 8", "Set 9", "Set 10", "Set 11", "Set 12"],
+                   "method": "ward", "metric": "euclidean", "orientation": "top"},
     "beeswarm": {"groups": {"Control": [22, 23, 24.5, 25, 27, 29, 31],
                             "Dose A": [28, 30, 31, 33.5, 35, 38, 42],
                             "Dose B": [35, 37, 38, 40, 43, 47, 52]},
@@ -2988,6 +3084,12 @@ def validate_extra(chart_type, data):
             fatal.append("pca: 需要 'matrix'（行=样本 列=特征）")
         elif len(m[0]) > MAX_PCA_COLS:
             fatal.append(f"pca: 特征列 {len(m[0])} 超上限 {MAX_PCA_COLS}")
+    elif chart_type == "dendrogram":
+        if not data.get("matrix") and not data.get("linkage_matrix"):
+            fatal.append("dendrogram: 需要 'matrix'（≥3 行样本）或 'linkage_matrix'")
+        m = data.get("matrix") or []
+        if m and len(m) > 500:
+            fatal.append(f"dendrogram: 样本行数 {len(m)} 超上限 500")
     elif chart_type == "paired":
         if ("before" not in data or "after" not in data) and not isinstance(data.get("series"), dict):
             fatal.append("paired: 需要 'before'+'after' 或 'series' 恰好两项")
@@ -3123,6 +3225,8 @@ def make_caption(chart_type, data, title=""):
                      f"Lollipop chart of {len(data.get('values') or [])} sorted values: stems from baseline with endpoint dots."),
         "dotplot": ("气泡点阵图：点面积编码比例/强度、颜色编码数值（色条见图例），过小的点按阈值隐藏。",
                     "Dot-matrix plot: dot area encodes proportion/intensity, color encodes value (see colorbar); dots below threshold are hidden."),
+        "dendrogram": ("层次聚类树状图：叶=样本、树高=合并距离、颜色=聚类分支（阈值以下同色）。",
+                       "Hierarchical clustering dendrogram: leaves = samples, height = merge distance, colors = cluster branches below threshold."),
     }
     zh, en = T.get(chart_type, (f"{chart_type} 图。", f"{chart_type} figure."))
     if title:

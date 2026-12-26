@@ -115,6 +115,7 @@ _KNOWN_DATA_FIELDS = [
   "title", "top_n", "min_size", "sort", "panel_labels", "span", "pos", "hero_panel", "xlabel", "ylabel", "type",
   "change", "pr_cut", "pd_cut",
   "datasets", "jitter", "cloud_scale",
+  "method", "metric", "orientation", "color_threshold", "leaf_font_size", "linkage_matrix",
   "start", "end", "milestones", "ongoing", "ref_lines",
   "from", "to", "from_label", "to_label", "show_values", "show_gap",
   "predicted", "observed", "bins", "ci_lo", "ci_hi", "hl_p", "smooth",
