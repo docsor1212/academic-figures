@@ -55,6 +55,7 @@ CHARTS = [
     "bar", "beeswarm", "bland_altman", "box", "boxplot", "bump", "calibration",
     "cif", "cluster_heatmap", "composite", "dca", "diagram",
     "dotplot", "dual_axis", "dendrogram", "dumbbell", "forest", "funnel", "galbraith",
+    "hexbin", "treemap",
     "lollipop", "flow", "grouped_bar", "hbar", "heatmap", "horizontal_bar", "km",
     "labbe", "line", "nomogram", "paired", "pca",
     "prisma", "raincloud", "rcs", "ridgeline", "rmst",
