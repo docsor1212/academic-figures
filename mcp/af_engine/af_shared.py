@@ -389,6 +389,7 @@ CHART_NOTES = {
     "beeswarm": "beeswarm: 蜂群散点（v8.4.1 第 43 号图型）——groups={组名:[数值...]}；点按值排布并水平错位避免重叠，show_median 画中位横线，sort=median|name|none；小样本分布对比优于箱线（保留全部原始点）。",
     "bump": "bump: 排名变迁图（v8.4.1 第 44 号图型）——labels=[期...]、ranks={系列:[名次...]}（1=顶部）、x_label/y_label 轴题可配；折线+圆点、两端直标系列名；适合榜单/排名随时间的升降叙事。",
     "dotplot": "dotplot: 气泡点阵图（v8.5.0 第 45 号图型）——rows×cols 网格，size=面积（如表达比例）、color=颜色（如 z-score）；threshold 隐藏过小点；size_label/value_label 图例标题；row_side=left/right 行标签侧；italic_rows 斜体；col_groups=[{label,cols(连续),color?}] 列分组带（v8.5.3）；row_groups=[{label,rows(连续),color?}] 行分组带（v8.5.4）；复合图例（色条+尺寸）。",
+    "dendrogram": "dendrogram: 层次聚类树状图；matrix 或 linkage_matrix（scipy linkage）",
 }
 
 

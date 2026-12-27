@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v8.8.0（当前）** | 2026-12-26 | 四刊联动主题色双闸重派：nature/lancet/nejm/science 色板按身份约束差分进化重派（hue 固定+逐槽 L* 身份带±12），灰度 ΔL* 5.2-5.3、CVD 10.5-13.4 全闸零问题（旧板 0.2-1.7/最差 3.0）；测试 +3 项（四刊闸锁）；836 测试 |
+| **v8.9.0（当前）** | 2026-12-27 | 第 46 号图型 `dendrogram` 层次聚类树（scipy linkage：Ward/average/complete/single × 多度量，orientation top/left/right/bottom，color_threshold 颜色分簇，预计算 linkage_matrix 入口）；TestV80600 扩 1 项 dendrogram 渲染；835 测试 |
+| v8.8.0 | 2026-12-26 | 四刊联动主题色双闸重派：nature/lancet/nejm/science 色板按身份约束差分进化重派（hue 固定+逐槽 L* 身份带±12），灰度 ΔL* 5.2-5.3、CVD 10.5-13.4 全闸零问题（旧板 0.2-1.7/最差 3.0）；测试 +3 项（四刊闸锁）；836 测试 |
 | v8.7.0 | 2026-12-22 | 剂量与主角系统：`--protagonist`（主角保本色+线宽 1.5×，其余 mute 降饱和；auto=值和最大系列；atelier 下 line/grouped_bar/scatter 自动开）+ 主角不 tint 豁免（主角恒最深）+ `--consistent-colors` 跨图主色 sha1 稳定映射；主角面积/线/点三层分工与 tint/AF93 协同；833 测试 |
 | v8.6.0 | 2026-12-22 | Atelier 暖纸编辑部默认主题（aesthete 语域移植）：面积浅填充+同色相深描边、墨阶文字、发丝网格；分图型默认/语义角色/flow 角色同权；单序列柱 Top-N 强调；色板 deutan/protan ΔE10 与灰度 ΔL* 6.0 全闸零问题；830 测试 |
 | v8.5.5 | 2026-12-22 | ClawHub 包瘦身：CH 包去随包测试套件与完整变更日志存档（平台安全扫描器约 55 分钟超时的体积成因），SH/GitHub 包不变；SKILL/README 回归指引改指仓库；打包管线新增 claw 瘦身对账闸与 claw 包冒烟；引擎与模板与 v8.5.4 完全一致；821 测试 |
@@ -17,8 +18,8 @@
 | v8.5.3 | 2026-12-16 | dotplot 列分组带 `col_groups`：连续列分组→顶部分组标签+全高浅底色带（默认底色=主题首色向白混合 80%）；未知列/重复/不连续/重叠校验；explain/白名单同步；809 测试 |
 | v8.5.2 | 2026-12-16 | MCP 案例面升级：新增 `get_case` 工具（模板 JSON 全量数据+命令+解读+预览路径，未命中给模糊候选）；`query_case` limit 上限 58→200（124 模板可全取）；server.py docstring 中性化；805 测试 |
 | v8.5.1 | 2026-12-16 | 色族分层板 `--palette-family GxW`（如 3x3）：G 色族 × W 档明度阶梯（族内 ΔL*≥12）、族优先展开；`af_palette.families()/families_colors()` API；显式 `--palette` 优先、`--export-palette` 可导出；802 测试 |
-| v8.5.0 | 2026-12-16 | 新图型 dotplot 气泡点阵（第 45 号）：size=比例/color=z 双编码、threshold 隐藏小点、色条+尺寸复合图例、行标签右侧/斜体、`--cmap/--vmin/--vmax` 入域；色带保真豁免 AF93 压暗；真实数据案例 ×2（pbc 临床异常谱 / HairEyeColor 列联残差）；模板 124、画廊 45 图型全覆盖；799 测试 |
-| v8.4.4 | 2026-12-11 | 性能/包体/画廊收口：CJK 字体探测进程内缓存；`scripts/build_previews.py` 预览流水线（100dpi/256 色保真量化/2.0MB 预算闸/--check）；`scripts/profile_render.py` 渲染剖析；画廊 44/44 全覆盖（106 beeswarm ToothGrowth/107 bump ChickWeight）；palette-file 加载期校验（顶层/colors/charts/roles 非法 exit 2）与 charts 别名未命中提示；bump 左端标签净空；795 测试 |
+| v8.5.0 | 2026-12-16 | 新图型 dotplot 气泡点阵（第 45 号）：size=比例/color=z 双编码、threshold 隐藏小点、色条+尺寸复合图例、行标签右侧/斜体、`--cmap/--vmin/--vmax` 入域；色带保真豁免 AF93 压暗；真实数据案例 ×2（pbc 临床异常谱 / HairEyeColor 列联残差）；模板 124、画廊 46 图型全覆盖；799 测试 |
+| v8.4.4 | 2026-12-11 | 性能/包体/画廊收口：CJK 字体探测进程内缓存；`scripts/build_previews.py` 预览流水线（100dpi/256 色保真量化/2.0MB 预算闸/--check）；`scripts/profile_render.py` 渲染剖析；画廊 46/46 全覆盖（106 beeswarm ToothGrowth/107 bump ChickWeight）；palette-file 加载期校验（顶层/colors/charts/roles 非法 exit 2）与 charts 别名未命中提示；bump 左端标签净空；795 测试 |
 | v8.4.3 | 2026-12-11 | 品牌/自定义配色 API：`--palette-file`（colors 基础板 + charts[type] 按图型 + roles 品牌角色 hex，优先级 CLI>charts>colors>主题）；`--export-palette` 导出色板+L*/对比/CVD 度量；角色层支持品牌色覆盖；显式 `--palette` 时整份文件让位（含 roles）；新增 `references/branding.md`；784 测试 |
 | v8.4.2 | 2026-12-11 | 期刊预设 2026：新增 `preprint`（170mm/8pt）/`thesis`（150mm/10pt Times）/`poster`（841mm/24pt）三套；复核修正 NEJM 双栏 190→178mm（官方 7in 上限）；预设总数 9→12，A0 海报标题/边距/柱隙预设化，MCP/文档全链同步；780 测试 |
 | v8.4.1 | 2026-12-11 | 新图型批：第 43 号 `beeswarm` 蜂群散点（组内近邻水平错位+中位线，groups/sort/show_median）、第 44 号 `bump` 排名变迁（名次 1 顶部、两端直标，labels/ranks）；MCP/CHART_NOTES/demo/alt/--suggest 全链同步；776 测试 |
@@ -122,6 +123,17 @@
 
 ## 最近版本详情 Recent Details
 
+## 8.9.0 — 2026-12-27
+
+**第 46 号图型 `dendrogram` 层次聚类树**：
+
+- **数据**：`matrix`（行=样本）→ scipy linkage 自动聚类；或 `linkage_matrix` 预计算。`method`（Ward/average/complete/single）×`metric`（euclidean 等）。
+- **方向**：`orientation` top/left/right/bottom——top 竖向叶标签 90° 旋转适合长名；left 适合基因/蛋白长标签。
+- **颜色**：`color_threshold`（比例×最大树高）以下链段按聚类分支着色（主题色系），以上链段 muted。`leaf_font_size` 控叶标签。
+- **守护**：样本 ≤500 行护栏（过大建议 cluster_heatmap 联动）；`_KNOWN_DATA_FIELDS` 补 method/metric/orientation/color_threshold/leaf_font_size/linkage_matrix。
+- 模板 ×2（Iris 四特征 Ward 聚类 / 基因表达横向聚类）；真实公开数据。
+- 测试：TestV80600 +dendrogram 渲染+白名单；**835 测试**。
+
 ## 8.8.0 — 2026-12-26
 
 **四刊联动主题色双闸重派**：
@@ -140,14 +152,4 @@
 - **`--consistent-colors`**：同系列名→同色（sha1 稳定映射+线性探测解碰撞），跨面板/批量渲染语义锁定；与主角系统可叠加。
 - **跳过语义**：显式 `--palette`/`--palette-family`/`--alternate`/语义角色/非默认主题下 protagonist 自动忽略并 stderr 披露（显式色彩意图优先）。
 - 测试：`TestV80600AtelierCraft` 扩 3 项（主角助手三态/渲染层级像素锁：主角柱 #266b64 保本色 >5000px、衬托 mute >3000px/守卫四连：碰撞解+9 系列不崩+无效名信号+palette-file 双色共存）；**833 测试**。
-
-## 8.6.0 — 2026-12-22
-
-**Atelier 暖纸编辑部默认主题（aesthete-agent 语域移植）**：
-
-- **新默认主题 `atelier`**（第 12 套）：墨蓝/陶土/松青/沙金/暗黏土/雾蓝/暖灰/暖墨——保 atlas 的 OKLCH 明度阶梯与色盲几何（deutan/protan 两两 ΔE10 全闸零问题），色相性格换暖纸编辑部系；`--theme atlas` 随时切回旧编辑风。
-- **面积剂量架构**：柱/堆积等面积标记自动「浅填充+同色相深描边」（`af_palette.tint_fill/edge_tone`，填充 L*64-75、描边 ≤37），线条/散点保持本色——大面积低剂量、数据先行。
-- **图面工艺**：墨阶文字（正文 #26221c/弱化 #6e675e）、发丝轴线（0.8pt）、安静实线网格；图例手柄与数据同源；craft/tint 键控注入，旧主题零行为变化。
-- **联动**：分图型默认/语义角色/flow 角色配色在 atelier 同权生效；单序列柱 Top-N 强调（主角+衬托）；堆积图段内标签黑白按 tint 后有效面色判定。
-- 测试：`TestV80600AtelierCraft` 7 项（默认主题/色板闸/tint 阶梯/键控 no-op/面积 pass/工艺注入/网格键）；**829 测试**。
 

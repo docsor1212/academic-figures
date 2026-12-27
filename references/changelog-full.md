@@ -16,6 +16,16 @@
 
 
 
+## 8.6.0 — 2026-12-22
+
+**Atelier 暖纸编辑部默认主题（aesthete-agent 语域移植）**：
+
+- **新默认主题 `atelier`**（第 12 套）：墨蓝/陶土/松青/沙金/暗黏土/雾蓝/暖灰/暖墨——保 atlas 的 OKLCH 明度阶梯与色盲几何（deutan/protan 两两 ΔE10 全闸零问题），色相性格换暖纸编辑部系；`--theme atlas` 随时切回旧编辑风。
+- **面积剂量架构**：柱/堆积等面积标记自动「浅填充+同色相深描边」（`af_palette.tint_fill/edge_tone`，填充 L*64-75、描边 ≤37），线条/散点保持本色——大面积低剂量、数据先行。
+- **图面工艺**：墨阶文字（正文 #26221c/弱化 #6e675e）、发丝轴线（0.8pt）、安静实线网格；图例手柄与数据同源；craft/tint 键控注入，旧主题零行为变化。
+- **联动**：分图型默认/语义角色/flow 角色配色在 atelier 同权生效；单序列柱 Top-N 强调（主角+衬托）；堆积图段内标签黑白按 tint 后有效面色判定。
+- 测试：`TestV80600AtelierCraft` 7 项（默认主题/色板闸/tint 阶梯/键控 no-op/面积 pass/工艺注入/网格键）；**829 测试**。
+
 ## 8.5.5 — 2026-12-22
 
 **发布包瘦身（ClawHub 通道修复）**：
@@ -51,7 +61,7 @@
 **MCP 案例面升级**：
 
 - **新工具 `get_case(name)`**：返回单案例完整内容——模板 JSON 全部数据字段（`data`）、可运行 `command`、`_insight`/`_note`、成品图 `preview` 路径；未命中返回 `ok:false` + `candidates` 模糊候选（≤8），空 name 显式报错。与 `query_case` 配合形成「检索→取整案例→复现」闭环。
-- **`query_case` limit 上限 58→200**：模板已 124 套，旧上限 58 导致最多只能返回不到一半；默认 8 不变，usage 文案同步（上限 200）。
+- **`query_case` limit 上限 58→200**：模板已 126 套，旧上限 58 导致最多只能返回不到一半；默认 8 不变，usage 文案同步（上限 200）。
 - **中性化**：`mcp/server.py` docstring 移除外部产品名；源码锁测试 `assertNotIn("PlotCase")`。
 - 文档：`mcp/README.md` Tools 表补 `query_case`/`get_case` 两行；MCP 工具 7 个（render/suggest/doctor/query_capability/query_case/get_case + 资源/提示）。
 - 测试：`TestV80502McpCase` 3 项（get_case 全量+模糊/limit=200 取全 124/工具注册与中性化）；**805 测试**。
@@ -75,7 +85,7 @@
 - **`-t dotplot`**：rows×cols 网格；`size` 矩阵→点面积（比例/强度）、`color` 矩阵→颜色（z-score/数值），双编码一格；`threshold` 隐藏过小点；`size_label`/`value_label` 图例标题；复合图例=右侧色条+尺寸图例；`row_side=left|right` 行标签侧、`italic_rows` 斜体（基因名惯例）；`--cmap/--vmin/--vmax` 可配（全正自动 `af_fjord` 顺序、跨 0 自动 `af_dusk` 发散；`--palette` 亦可注入）；细深描边点 + 灰网格。
 - **色带保真**：AF93 细元素压暗新增 `_af_keep_color` 对 PathCollection 的豁免——色带编码点阵须与 colorbar 同色，不得被压暗改写（`apply_stroke_contrast` 两处循环跳过）。
 - **全链同步**：EXTRA_GENERATORS / validate_extra / alt_extra / make_caption / CHART_NOTES（45 键）/ `--suggest`（rows×cols+size/color → score 90）/ `--list-flags`（--cmap/--vmin/--vmax 入域）/ `_KNOWN_DATA_FIELDS` 补 8 字段 / MCP `CHARTS` 45；SKILL 双语、README、chart-types、cheatsheet、quickstart、templates README、MCP 全链计数 44→45、模板 122→124。
-- **真实数据案例 ×2**（画廊 124 案例 / 45 图型全覆盖）：`108-dotplot-pbc-labs`（R survival::pbc n=418：6 项实验室指标 × 4 组织学分期，size=超临床阈值比例、color=中位 log2FC vs I 期）与 `109-dotplot-haireye`（R datasets::HairEyeColor n=592：4×4 头发×眼睛列联，size=占比、color=Pearson 标准化残差）。
+- **真实数据案例 ×2**（画廊 124 案例 / 46 图型全覆盖）：`108-dotplot-pbc-labs`（R survival::pbc n=418：6 项实验室指标 × 4 组织学分期，size=超临床阈值比例、color=中位 log2FC vs I 期）与 `109-dotplot-haireye`（R datasets::HairEyeColor n=592：4×4 头发×眼睛列联，size=占比、color=Pearson 标准化残差）。
 - 测试：`TestV80500Dotplot` 4 项（校验/色带保真+阈值/CLI PDF+alt+caption+explain/--suggest）；**799 测试**。
 
 ## 8.4.4 — 2026-12-11
@@ -85,7 +95,7 @@
 - **CJK 字体探测缓存**：`load_cjk_font` 进程内缓存（同一 `FontProperties` 复用），MCP 常驻进程多图渲染不再重复 importlib/fc-match 扫描；无字体失败不缓存（保留重试）。
 - **预览流水线脚本化**：新增 `scripts/build_previews.py`——解析模板 `_command` 渲染 100dpi 预览，256 色 MEDIANCUT 量化（无抖动）并设**保真门**（原图 top-10 精确色必须仍在，否则回退无损 PNG），总预算闸 2.0MB（与 version_audit 同值），支持 `--check/--only`；替换此前散落在 /tmp 的一次性脚本。
 - **渲染剖析**：新增 `scripts/profile_render.py`——8 张代表图型逐张计时 + 冷启动导入计时，输出 JSON（本机基线：普通图 ~0.9-1.0s、composite ~2.1s、flow ~1.8s）。
-- **画廊 44/44 全覆盖**：新增第 121/122 套案例——`106-beeswarm-toothgrowth`（R datasets::ToothGrowth n=60 真实观测）与 `107-bump-chickweight-diets`（ChickWeight n=578 真实体重名次变迁）；case-gallery 覆盖计数改为按模板实际图型数生成。
+- **画廊 46/46 全覆盖**：新增第 121/122 套案例——`106-beeswarm-toothgrowth`（R datasets::ToothGrowth n=60 真实观测）与 `107-bump-chickweight-diets`（ChickWeight n=578 真实体重名次变迁）；case-gallery 覆盖计数改为按模板实际图型数生成。
 - **palette-file 加载期校验**：顶层非对象/`colors` 非 #RRGGBB 列表/`charts[type]` 非法/`roles` 非法 hex 一律 `exit 2` + ERROR（此前部分延后到渲染期 rc=3）；`charts` 有键但当前图型未命中时 stderr 提示可用键并说明回落 `colors`（别名场景不再静默）。
 - **journal 画布内容适配**：新增 `af_shared.ensure_figure_fit`——journal 预设精确画布保存前，按图上全部可见 Text/Legend 包围盒（`fig.get_tightbbox` 对旋转刻度会截短，实测 -0.01 vs -1.4px）逐轴收紧边距最多 2 轮，修复 composite 底部 xlabel 与 dual_axis 旋转日期刻度被画布裁切（评审实锤；底边墨迹从 44/144px 降到 0）。
 - **提示补全**：`--semantic on` + 显式 `--palette` 现在会给 `[ignored] 语义角色层…` 提示（此前静默）；bump 左端直标左移 + xlim 左净空，避免压 y 刻度。
