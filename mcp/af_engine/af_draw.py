@@ -259,15 +259,14 @@ def _hatch_edgecolor(theme, fill_color):
 def apply_base_style(ax, theme):
     """Apply common styling to axes."""
     _tk = type_scale(theme["font_size"])["tick"]  # v8.3.8 字号令牌（数值同 base-1）
-    _tk_use = getattr(ax, "_af_keep_tick_labelsize", None) or _tk  # v8.9.0 图型专属刻度令牌（dendrogram 叶字号）优先
     for spine in theme["spines"]:
         ax.spines[spine].set_visible(False)
     if _STYLE_NO_GRID[0]:
         ax.grid(False)
-        ax.tick_params(labelsize=_tk_use, length=3, width=1.0)
+        ax.tick_params(labelsize=_tk, length=3, width=1.0)
         return
     ax.yaxis.grid(True, alpha=theme["grid_alpha"], linestyle=theme.get("grid_linestyle", '--'))
-    ax.tick_params(labelsize=_tk_use)
+    ax.tick_params(labelsize=_tk)
 
 
 def apply_sketch_style():

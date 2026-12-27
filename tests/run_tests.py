@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 8.9.0", self.zh)
-        self.assertIn("version: 8.9.0", self.en)
+        self.assertIn("version: 9.0.0", self.zh)
+        self.assertIn("version: 9.0.0", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 8.9.0", self.zh)
-        self.assertIn("version: 8.9.0", self.en)
+        self.assertIn("version: 9.0.0", self.zh)
+        self.assertIn("version: 9.0.0", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 8.9.0", self.zh)
-        self.assertIn("version: 8.9.0", self.en)
+        self.assertIn("version: 9.0.0", self.zh)
+        self.assertIn("version: 9.0.0", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 8.9.0", zh)
+        self.assertIn("version: 9.0.0", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.9.0", t, name)
+            self.assertIn("version: 9.0.0", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.9.0", t, name)
+            self.assertIn("version: 9.0.0", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.9.0", t, name)
+            self.assertIn("version: 9.0.0", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 8.9.0", t, name)
+            self.assertIn("version: 9.0.0", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -13845,6 +13845,24 @@ class TestV80600AtelierCraft(unittest.TestCase):
             self.assertGreaterEqual(pm["cvd"]["protan"]["min_delta_e00"], 10.0, f"{j} protan 闸")
             probs = self.pf.categorical_probe(pal, min_contrast=1.0, min_delta_e=10.0)
             self.assertEqual(probs, [], f"{j} probe 残留: {probs[:2]}")
+
+    def test_theme_v3_four_new(self):
+        """v9.0.0：四新主题（editorial/gallery/product/deep-pine）双闸+暗底键控。"""
+        for j in ("editorial", "gallery", "product"):
+            pal = self.gf.THEMES[j]["colors"]
+            pm = self.pf.palette_metrics(pal)
+            self.assertGreaterEqual(pm["grayscale"]["delta_l"], 5.0, f"{j} 灰度闸")
+            self.assertGreaterEqual(pm["cvd"]["deutan"]["min_delta_e00"], 10.0, f"{j} deutan 闸")
+            self.assertGreaterEqual(pm["cvd"]["protan"]["min_delta_e00"], 10.0, f"{j} protan 闸")
+            probs = self.pf.categorical_probe(pal, min_contrast=1.0, min_delta_e=10.0)
+            self.assertEqual(probs, [], f"{j} probe 残留: {probs[:2]}")
+        dp = self.gf.THEMES["deep-pine"]
+        self.assertTrue(dp.get("dark_theme"), "deep-pine 必须标 dark_theme")
+        self.assertIn("ink", dp, "暗底主题必须带 ink craft 键")
+        self.assertIn("hairline", dp)
+        self.assertEqual(len(self.gf.THEME_ORDER), 16, f"THEME_ORDER 应 16 套")
+        self.assertEqual(self.gf.resolve_theme("editorial"), "editorial")
+        self.assertEqual(self.gf.resolve_theme("deep-pine"), "deep-pine")
 
     def test_protagonist_guards(self):
         """v8.7.0 修复回归锁（Judge W B1/B2/B3）：碰撞探测真解、>8 系列不崩、

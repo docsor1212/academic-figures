@@ -24,7 +24,7 @@ when_to_use: >-
 ZCode 技能自动发现只读 frontmatter 白名单键（name/description/when_to_use/
 license/metadata），description 超 1024 字符被静默丢弃（v2.x 失效根因）。
 移出键（信息不丢失）：
-  version: 8.9.0
+  version: 9.0.0
   date: 2026-12-27
   author: docsor1212
   lang: zh
@@ -34,7 +34,7 @@ license/metadata），description 超 1024 字符被静默丢弃（v2.x 失效�
 
 # Academic Figures — 论文配图一键生成工具
 
-> 📊 **46种图表 · 12套配色（含色盲安全+期刊色板） · 零配置中文 · 600dpi出版级输出 · PDF/TIFF/SVG全支持 · 渲染看门狗+中文诊断**
+> 📊 **46种图表 · 16套配色（含色盲安全+期刊色板） · 零配置中文 · 600dpi出版级输出 · PDF/TIFF/SVG全支持 · 渲染看门狗+中文诊断**
 > 纯本地运行 · 数据不出本机 · Python一条命令搞定 · 内置校验+验证门禁
 
 > ⚡ **三条最常用边界**：投稿 PDF 加 `--verify`（仅 PDF 生效）；`--journal` 会锁定图宽（`--width` 被忽略，`--height` 有效）；cluster_heatmap >3000 行自动降采样到 2000 行。
@@ -93,7 +93,7 @@ python3 scripts/gen_figure.py -t bar -d data.json -o fig --pub-ready
 
 ## 图表类型
 
-46 canonical 图型（+3 别名，含 v8.9.0 新增 dendrogram 层次聚类树）。逐图型命令与要点详表已下沉至 `references/chart-types.md`（渐进式披露）；快速路由：`--list-types` 与下方选图决策树。
+45 canonical 图型（+3 别名）。逐图型命令与要点详表已下沉至 `references/chart-types.md`（渐进式披露）；快速路由：`--list-types` 与下方选图决策树。
 
 ## 选图决策树（精简版；完整版+上手四步见 references/quickstart.md）
 
@@ -326,7 +326,7 @@ matplotlib/numpy/pymupdf/scipy 四依赖并镜像回退）；自动行为（降�
 | Python 里调用 | `references/python-api.md` |
 | 版本历史 | `references/changelog.md`（版本索引+最近三版详情；完整存档 `references/changelog-full.md`） |
 
-代码布局：`scripts/gen_figure.py`（主生成器，46 图型）+ `gen_legend.py`（期刊图例）+
+代码布局：`scripts/gen_figure.py`（主生成器，41 图型）+ `gen_legend.py`（期刊图例）+
 `audit_pdf.py`（字号门禁）+ `verify_overlap_pixel.py`（重叠验证）+ `setup_env.py` +
 `journal/*.json`（9 预设：nature/nejm/lancet/jama/science/cell/cma/cn-core/ieee）；
 `templates/`（126 个，各带 `_command`+`_insight` 案例解读；索引 `references/case-gallery.md`，MCP `query_case` 可检索）、`examples/`（含

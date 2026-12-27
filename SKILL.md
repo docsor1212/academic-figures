@@ -9,7 +9,7 @@ description: >-
   PRISMA 2020 flow, funnel, Galbraith radial,
   Bland-Altman, PCA, venn 2-4 sets, upset (5+ sets), oncology waterfall
   (RECIST), raincloud, swimmer,
-  clustered heatmap, dual-axis), 12 themes (Atelier default; colorblind-safe
+  clustered heatmap, dual-axis), 16 themes (Atelier default; colorblind-safe
   Okabe-Ito, NEJM/Lancet/Science), 9 journal presets, YAML
   pipeline, TIFF/PNG/PDF, Python API, --wizard,
   render watchdog, overlap gate, 600dpi. 100% local, data stays on machine. Use for — paper/submission figures, data files to
@@ -35,7 +35,7 @@ ZCode skill auto-discovery reads ONLY the frontmatter whitelist keys
 (name / description / when_to_use / license / metadata); a description over
 1024 chars is silently dropped (root cause of the v2.x discovery failure).
 Keys moved out of frontmatter (info preserved):
-  version: 8.9.0
+  version: 9.0.0
   date: 2026-12-27
   author: docsor1212
   metadata: {clawdbot: {emoji: "📊", category: visualization}}
@@ -142,7 +142,7 @@ python3 scripts/gen_figure.py -t heatmap -d data.json -o heatmap.png --cjk \
 
 ## Chart Types
 
-46 canonical types (+3 aliases; v8.9.0 added the `dendrogram` hierarchical clustering tree). Full type-by-type table (commands + key features) now lives in `references/chart-types.md` (progressive disclosure); quick routing: `--list-types`, decision tree below.
+46 canonical types (+3 aliases). Full type-by-type table (commands + key features) now lives in `references/chart-types.md` (progressive disclosure); quick routing: `--list-types`, decision tree below.
 
 ## Chart Decision Tree (compact; full version + getting-started: references/quickstart.md)
 

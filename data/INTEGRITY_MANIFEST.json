@@ -21,20 +21,20 @@
    "sha256": "32408b5f8fe5c076f45c9b6be71615ce65a07d714da4916ac90b70d07f0e5200"
   },
   "references/changelog-full.md": {
-   "bytes": 216716,
-   "sha256": "7a9f8c52ee44b2f6ce72375f79c5f192fbef2aae2fb00a8019feb0c103c5196a"
+   "bytes": 217970,
+   "sha256": "deb65e2ae2ac81be7cb91a2df1f3a254133323df9b39d9c73cd1abcc0ffadf07"
   },
   "references/changelog.md": {
-   "bytes": 37211,
-   "sha256": "6db550cc5c9dc62ede740085b49c693120f7281e1475b2aef500b2c56b313185"
+   "bytes": 36906,
+   "sha256": "3e33dc72454173678c71b6df344ed627f864405e485a3712e7ee31eb313d4e86"
   },
   "references/chart-types.md": {
-   "bytes": 16540,
-   "sha256": "2690e26c836fb22dd28c861cdb8b1ea1ecde8b3856a80e617eb9a140ba38941b"
+   "bytes": 15893,
+   "sha256": "579d51d91a19243c6653ab57a27f4098dcd1460cc9a0b02aa397db9fcec9e606"
   },
   "references/cheatsheet.md": {
-   "bytes": 8162,
-   "sha256": "1b2509a3acb5b76e0af40a6c7a13c6a7fd2b3502b73aeec6e8f23acc0c1b1318"
+   "bytes": 8149,
+   "sha256": "8c0ae72857f16ac36e6779ccad5d0f8cf30adc654bbfe072af324e0c2bb5a3d5"
   },
   "references/clinical-lab-trends.md": {
    "bytes": 4209,
@@ -105,6 +105,6 @@
    "sha256": "5e901931348c7cb3510b3c1a1c8f112b85415a881cb7e996ed406b63251d251a"
   }
  },
- "generated_by": "af release pipeline v8.9.0",
+ "generated_by": "af release pipeline v9.0.0",
  "scope": "data/ + references/ only (v7.9.0 semantic lock)"
 }
