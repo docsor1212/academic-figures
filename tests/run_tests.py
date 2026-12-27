@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 9.6.0", self.zh)
-        self.assertIn("version: 9.6.0", self.en)
+        self.assertIn("version: 9.7.0", self.zh)
+        self.assertIn("version: 9.7.0", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 9.6.0", self.zh)
-        self.assertIn("version: 9.6.0", self.en)
+        self.assertIn("version: 9.7.0", self.zh)
+        self.assertIn("version: 9.7.0", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 9.6.0", self.zh)
-        self.assertIn("version: 9.6.0", self.en)
+        self.assertIn("version: 9.7.0", self.zh)
+        self.assertIn("version: 9.7.0", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 9.6.0", zh)
+        self.assertIn("version: 9.7.0", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.6.0", t, name)
+            self.assertIn("version: 9.7.0", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.6.0", t, name)
+            self.assertIn("version: 9.7.0", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.6.0", t, name)
+            self.assertIn("version: 9.7.0", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.6.0", t, name)
+            self.assertIn("version: 9.7.0", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -14317,6 +14317,72 @@ class TestV90600MCPBatch(unittest.TestCase):
         r = self.srv.get_template_schema_impl("no-such-tpl")
         self.assertFalse(r["ok"])
         self.assertIn("不存在", r["error"])
+
+
+
+class TestV90700DataSources(unittest.TestCase):
+    """v9.7.0 数据源扩展：JSON 子树下钻（#点路径）+宽表自动 melt（values dict→series）。"""
+
+    def test_drill_down_render(self):
+        dp = os.path.join(tempfile.gettempdir(), "v90700_nested.json")
+        with open(dp, "w", encoding="utf-8") as f:
+            json.dump({"api": {"v1": {"results": {"labels": ["Q1", "Q2"],
+                                                  "series": {"营收": [10, 20]}}}}}, f, ensure_ascii=False)
+        op = os.path.join(tempfile.gettempdir(), "v90700_drill.png")
+        r = subprocess.run([sys.executable, GEN, "-t", "bar",
+                            "-d", dp + "#api.v1.results", "-o", op, "--cjk", "--dpi", "100"],
+                           capture_output=True, text=True, timeout=180)
+        self.assertEqual(r.returncode, 0, r.stderr[-200:])
+        for p in (dp, op):
+            os.remove(p)
+
+    def test_drill_missing_key(self):
+        dp = os.path.join(tempfile.gettempdir(), "v90700_nested2.json")
+        with open(dp, "w", encoding="utf-8") as f:
+            json.dump({"api": {}}, f)
+        r = subprocess.run([sys.executable, GEN, "-t", "bar",
+                            "-d", dp + "#api.results", "-o",
+                            os.path.join(tempfile.gettempdir(), "v90700_miss.png")],
+                           capture_output=True, text=True, timeout=180)
+        self.assertNotEqual(r.returncode, 0, "下钻缺键必须报错")
+        os.remove(dp)
+
+    def test_wide_melt_render(self):
+        dp = os.path.join(tempfile.gettempdir(), "v90700_wide.json")
+        with open(dp, "w", encoding="utf-8") as f:
+            json.dump({"labels": ["一月", "二月"], "values": {"线上": [10, 20], "线下": [5, 8]}},
+                      f, ensure_ascii=False)
+        op = os.path.join(tempfile.gettempdir(), "v90700_wide.png")
+        r = subprocess.run([sys.executable, GEN, "-t", "grouped_bar",
+                            "-d", dp, "-o", op, "--cjk", "--dpi", "100"],
+                           capture_output=True, text=True, timeout=180)
+        self.assertEqual(r.returncode, 0, r.stderr[-200:])
+        os.remove(dp)
+        os.remove(op)
+
+    def test_hash_anchor_non_json_rejected(self):
+        # Judge W 9.7.0 必修：非 JSON 的 # 锚点必须显式拒绝（静默丢弃=错误答案）
+        dp = os.path.join(tempfile.gettempdir(), "v90700_plain.csv")
+        with open(dp, "w", encoding="utf-8") as f:
+            f.write("label,value\nA,1\nB,2\n")
+        r = subprocess.run([sys.executable, GEN, "-t", "bar",
+                            "-d", dp + "#foo", "-o",
+                            os.path.join(tempfile.gettempdir(), "v90700_rej.png")],
+                           capture_output=True, text=True, timeout=180)
+        self.assertNotEqual(r.returncode, 0, "非 JSON # 锚点必须拒绝")
+        os.remove(dp)
+
+    def test_default_no_regression(self):
+        dp = os.path.join(tempfile.gettempdir(), "v90700_norm.json")
+        with open(dp, "w", encoding="utf-8") as f:
+            json.dump({"labels": ["A", "B"], "series": {"S": [1, 2]}}, f, ensure_ascii=False)
+        op = os.path.join(tempfile.gettempdir(), "v90700_norm.png")
+        r = subprocess.run([sys.executable, GEN, "-t", "grouped_bar",
+                            "-d", dp, "-o", op, "--cjk", "--dpi", "100"],
+                           capture_output=True, text=True, timeout=180)
+        self.assertEqual(r.returncode, 0, r.stderr[-200:])
+        os.remove(dp)
+        os.remove(op)
 
 
 if __name__ == "__main__":
