@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v9.4.0（当前）** | 2026-12-27 | 渲染工艺：path.simplify 提速（rcParams，顶点坍缩矢量体积降）+散点栅格化阈值参数化（默认 50K 不变）；TestV90400 6 项含确定性契约 |
+| **v9.5.0（当前）** | 2026-12-28 | 画廊扩容：案例 130→140（+10 真实公开数据模板：tips/penguins×十图型）+文档终态（self-audit 双旗标进 SKILL_ZH 能力表） |
+| v9.4.0 | 2026-12-27 | 渲染工艺：path.simplify 提速（rcParams，顶点坍缩矢量体积降）+散点栅格化阈值参数化（默认 50K 不变）；TestV90400 5 项含确定性契约 |
 | v9.3.0 | 2026-12-27 | 视觉自审管线：五镜机械闸（墨迹/出格/互压/对比/交付分辨率测量）hardcode 进保存路径，`--self-audit-report`/`--self-audit-fail`；判据=评审实锤 AF-2/4/5 |
 | v9.2.0 | 2026-12-27 | 图型批 2：第 47 号 `treemap` 矩形树图（squarified 布局+group/value 双着色+实测宽度自适应直标）与第 48 号 `hexbin` 六边形密度箱图（分箱计数+色条）；模板 ×4 真实公开数据，案例 126→130 |
 | v9.1.0 | 2026-12-27 | 排版工艺 v2：measure_text_width 实测文字宽度（替代硬编码系数）；atelier stacked 图例外置；--consistent-colors 碰撞限定语补文档；840 测试 |
@@ -129,6 +130,16 @@
 ## 最近版本详情 Recent Details
 
 
+## 9.5.0 — 2026-12-28
+
+**画廊扩容与文档终态**：
+
+- **案例 130→140**：+10 模板全真实公开数据（seaborn tips 244 单×6 视角、Palmer penguins 342 只×4 图型），覆盖 scatter/box/bar/violin/hbar/heatmap/grouped_bar/line/dumbbell/lollipop 十图型。
+- **文档终态**：`--self-audit-report/--self-audit-fail` 双旗标进 SKILL_ZH 能力表；changelog-full「最近三版」指针刷至 9.4.0/9.3.0/9.2.0。
+- 顺带修：changelog 索引行 TestV90400「6 项」→5 项（计数笔误）。
+- 测试：计数锁级联 130→140（模板/案例/镜像/画廊行）；**858 测试**（画廊为内容版，无新增闸类）。
+
+
 ## 9.4.0 — 2026-12-27
 
 **渲染工艺**：
@@ -147,14 +158,3 @@
 - **交付分辨率测量**（AF-5）：全部量测在交付 dpi 下 draw（hinting 非线性盲区消除）；只读不改 artist（同输入同报告，确定性契约）。
 - **旗标**：`--self-audit-report PATH`（JSON 报告落盘）/ `--self-audit-fail`（违例→exit 7；默认只报不拦）。
 - 测试：TestV90300 新增 6 项（干净零违例/fail 退出码/对比度与出格对象级捕获/报告确定性/CLI 接线）；**853 测试**。
-
-## 9.2.0 — 2026-12-27
-
-**图型批 2（47/48 号）**：
-
-- **`treemap` 矩形树图（47 号）**：squarified 布局（Bruls 算法内实现，面积∝数值）；`items` 或 `labels`+`values[/groups]`；`color_mode=group`（主题分组着色）|`value`（单色相 OKLCH 渐变+色条）；格子内直标名称+数值+占比（`measure_text_width` 实测宽度自适应字号/小格免字 `label_min_area`）；条目 ≤200 护栏。
-- **`hexbin` 六边形密度箱图（48 号）**：x/y 点云六边形分箱计数；`gridsize`（5~120）/`mincnt`/`cmap`/`extent`/`colorbar`；≥30 点与 20 万点内存双护栏；发丝网格垫底。
-- 模板 ×4 全真实公开数据：世界人口 Top12（UN WPP 2023）/中国分省人口（2023 公报）/餐厅小费（seaborn tips 244 单）/Palmer 企鹅（342 只）。
-- 模板/案例 126→130、真实公开数据案例 66→70；`--list-types` 48 canonical。
-- 测试：TestV90200 新增 7 项（注册锁/双模板渲染/双护栏/value 模式/**value 渐变单调闸**）；**847 测试**（合并 9.1.0 后）。
-

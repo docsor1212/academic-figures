@@ -24,8 +24,8 @@ when_to_use: >-
 ZCode 技能自动发现只读 frontmatter 白名单键（name/description/when_to_use/
 license/metadata），description 超 1024 字符被静默丢弃（v2.x 失效根因）。
 移出键（信息不丢失）：
-  version: 9.4.0
-  date: 2026-12-27
+  version: 9.5.0
+  date: 2026-12-28
   author: docsor1212
   lang: zh
   metadata: {clawdbot: {emoji: "📊", category: visualization}}
@@ -39,7 +39,7 @@ license/metadata），description 超 1024 字符被静默丢弃（v2.x 失效�
 
 > ⚡ **三条最常用边界**：投稿 PDF 加 `--verify`（仅 PDF 生效）；`--journal` 会锁定图宽（`--width` 被忽略，`--height` 有效）；cluster_heatmap >3000 行自动降采样到 2000 行。
 
-> 💰 省 Token：语义 JSON 一次直出发表级成图（期刊预设+统计标注+像素门禁内置），130 套案例中 70 套真实公开数据案例（`query_case` 可检索）首发命中。
+> 💰 省 Token：语义 JSON 一次直出发表级成图（期刊预设+统计标注+像素门禁内置），140 套案例中 80 套真实公开数据案例（`query_case` 可检索）首发命中。
 
 **一条命令，输出即验证：**
 ```bash
@@ -63,7 +63,7 @@ python3 scripts/gen_figure.py -t bar -d data.json -o fig --pub-ready
 | 选图 | `--suggest` 自动推荐 / `--wizard` 问答 / `--quick` 自动选型渲染 / `--explain 类型` | 推荐是结构启发式——统计含义请自行确认 | quickstart.md |
 | 统计 | KM 风险表/log-rank/中位生存 CI；Cox（Efron+PH）；ROC DeLong；bootstrap CI；Egger | 无贝叶斯方法；无样本量/把握度计算 | advanced.md |
 | 期刊预设 | 9 预设，官方栏宽/字号/DPI | `--journal` 锁宽度（`--width` 被忽略，`--height` 有效） | limits.md §六 |
-| 验证 | `--verify` 像素重叠门禁（exit 2）+ `audit_pdf.py` 字号门禁 | 默认不开——投稿 PDF 请显式加 `--verify`（或 `--pub-ready`） | 「验证与质量门禁」↓ |
+| 验证 | `--self-audit-report/--self-audit-fail` 五镜自审（v9.3.0）+ `--verify` 像素重叠门禁（exit 2）+ `audit_pdf.py` 字号门禁 | 默认不开——投稿 PDF 请显式加 `--verify`（或 `--pub-ready`） | 「验证与质量门禁」↓ |
 | 组合图 | 多面板 A+B+C、`span` 跨行跨列 | 面板不可嵌套 composite/diagram/upset | composite-layouts.md |
 | 数据输入 | JSON 全功能 / CSV-TSV 基础+误差后缀列（v6.0+）/ xlsx（`--sheet`） | errors 对象/双轴/森林等 schema 仍需 JSON（CSV 误差棒走后缀列自动配对） | data-formats.md |
 | 数据量 | cluster_heatmap >3000 行自动降采样（stderr 明示） | pca ≤200 特征列；venn 2~4 集合；paired/bland_altman 需等长 | limits.md |
@@ -329,7 +329,7 @@ matplotlib/numpy/pymupdf/scipy 四依赖并镜像回退）；自动行为（降�
 代码布局：`scripts/gen_figure.py`（主生成器，48 图型）+ `gen_legend.py`（期刊图例）+
 `audit_pdf.py`（字号门禁）+ `verify_overlap_pixel.py`（重叠验证）+ `setup_env.py` +
 `journal/*.json`（9 预设：nature/nejm/lancet/jama/science/cell/cma/cn-core/ieee）；
-`templates/`（130 个，各带 `_command`+`_insight` 案例解读；索引 `references/case-gallery.md`，MCP `query_case` 可检索）、`examples/`（含
+`templates/`（140 个，各带 `_command`+`_insight` 案例解读；索引 `references/case-gallery.md`，MCP `query_case` 可检索）、`examples/`（含
 `realworld/` 真实场景）、`tests/run_tests.py`（全量回归）。其余 references：
 `clinical-lab-trends.md`（临床检验趋势图）、`reverse-engineering-colors.md`（参考图取色）、
 `v1.5-upgrade-analysis.md`（历史升级档案）。
