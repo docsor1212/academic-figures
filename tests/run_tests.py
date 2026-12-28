@@ -14466,6 +14466,62 @@ class TestV90800Pareto(unittest.TestCase):
             self.assertEqual(aud2["violations"], [],
                              f"裸命令渲染应被机制闸归零: {aud2['violations']}")
 
+    def test_pareto_flags_smalln_and_bigN(self):
+        # Judge W D1/D2/D3/D6 收口锁：数据级关闭项真实可达、Σ>600 不崩、小 n 逐点%不丢
+        from matplotlib.figure import Figure
+        import af_draw
+        _th = dict(gen_figure.THEMES["atelier"])
+        d = {"categories": ["甲", "乙", "丙", "丁", "戊"], "counts": [8, 5, 3, 2, 2]}
+        f, ax = plt.subplots()
+        af_draw.gen_pareto(d, ax, _th, None)
+        ax2 = [a for a in ax.figure.axes if a is not ax][0]
+        self.assertEqual(len([l for l in ax2.get_lines()
+                              if l.get_gid() == "_af_pareto_refline"]), 1)
+        f2, axb = plt.subplots()
+        af_draw.gen_pareto(dict(d, no_pareto_zeroline=True), axb, _th, None)
+        ax2b = [a for a in axb.figure.axes if a is not axb][0]
+        ln = [l for l in ax2b.get_lines() if l.get_gid() != "_af_pareto_refline"][0]
+        self.assertGreater(float(ln.get_data()[1][0]), 0.0)  # 线自首类目累计起画
+        f3, axc = plt.subplots()
+        af_draw.gen_pareto(dict(d, no_pareto_refline=True), axc, _th, None)
+        ax2c = [a for a in axc.figure.axes if a is not axc][0]
+        self.assertEqual(len([l for l in ax2c.get_lines()
+                              if l.get_gid() == "_af_pareto_refline"]), 0)  # 80% 线消失
+        for N in (620, 1200):  # D3：步长兜底（原 Σ>600 StopIteration）
+            dn = {"categories": [f"域{i}" for i in range(1, 21)],
+                  "counts": [N - 19] + [1] * 19}  # Σ=N（原 -30 笔误 Σ=609）
+            f4, axd = plt.subplots()
+            af_draw.gen_pareto(dn, axd, _th, None)
+            self.assertEqual(axd.get_yticks()[-1], float(N))
+            self.assertAlmostEqual(axd.get_ylim()[1], float(N), places=0)
+            plt.close(f4)
+        for n in (2, 3, 4):  # D6：小 n 逐点 % 全标注（原 len(xs)<5 守卫误杀）
+            dnn = {"categories": [f"类{i}" for i in range(1, n + 1)],
+                   "counts": [5, 3, 2, 1][:n]}
+            f5, axe = plt.subplots()
+            af_draw.gen_pareto(dnn, axe, _th, None)
+            ax2e = [a for a in axe.figure.axes if a is not axe][0]
+            n_pct = sum(1 for t in ax2e.texts if t.get_text().endswith("%"))
+            self.assertEqual(n_pct, n + 1, f"n={n} 应 n 点标+80% 标签（越线注释以中文括号结尾不计）")
+            plt.close(f5)
+
+    def test_stacked_label_color_dual_path(self):
+        # Judge W D4 收口锁：stacked_bar 判色双路径（默认 tint 生效 vs --palette 跳过）五镜全零
+        with tempfile.TemporaryDirectory() as td:
+            d = {"labels": ["组1", "组2", "组3"],
+                 "series": {"甲系列": [18, 12, 25], "乙系列": [7, 9, 5], "丙系列": [3, 4, 2]}}
+            dp = os.path.join(td, "s.json")
+            json.dump(d, open(dp, "w", encoding="utf-8"), ensure_ascii=False)
+            for tag, extra in (("atlas", []), ("dark", ["--palette", "#002817,#1a3a4a,#3d405b"])):
+                rp = os.path.join(td, f"a_{tag}.json")
+                r = subprocess.run([sys.executable, GEN, "-t", "stacked_bar", "-d", dp,
+                                    "-o", os.path.join(td, f"s_{tag}.png"), "--cjk", "--dpi", "150",
+                                    "--self-audit-report", rp] + extra,
+                                   capture_output=True, text=True, timeout=300, cwd=self._ROOT)
+                self.assertEqual(r.returncode, 0, r.stderr[-300:])
+                with open(rp, encoding="utf-8") as fh:
+                    self.assertEqual(json.load(fh)["violations"], [], f"{tag} 路径应 0 违例")
+
     def test_dual_axis_ceiling_keys_pin_axis_top(self):
         # P2-B：right_ceiling 在图例带扩张后仍钉轴顶（双分支）
         from matplotlib.figure import Figure

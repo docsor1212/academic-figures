@@ -3240,7 +3240,7 @@ def main():
         "cmap": args.cmap,
         "vmin": args.vmin,
         "vmax": args.vmax,
-        "annot": args.annot, "annot_format": getattr(args, "annot_format", None), "bar_labels": bool(getattr(args, "bar_labels", False)), "line_labels": bool(getattr(args, "line_labels", False)), "cell_edge": bool(getattr(args, "cell_edge", False)), "discrete": bool(getattr(args, "discrete", False)), "palette": _pal, "square_cells": bool(getattr(args, "square_cells", False)),
+        "annot": args.annot, "annot_format": getattr(args, "annot_format", None), "bar_labels": bool(getattr(args, "bar_labels", False)), "line_labels": bool(getattr(args, "line_labels", False)), "cell_edge": bool(getattr(args, "cell_edge", False)), "discrete": bool(getattr(args, "discrete", False)), "palette": _pal, "palette_family": getattr(args, "palette_family", None), "square_cells": bool(getattr(args, "square_cells", False)),
         "horizontal": args.horizontal or args.type in ("hbar", "horizontal_bar"),
         "hatch": args.hatch, "sig_bracket": getattr(args, "sig_bracket", False),
         "sig_auto": getattr(args, "sig_auto", False), "gate": getattr(args, "gate", "basic"),

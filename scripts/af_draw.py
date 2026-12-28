@@ -1639,6 +1639,14 @@ def gen_stacked_bar(data, ax, theme, cjk_fp, **kwargs):
     show_total = data.get("show_total", False)  # show total on top of each bar
     errors = data.get("errors", None)  # optional error bars for totals
     use_hatch = kwargs.get("hatch", False)
+    # v9.8.0 D4 评审修正：判色输入=最终有效面色——主流程面积 tint 生效时实际渲染面是
+    # tint 后色（按 _area_face 判，9.7.0 默认主题 0 违例的语义）；tint 被跳过时
+    # （--palette/--palette-family/--alternate/语义色/--arena）实际面=原色（按 c 判，
+    # P1-B 暗板案）——与 gen_figure apply_area_tint 的 skip 条件逐项对齐，两案同过
+    from af_palette import area_face as _area_face
+    _tint_skip = bool(kwargs.get("palette") or kwargs.get("palette_family") is not None
+                      or kwargs.get("alternate") or theme.get("_semantic_applied")
+                      or kwargs.get("arena") not in (None, "off"))
 
     n_groups = len(labels)
     x = np.arange(n_groups)
@@ -1660,7 +1668,7 @@ def gen_stacked_bar(data, ax, theme, cjk_fp, **kwargs):
             if total > 0 and v / total > 0.05:  # only label segments > 5%
                 ax.text(x[j], bottoms[j] + v / 2, (f'{v:g}' if float(v).is_integer() else f'{v:.1f}') if not percentage else f'{v/total*100:.1f}%',
                         ha='center', va='center', fontsize=7,
-                        color=cell_text_color(c), fontweight='bold', zorder=3)  # v9.8.0 P1-B 按实际填充色判黑白（v8.6.0 按 tint 后有效面色判——实心柱填原色，深色板下黑字压深底 a11y 2.08:1 FAIL）
+                        color=cell_text_color(c if _tint_skip else _area_face(c, theme)), fontweight='bold', zorder=3)  # P1-B+D4：按最终有效面色判黑白（tint 跳过=原色 c；tint 生效=_area_face）
 
         bottoms += vals
 
@@ -2863,11 +2871,19 @@ def gen_pareto(data, ax, theme, cjk_fp, **kwargs):
     counts = list(data.get("counts", data.get("values", [])))
     if not cats or not counts or len(cats) != len(counts):
         raise ValueError("pareto: 需要 'categories'+'counts' 等长数组")
-    if any(not isinstance(c, (int, float)) or c < 0 for c in counts):
-        raise ValueError("pareto: counts 须为非负数")
+    # v9.8.0 D4 评审修正：bool 是 int 子类须显式排除；NaN/Inf 显式拒绝（报错语精确化）
+    if any(not isinstance(c, (int, float)) or isinstance(c, bool) or c < 0 for c in counts):
+        raise ValueError("pareto: counts 须为非负数（不接受布尔值）")
+    import math as _pm
+    if not all(_pm.isfinite(float(c)) for c in counts):
+        raise ValueError("pareto: counts 须为有限数值（NaN/±Infinity 拒绝）")
     n_total = sum(counts)
     if n_total <= 0:
         raise ValueError("pareto: Σ(counts) 须 > 0")
+
+    # 关闭项（数据级键，v9.8.0 Judge W D1/D2 修正：原只从 kwargs 读=用户不可达的死旗标）
+    no_zl = bool(data.get("no_pareto_zeroline", False))
+    no_ref = bool(data.get("no_pareto_refline", False))
 
     # 降序排序（stable 保持同值原序）
     pairs = sorted(zip(cats, counts), key=lambda x: -x[1])
@@ -2881,10 +2897,16 @@ def gen_pareto(data, ax, theme, cjk_fp, **kwargs):
         run += c
         cum.append(round(run / n_total * 100, 1))
 
-    # 构造 dual_axis 数据（首槽留空+零起点）
-    labels_p = [""] + cats_s
-    left_data = {"频数": [0] + counts_s}
-    right_data = {"累计占比（%）": [0.0] + cum}
+    # 构造 dual_axis 数据：默认首槽留空+零起点引线段（QCC 规范形）；
+    # no_pareto_zeroline=True 时去空槽，累计线自首类目起画（两流派开关真实生效）
+    if no_zl:
+        labels_p = cats_s
+        left_data = {"频数": counts_s}
+        right_data = {"累计占比（%）": cum}
+    else:
+        labels_p = [""] + cats_s
+        left_data = {"频数": [0] + counts_s}
+        right_data = {"累计占比（%）": [0.0] + cum}
     da_data = {
         "labels": labels_p,
         "left": left_data,
@@ -2913,28 +2935,20 @@ def gen_pareto(data, ax, theme, cjk_fp, **kwargs):
     twins = [a2 for a2 in fig.axes if a2 is not ax and a2.get_shared_x_axes().joined(ax, a2)]
     ax2 = twins[0] if twins else None
 
-    no_zl = kwargs.get("no_pareto_zeroline", False)
-    no_ref = kwargs.get("no_pareto_refline", False)
+    no_zl = bool(data.get("no_pareto_zeroline", False))
+    no_ref = bool(data.get("no_pareto_refline", False))
     show_bar_labels = kwargs.get("pareto_bar_labels", True)
     show_pct_labels = kwargs.get("pareto_pct_labels", True)
-
-    # ① 零高柱不参与 dataLim（宽度 0+锚点居中+relim）
-    zeroed = False
-    for r in ax.patches:
-        if r.get_height() == 0:
-            _cx = r.get_x() + r.get_width() / 2.0
-            r.set_width(0)
-            r.set_x(_cx)
-            zeroed = True
-    if zeroed:
-        ax.relim()
-        ax.autoscale_view()
 
     # ② 左轴满刻度 N（顶刻度标 N）+ 右轴 (0,100)
     # v9.8.0 修：刻度自适应——原两分支同一列表（20/40/60/80…），N<100 时越界刻度把
     # ylim 顶穿满刻度（实测 N=10 → ylim(0,80)），满刻度=N 规范形失效
+    # v9.8.0 D3 评审修正：步长元组扩到 5000+幂次兜底——Σ>600 曾 StopIteration 崩溃
     ax.set_ylim(0, n_total)
-    _step = next(s for s in (1, 2, 5, 10, 20, 50, 100) if n_total / s <= 6)
+    _step = next((s for s in (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000)
+                  if n_total / s <= 6), None)
+    if _step is None:
+        _step = int(10 ** _pm.ceil(_pm.log10(max(n_total / 6.0, 1.0))))
     _top = int(n_total // _step) * int(_step)
     _ticks = list(range(0, _top + 1, int(_step)))
     if _ticks[-1] != n_total:
@@ -2945,8 +2959,9 @@ def gen_pareto(data, ax, theme, cjk_fp, **kwargs):
 
     # ③ 80% 参考线+标签（v9.8.0：标签置线左下方 va=top——上方是图例默认区，会互压）
     if ax2 and not no_ref:
-        ax2.axhline(80.0, color=theme.get("ink", "#333333"), linestyle=(0, (1, 2)),
-                    linewidth=1.2, alpha=0.95, zorder=2.8)
+        _hl = ax2.axhline(80.0, color=theme.get("ink", "#333333"), linestyle=(0, (1, 2)),
+                          linewidth=1.2, alpha=0.95, zorder=2.8)
+        _hl.set_gid("_af_pareto_refline")  # D6 评审修正：⑥ 逐点标注按 gid 跳过参考线
         tr = _mt.blended_transform_factory(ax2.transAxes, ax2.transData)
         ax2.text(0.02, 76.5, "80%", transform=tr, ha="left", va="top",
                  fontsize=10, color=theme.get("ink_muted", "#666666"), zorder=4)
@@ -3008,10 +3023,13 @@ def gen_pareto(data, ax, theme, cjk_fp, **kwargs):
     if ax2 and show_pct_labels:
         _ink = theme.get("ink", "#333333")
         _mut = theme.get("ink_muted", "#666666")
-        # 收集累计线数据
+        # 收集累计线数据（D6 评审修正：原 len(xs)<5 守卫误杀 n≤3 类目的累计线——
+        # 改按 gid 跳参考线+恒定 y 的 2 点线兜底）
         for ln in ax2.get_lines():
+            if ln.get_gid() == "_af_pareto_refline":
+                continue
             xs, ys = ln.get_data()
-            if len(xs) < 5 or min(ys) == max(ys):
+            if len(xs) < 2 or (len(xs) == 2 and min(ys) == max(ys)):
                 continue
             n = len(xs)
             # 避让规则参数化：找 80% 线附近点与尾段密排点
@@ -3217,9 +3235,12 @@ def gen_dual_axis(data, ax, theme, cjk_fp, **kwargs):
                       file=sys.stderr)
 
     # v9.8.0 P2-C：柱顶/线点数值标签开关（CLI --bar-labels/--line-labels → kwargs 透传）
+    # D5 评审修正：标签落点须含组内偏移 offs（原只用组基线 x，≥2 左系列全部叠组中心互压）
     if kwargs.get("bar_labels") and left_type == "bar":
-        for _name, _values in left_series.items():
-            for _xi, _v in zip(x, _values):
+        _ns_lbl = max(len(left_series), 1)
+        for _si, (_name, _values) in enumerate(left_series.items()):
+            _off_lbl = (_si - (_ns_lbl - 1) / 2) * (0.72 / _ns_lbl)
+            for _xi, _v in zip(x + _off_lbl, _values):
                 if _v != 0:
                     ax.text(_xi, _v, f"{_v:g}", ha="center", va="bottom",
                             fontsize=theme["font_size"] - 1,
