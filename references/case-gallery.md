@@ -6,7 +6,7 @@
 > **回 INDEX**：SKILL.md「文件索引」。
 
 
-共 **140** 个案例（覆盖 48 种图型；随版本更新自动增长）。
+共 **141** 个案例（覆盖 49 种图型；随版本更新自动增长）。
 
 | 模板 | 图型 | 场景 | 解读（何时用 / 误用警示 / 要点） | 可运行命令 |
 |---|---|---|---|---|
@@ -150,3 +150,4 @@
 | `123-line-tip-cumulative` | line | — | 累计曲线斜率=瞬时小费流——放缓即淡季时段。误用警示：横轴是单序非时间。要点：cumulative 语义写进 y_label。 | `python3 scripts/gen_figure.py -t line -d templates/123-line-tip-cumulative.json -o line_tip_cum.pdf --cjk` |
 | `124-dumbbell-penguins-mass-range` | dumbbell | — | 两端=极值，Gentoo 上界远超他种。误用警示：极值对离群敏感——配箱线互补。要点：from/to 字段对。 | `python3 scripts/gen_figure.py -t dumbbell -d templates/124-dumbbell-penguins-mass-range.json -o dumbbell_mass.pdf --cjk` |
 | `125-lollipop-tip-rate-slots` | lollipop | — | 棒棒糖=横条减墨版——单值排序更干净。误用警示：小样本已过滤防噪声。要点：sort=value 默认降序。 | `python3 scripts/gen_figure.py -t lollipop -d templates/125-lollipop-tip-rate-slots.json -o lollipop_rate.pdf --cjk` |
+| `126-pareto-pedqc-defects` | pareto | — | 20 类 114 条缺陷——第 11 域（中医护理）首越 80% 线，分布较分散需多域协同。误用警示：类别须全入图不截断、分母 N 须声明。要点：引擎自算降序+累计%，柱顶/逐点全标注。 | `python3 scripts/gen_figure.py -t pareto -d templates/126-pareto-pedqc-defects.json -o pareto_pedqc.pdf --cjk --xtick-rotate 45` |
