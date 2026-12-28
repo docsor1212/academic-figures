@@ -3318,17 +3318,17 @@ def main():
                     fontsize=theme["font_size"] - 1, color="#555555",
                     fontproperties=cjk_fp if cjk_fp and has_cjk(_sub) else None)
         if getattr(args, "source", None):
-            # v4.0 来源注：整图底部小字（supxlabel 参与 tight_layout 自动让位，
-            # 不与 x 刻度标签重叠；组合图/双轴均安全）
+            # v4.0 来源注：整图底部小字（v7.6.1 bottom=0.18 预留带防 x 刻度挤压）
+            # v9.8.0：supxlabel→fig.text（supxlabel 托管定位无视 y 贴底=1px 边带墨迹）；
+            # 锚点留边按交付 dpi 换算 ≥32px——原 x=0.995 在 300dpi 只留 11px，必入
+            # 五镜 margin_ink 的 20px 边带（任何 --source 渲染恒 +30 违例）
             _src = str(args.source).strip()[:200]
-            try:
-                fig.supxlabel(_src, x=0.995, ha="right",
-                              fontsize=max(5.5, theme["font_size"] - 2), color="#777777",
-                              fontproperties=cjk_fp if cjk_fp and has_cjk(_src) else None)
-            except AttributeError:  # matplotlib<3.4 无 supxlabel：退化为 fig.text
-                fig.text(0.995, 0.005, _src, ha="right", va="bottom",
-                         fontsize=max(5.5, theme["font_size"] - 2), color="#777777",
-                         fontproperties=cjk_fp if cjk_fp and has_cjk(_src) else None)
+            _m = 32.0 / (args.dpi if args.dpi else theme["dpi"])  # 英寸
+            _xm = max(0.004, 1.0 - _m / max(fig.get_figwidth(), 0.1))
+            _ym = max(0.004, _m / max(fig.get_figheight(), 0.1))
+            fig.text(_xm, _ym, _src, ha="right", va="bottom",
+                     fontsize=max(5.5, theme["font_size"] - 2), color="#777777",
+                     fontproperties=cjk_fp if cjk_fp and has_cjk(_src) else None)
     if not is_self_managed:  # AF95：恢复 v8.2.7 的通用 xlabel/colorbar/legend/audit——
         # 8.2.8a 把这整块误嵌进 prisma 分支，导致非 prisma 图型全部丢失图例与 heatmap colorbar
         if args.xlabel:
@@ -3351,7 +3351,8 @@ def main():
         _dl = getattr(args, "direct_label", False) and args.type == "line"
         # v3.4.1（55 线发现）：dual_axis 的组合图例（左+右轴）由 gen_dual_axis 内部构建，
         # 主流程无参 ax.legend() 会用主轴 handles 重建→右轴系列（如 CRP）从图例消失。
-        if not _dl and args.type != "dual_axis" and not args.no_legend \
+        # v9.8.0：pareto 同为 dual_axis 底层+自管图例，一并排除（否则线系列条目被丢）。
+        if not _dl and args.type not in ("dual_axis", "pareto") and not args.no_legend \
                 and args.legend and ax.get_legend_handles_labels()[1]:
             legend_place(ax, theme, args.type, cjk_fp)  # v9.1.0：atelier stacked 外置（实测宽让边距）；他型 loc=best 原行为
         if args.type in ("bar", "grouped_bar", "hbar", "horizontal_bar", "line", "stacked_bar"):

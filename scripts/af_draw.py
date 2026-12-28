@@ -2893,6 +2893,9 @@ def gen_pareto(data, ax, theme, cjk_fp, **kwargs):
         if k in data:
             da_data[k] = data[k]
 
+    # v9.8.0：图例默认左上——柏拉图线右升形态左上三角天然留白（右上被累计线末段+
+    # 右轴占据，upper center 会压 90%+ 点标签）；用户显式 --legend-loc/--legend-outside 优先
+    kwargs.setdefault("legend_loc", "upper left")
     # 调 dual_axis 渲染基础层
     gen_dual_axis(da_data, ax, theme, cjk_fp, **kwargs)
 
@@ -2925,43 +2928,47 @@ def gen_pareto(data, ax, theme, cjk_fp, **kwargs):
     if ax2:
         ax2.set_ylim(0, 100)
 
-    # ③ 80% 参考线+标签
+    # ③ 80% 参考线+标签（v9.8.0：标签置线左下方 va=top——上方是图例默认区，会互压）
     if ax2 and not no_ref:
         ax2.axhline(80.0, color=theme.get("ink", "#333333"), linestyle=(0, (1, 2)),
                     linewidth=1.2, alpha=0.95, zorder=2.8)
         tr = _mt.blended_transform_factory(ax2.transAxes, ax2.transData)
-        ax2.text(0.02, 80.0, "80%", transform=tr, ha="left", va="bottom",
-                 fontsize=11, color=theme.get("ink", "#333333"), zorder=4)
+        ax2.text(0.02, 76.5, "80%", transform=tr, ha="left", va="top",
+                 fontsize=10, color=theme.get("ink_muted", "#666666"), zorder=4)
 
-    # ④ 标注越线项（首个 cum ≥ 80% 的类别）
+    # ④ 标注越线项（首个 cum ≥ 80% 的类别；v9.8.0 撤箭头改图内右下注释行——
+    # 实测 annotate 的 bbox 含箭头扫掠矩形，必罩住邻点 % 标签（互压根因）；
+    # 柱降序保证右下区柱最矮+累计线已升至高位，该锚点数学上普适无碰撞）
     if ax2 and not no_ref:
         for idx, cv in enumerate(cum):
             if cv >= 80.0:
-                _x = idx + 1  # +1 因首槽留空
-                ax2.annotate(f"↑ {cats_s[idx]}（{cv:.1f}%）",
-                             xy=(_x, cv), xytext=(_x + 0.3, cv + 5),
-                             fontsize=9, color=theme.get("ink", "#333333"),
-                             arrowprops={"arrowstyle": "->", "color": theme.get("ink", "#888888")},
-                             zorder=4)
+                _tr_n = _mt.blended_transform_factory(ax2.transAxes, ax2.transData)
+                ax2.text(0.98, 30.0, f"80% 线截断：前 {idx + 1} 项累计 {cv:.1f}% · 越线项：{cats_s[idx]}",
+                         transform=_tr_n, ha="right", va="center",
+                         fontsize=9, color=theme.get("ink_muted", "#666666"), zorder=4)
                 break
 
-    # ⑤ 柱顶频数标签（首根非零柱右置避让首点%标签）
+    # ⑤ 柱顶频数标签（v9.8.0：y 用轴分数锚——数据偏移量在 N 小时会把标签压进柱体；
+    # 首根非零柱右置避让首点%标签）
     if show_bar_labels:
         _first_done = False
         _ink = theme.get("ink", "#333333")
-        for idx, r in enumerate(ax.patches):
+        _tr_b = _mt.blended_transform_factory(ax.transData, ax.transAxes)
+        for r in ax.patches:
             h = r.get_height()
             if h and h > 0:
                 _cx = r.get_x() + r.get_width() / 2.0
+                _yf = h / n_total + 0.012
                 if not _first_done:
-                    ax.text(_cx + 0.42, h + n_total * 0.02, f"{h:.0f}",
+                    ax.text(_cx + 0.42, _yf, f"{h:.0f}", transform=_tr_b,
                             ha="left", va="bottom", fontsize=10, color=_ink)
                     _first_done = True
                 else:
-                    ax.text(_cx, h + n_total * 0.02, f"{h:.0f}",
+                    ax.text(_cx, _yf, f"{h:.0f}", transform=_tr_b,
                             ha="center", va="bottom", fontsize=10, color=_ink)
 
-    # ⑥ 累计线逐点 % 标签（参数化避让规则）
+    # ⑥ 累计线逐点 % 标签（参数化避让规则；v9.8.0 新增顶带守卫：yv≥93 的点一律
+    # 标在点下方奇偶双层——上方会越轴顶或入图例区；末点深降至 yv-9.5 避邻点标签）
     if ax2 and show_pct_labels:
         _ink = theme.get("ink", "#333333")
         _mut = theme.get("ink_muted", "#666666")
@@ -2980,17 +2987,25 @@ def gen_pareto(data, ax, theme, cjk_fp, **kwargs):
                 if i == 1:  # 首个非零点：右置避让首柱计数
                     ax2.text(xv - 0.05, yv + 4.2, f"{yv:.1f}%",
                              ha="right", va="bottom", fontsize=10, color=_ink)
-                elif i in _near_80 and i > 0 and i < len(_near_80):
-                    # 80% 线附近：两侧上下错位
-                    if _near_80.index(i) % 2 == 0:
-                        ax2.text(xv - 0.15, yv + 1.8, f"{yv:.1f}%",
-                                 ha="right", va="bottom", fontsize=10, color=_ink)
-                    else:
-                        ax2.text(xv + 0.15, yv + 3.2, f"{yv:.1f}%",
-                                 ha="left", va="bottom", fontsize=10, color=_ink)
-                elif i == n - 1:  # 末点：左下避让右轴
-                    ax2.text(xv - 0.15, yv - 4.2, f"{yv:.1f}%",
+                elif i == n - 1:  # 末点：左下深降避右轴 spine 与邻点标签
+                    ax2.text(xv - 0.15, yv - 9.5, f"{yv:.1f}%",
                              ha="right", va="top", fontsize=10, color=_ink)
+                elif yv >= 93:  # 顶带贴边：点下方奇偶双层防邻压
+                    if i % 2 == 0:
+                        ax2.text(xv, yv - 8.0, f"{yv:.1f}%",
+                                 ha="center", va="top", fontsize=10, color=_mut)
+                    else:
+                        ax2.text(xv, yv - 4.2, f"{yv:.1f}%",
+                                 ha="center", va="top", fontsize=10, color=_ink)
+                elif i in _near_80:
+                    # 80% 线邻域（v9.8.0 改奇上偶下：原左右交错在相邻槽两标签互指
+                    # （84.2%×86.8% 实测互压）——奇上 +3.0（避 80% 点线穿字）、偶下）
+                    if i % 2 == 1:
+                        ax2.text(xv, yv + 3.0, f"{yv:.1f}%",
+                                 ha="center", va="bottom", fontsize=10, color=_ink)
+                    else:
+                        ax2.text(xv, yv - 4.2, f"{yv:.1f}%",
+                                 ha="center", va="top", fontsize=10, color=_mut)
                 elif i >= _tail_start and i % 2 == 0:  # 尾段密排交错
                     ax2.text(xv, yv - 4.2, f"{yv:.1f}%",
                              ha="center", va="top", fontsize=10, color=_mut)
@@ -5816,7 +5831,6 @@ _RAW_GENERATORS = {
     "scatter": gen_scatter,
     "line": gen_line,
     "dual_axis": gen_dual_axis,
-    "pareto": gen_pareto,
     "pareto": gen_pareto,
 
     "box": gen_box,
