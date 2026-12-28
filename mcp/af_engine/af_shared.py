@@ -161,6 +161,9 @@ def tick_band_guard(fig, dpi, band=20):
             ren = fig.canvas.get_renderer()
             lo = None
             for a in fig.axes:
+                if not getattr(a, "axison", True):
+                    continue  # v9.8.1 修：axis('off') 图型（venn/flow/泳道）默认刻度 Text 仍报
+                    # visible——误触发会把整图收缩（金标 17 例漂移实锤），axison 才是真刻度轴
                 for t in a.get_xticklabels():
                     if not t.get_visible() or not (t.get_text() or "").strip():
                         continue
