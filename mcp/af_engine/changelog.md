@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v9.0.0（当前）** | 2026-12-27 | 主题系统 v3·aesthete 语域族：+4 主题（editorial 出版编辑/gallery 画廊冷调/product 产品 ledger/deep-pine 暗底 Pine），总 12→16 套；全部过灰度+CVD 双闸（灰度 6.4-6.9、CVD 10.5-14.9）；暗底 deep-pine 自带 ink/hairline/grid craft 键控；838 测试 |
+| **v9.1.0（当前）** | 2026-12-27 | 排版工艺 v2：measure_text_width 实测文字宽度（替代硬编码系数）；atelier stacked 图例外置；--consistent-colors 碰撞限定语补文档；836 测试 |
+| v9.0.0 | 2026-12-27 | 主题系统 v3·aesthete 语域族：+4 主题（editorial 出版编辑/gallery 画廊冷调/product 产品 ledger/deep-pine 暗底 Pine），总 12→16 套；全部过灰度+CVD 双闸（灰度 6.4-6.9、CVD 10.5-14.9）；暗底 deep-pine 自带 ink/hairline/grid craft 键控；838 测试 |
 | v8.9.0 | 2026-12-27 | 第 46 号图型 `dendrogram` 层次聚类树（scipy linkage：Ward/average/complete/single × 多度量，orientation top/left/right/bottom，color_threshold 颜色分簇，预计算 linkage_matrix 入口）；TestV80600 扩 1 项 dendrogram 渲染；835 测试 |
 | v8.8.0 | 2026-12-26 | 四刊联动主题色双闸重派：nature/lancet/nejm/science 色板按身份约束差分进化重派（hue 固定+逐槽 L* 身份带±12），灰度 ΔL* 5.2-5.3、CVD 10.5-13.4 全闸零问题（旧板 0.2-1.7/最差 3.0）；测试 +3 项（四刊闸锁）；836 测试 |
 | v8.7.0 | 2026-12-22 | 剂量与主角系统：`--protagonist`（主角保本色+线宽 1.5×，其余 mute 降饱和；auto=值和最大系列；atelier 下 line/grouped_bar/scatter 自动开）+ 主角不 tint 豁免（主角恒最深）+ `--consistent-colors` 跨图主色 sha1 稳定映射；主角面积/线/点三层分工与 tint/AF93 协同；833 测试 |
@@ -124,6 +125,16 @@
 
 ## 最近版本详情 Recent Details
 
+## 9.1.0 — 2026-12-27
+
+**排版工艺 v2**：
+
+- **atelier stacked 图例外置**：atelier 默认主题下 stacked_bar 图例自动右上外置——`legend_place`（af_shared）用 `measure_text_width` 实测最长图例文字宽度（数据坐标）收右边距让出外置带，并跳过 tight_layout 防重排压回轴内；对象级硬闸=图例 window_extent 与 axes 相交为空；其余图型/主题 `loc='best'` 原行为。
+- **`measure_text_width`**（af_shared）：matplotlib renderer 实测文字宽度（替代硬编码系数），返回数据坐标宽度；图例外置宽度计算为其首个真实消费路径。
+- **`--consistent-colors` 限定语**：SKILL 参数表补「碰撞组内按占用顺延」说明。
+- 顺带收口 8.9.0 评审账：dendrogram 叶字号令牌（apply_base_style 尊重 `_af_keep_tick_labelsize`）+ 横向往树距离轴标题 + 模板 110/111 数据去重 + SKILL 计数对账（45→46/41→46）。
+- 测试：TestV90100 新增 4 项（外置对象级硬闸/atelier-atlas 流水线烟测/实测宽度单测/--no-legend）；**840 测试**。
+
 ## 9.0.0 — 2026-12-27
 
 **主题系统 v3·aesthete 语域族（major）**：
@@ -133,23 +144,15 @@
 - deep-pine 为首个暗底主题——暗底面积浅填充/发丝轴/墨阶文字全部反转适配。
 - 测试：TestV80600 +4 项（四主题色闸+暗底键控检查）；**838 测试**。
 
+
 ## 8.9.0 — 2026-12-27
 
 **第 46 号图型 `dendrogram` 层次聚类树**：
 
-- **数据**：`matrix`（行=样本）→ scipy linkage 自动聚类；或 `linkage_matrix` 预计算。`method`（Ward/average/complete/single）×`metric`（euclidean 等）。
-- **方向**：`orientation` top/left/right/bottom——top 竖向叶标签 90° 旋转适合长名；left 适合基因/蛋白长标签。
-- **颜色**：`color_threshold`（比例×最大树高）以下链段按聚类分支着色（主题色系），以上链段 muted。`leaf_font_size` 控叶标签。
-- **守护**：样本 ≤500 行护栏（过大建议 cluster_heatmap 联动）；`_KNOWN_DATA_FIELDS` 补 method/metric/orientation/color_threshold/leaf_font_size/linkage_matrix。
-- 模板 ×2（Iris 四特征 Ward 聚类 / 基因表达横向聚类）；真实公开数据。
-- 测试：TestV80600 +dendrogram 渲染+白名单；**835 测试**。
-
-## 8.8.0 — 2026-12-26
-
-**四刊联动主题色双闸重派**：
-
-- **痛点**：nature/lancet/nejm/science 四刊联动色板（`--journal` 自动联动）灰度全对 ΔL* 仅 0.2-1.7、CVD 最差 3.0——灰度打印/色盲读者不可分，为 12-10 用户点名难看的主力。
-- **方法**：身份约束差分进化（hue 固定=刊物色相、逐槽 CIELAB L* 身份带 ±12、灰度/CVD 双闸罚分），候选×2 seed 竞争择优；lancet 槽带定向收紧（钢蓝槽 26-40、尾槽 62-80 防身份漂移）。
-- **结果**：四刊灰度 5.2-5.3（≥5）、CVD 10.5-13.4（≥10）全闸零问题；`categorical_probe` 零残留；色相身份保留（NEJM 砖红/柳叶刀钢蓝/NPG 三原色/Science 藏青可辨）。
-- 测试：`TestV80800JournalGates` 3 项（四刊闸锁+逐刊 palette_metrics 断言）；**836 测试**。
+- **数据**：`matrix`（行=样本）→ scipy linkage 自动聚类，或 `linkage_matrix` 预计算；`method`（Ward/average/complete/single）×`metric`（euclidean 等）。
+- **方向**：`orientation` top/left/right/bottom——top 竖向叶标签 90° 旋转适合长名，left 适合基因/蛋白长标签。
+- **颜色**：`color_threshold`（比例×最大树高）以下链段按聚类分支着色（主题色系），以上链段 muted；`leaf_font_size` 控叶标签。
+- **守护**：样本 ≤500 行护栏；诊断白名单补 method/metric/orientation/color_threshold/leaf_font_size/linkage_matrix。
+- 模板 ×2（Iris 四特征 Ward 聚类 / 基因表达横向聚类），真实公开数据。
+- 测试：TestV80600 扩 dendrogram 渲染+白名单；**834 测试**。
 

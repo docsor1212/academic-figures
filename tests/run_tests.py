@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 9.0.0", self.zh)
-        self.assertIn("version: 9.0.0", self.en)
+        self.assertIn("version: 9.1.0", self.zh)
+        self.assertIn("version: 9.1.0", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 9.0.0", self.zh)
-        self.assertIn("version: 9.0.0", self.en)
+        self.assertIn("version: 9.1.0", self.zh)
+        self.assertIn("version: 9.1.0", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 9.0.0", self.zh)
-        self.assertIn("version: 9.0.0", self.en)
+        self.assertIn("version: 9.1.0", self.zh)
+        self.assertIn("version: 9.1.0", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 9.0.0", zh)
+        self.assertIn("version: 9.1.0", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.0.0", t, name)
+            self.assertIn("version: 9.1.0", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.0.0", t, name)
+            self.assertIn("version: 9.1.0", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.0.0", t, name)
+            self.assertIn("version: 9.1.0", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.0.0", t, name)
+            self.assertIn("version: 9.1.0", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -13949,6 +13949,94 @@ class TestV80600AtelierCraft(unittest.TestCase):
         # 源码锁：atelier 默认门必须判 is None（三态），不得用 not 吞掉显式关闭
         self.assertIn("args.direct_label is None:", src,
                       "atelier 直接标注门必须三态判（is None）")
+
+
+
+class TestV90100TypographyCraft(unittest.TestCase):
+    """v9.1.0 排版工艺 v2：atelier stacked 图例外置（legend_place：measure_text_width
+    实测最长图例文字→数据坐标宽→收右边距+跳 tight_layout）+ measure_text_width 真实消费。
+    对象级硬闸（Judge V 9.1.0 处方）：外置时图例 window_extent 与 axes 相交=∅。"""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, SCRIPT_DIR)
+        import gen_figure as _gf
+        import af_shared as _ash
+        cls.gf, cls.ash = _gf, _ash
+
+    def test_legend_outside_object_gate(self):
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        fig, ax = plt.subplots(figsize=(7, 4))
+        theme = dict(self.gf.THEMES["atelier"])
+        theme["theme_key"] = "atelier"
+        ax.bar([0, 1], [1, 2], label="系列甲组名称相当长（对照护理全程组）")
+        ax.bar([0, 1], [1, 1], bottom=[1, 2], label="系列乙组名称相当长（强化随访方案组）")
+        try:
+            mode = self.ash.legend_place(ax, theme, "stacked_bar", None)
+            self.assertEqual(mode, "outside")
+            fig.canvas.draw()
+            r = fig.canvas.get_renderer()
+            lb = ax.get_legend().get_window_extent(r)
+            ab = ax.get_window_extent(r)
+            self.assertFalse(lb.overlaps(ab), f"图例仍与轴相交：{lb} vs {ab}")
+            self.assertLess(fig.subplotpars.right, 0.90)
+            theme_a = dict(self.gf.THEMES["atlas"])
+            fig2, ax2 = plt.subplots(figsize=(7, 4))
+            ax2.bar([0, 1], [1, 2], label="系列甲")
+            self.assertEqual(self.ash.legend_place(ax2, theme_a, "stacked_bar", None), "best")
+            plt.close(fig2)
+        finally:
+            plt.close(fig)
+
+    def test_stacked_atelier_pipeline_smoke(self):
+        data = {"labels": ["一月", "二月", "三月"],
+                "series": {"系列甲组名称相当长（对照护理全程组）": [30, 20, 50],
+                           "系列乙组名称相当长（强化随访方案组）": [25, 35, 40],
+                           "系列丙组名称相当长（延期随访观察队列）": [45, 45, 10]}}
+        dp = os.path.join(tempfile.gettempdir(), "v90100_stacked.json")
+        with open(dp, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False)
+        outs = {}
+        for th in ("atelier", "atlas"):
+            op = os.path.join(tempfile.gettempdir(), f"v90100_{th}.png")
+            cmd = [sys.executable, GEN, "-t", "stacked_bar", "-d", dp, "-o", op, "--theme", th, "--cjk"]
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+            self.assertEqual(r.returncode, 0, f"{th} 渲染失败: {r.stderr[-300:]}")
+            self.assertTrue(os.path.exists(op))
+            outs[th] = op
+        import filecmp
+        self.assertFalse(filecmp.cmp(outs["atelier"], outs["atlas"], shallow=False),
+                         "atelier 外置与 atlas 原行为输出不应逐字节相同")
+        os.remove(dp)
+        for p in outs.values():
+            os.remove(p)
+
+    def test_measure_text_width_unit(self):
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        fig, ax = plt.subplots()
+        ax.set_xlim(0, 10)
+        fig.canvas.draw()
+        w1 = self.ash.measure_text_width(ax, "a", 10)
+        w2 = self.ash.measure_text_width(ax, "aaaaaaaaaa", 10)
+        self.assertGreater(w1, 0)
+        self.assertGreater(w2, w1)
+        plt.close(fig)
+
+    def test_no_legend_flag_smoke(self):
+        data = {"labels": ["一月", "二月"], "series": {"甲": [1, 2], "乙": [2, 1]}}
+        dp = os.path.join(tempfile.gettempdir(), "v90100_nl.json")
+        with open(dp, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False)
+        op = os.path.join(tempfile.gettempdir(), "v90100_nl.png")
+        cmd = [sys.executable, GEN, "-t", "stacked_bar", "-d", dp, "-o", op, "--no-legend"]
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr[-200:])
+        os.remove(dp)
+        os.remove(op)
 
 
 if __name__ == "__main__":

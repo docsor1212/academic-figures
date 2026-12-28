@@ -108,6 +108,7 @@ def gen_dendrogram(data, ax, theme, cjk_fp, **kwargs):
         coll.set_linewidth(1.3)
     ax.tick_params(axis="x" if orient in ("top", "bottom") else "y",
                    labelsize=leaf_fs)
+    ax._af_keep_tick_labelsize = leaf_fs  # v8.9.0 专属刻度令牌：apply_base_style 后置重置时保留叶字号
     for lbl in ax.get_xticklabels() + ax.get_yticklabels():
         lbl.set_color(_ink)
         _p = _fp(cjk_fp, lbl.get_text())
@@ -118,6 +119,9 @@ def gen_dendrogram(data, ax, theme, cjk_fp, **kwargs):
     if orient in ("top", "bottom"):
         _yl = "合并距离" if (cjk_fp or theme.get("ink")) else "Merge distance"
         ax.set_ylabel(_yl)
+    else:  # left/right：距离轴在 x（v8.9.0 评审 P1 补轴标题）
+        _xl = "合并距离" if (cjk_fp or theme.get("ink")) else "Merge distance"
+        ax.set_xlabel(_xl)
 
     _info = {"n_leaves": n_leaves, "method": method, "metric": metric,
              "max_dist": round(float(Z[:, 2].max()), 4)}
