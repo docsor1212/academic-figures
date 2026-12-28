@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v9.1.0: Publication-quality academic figure generator.
+academic-figures v9.2.0: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
