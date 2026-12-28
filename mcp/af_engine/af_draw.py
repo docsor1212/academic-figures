@@ -2843,6 +2843,166 @@ def validate_swimmer(data):
     return fatal
 
 
+def gen_pareto(data, ax, theme, cjk_fp, **kwargs):
+    """QCC 柏拉图（Pareto, v9.8.0 第 49 号图型）：柱=频数降序、右轴=累计百分比。
+
+    数据 schema：{"categories": [...], "counts": [...]}（引擎自算累计%与排序）。
+    自动完成：降序、累计%、首槽留空+left[0]=0/right[0]=0 构造、right_floor=0、
+    零高柱不参与 dataLim（relim 修正）、左轴 (0,N)+顶刻度 N、右轴 (0,100)、
+    80% 点状参考线+标签、柱顶频数标签、累计线逐点 % 标签（避让规则参数化）。
+    关闭项：no_pareto_zeroline=True 关零起点引线段、no_pareto_refline=True 关 80% 线。
+    """
+    import matplotlib.transforms as _mt
+
+    cats = list(data.get("categories", data.get("labels", [])))
+    counts = list(data.get("counts", data.get("values", [])))
+    if not cats or not counts or len(cats) != len(counts):
+        raise ValueError("pareto: 需要 'categories'+'counts' 等长数组")
+    if any(not isinstance(c, (int, float)) or c < 0 for c in counts):
+        raise ValueError("pareto: counts 须为非负数")
+    n_total = sum(counts)
+    if n_total <= 0:
+        raise ValueError("pareto: Σ(counts) 须 > 0")
+
+    # 降序排序（stable 保持同值原序）
+    pairs = sorted(zip(cats, counts), key=lambda x: -x[1])
+    cats_s = [p[0] for p in pairs]
+    counts_s = [p[1] for p in pairs]
+
+    # 累计 %
+    cum = []
+    run = 0
+    for c in counts_s:
+        run += c
+        cum.append(round(run / n_total * 100, 1))
+
+    # 构造 dual_axis 数据（首槽留空+零起点）
+    labels_p = [""] + cats_s
+    left_data = {"频数": [0] + counts_s}
+    right_data = {"累计占比（%）": [0.0] + cum}
+    da_data = {
+        "labels": labels_p,
+        "left": left_data,
+        "right": right_data,
+        "right_floor": 0,
+        "left_ylabel": f"频数（N={n_total}）",
+        "right_ylabel": "累计占比（%）",
+    }
+    # 透传用户标题/来源
+    for k in ("title", "subtitle", "source"):
+        if k in data:
+            da_data[k] = data[k]
+
+    # 调 dual_axis 渲染基础层
+    gen_dual_axis(da_data, ax, theme, cjk_fp, **kwargs)
+
+    # ---- 柏拉图专属后处理 ----
+    fig = ax.figure
+    twins = [a2 for a2 in fig.axes if a2 is not ax and a2.get_shared_x_axes().joined(ax, a2)]
+    ax2 = twins[0] if twins else None
+
+    no_zl = kwargs.get("no_pareto_zeroline", False)
+    no_ref = kwargs.get("no_pareto_refline", False)
+    show_bar_labels = kwargs.get("pareto_bar_labels", True)
+    show_pct_labels = kwargs.get("pareto_pct_labels", True)
+
+    # ① 零高柱不参与 dataLim（宽度 0+锚点居中+relim）
+    zeroed = False
+    for r in ax.patches:
+        if r.get_height() == 0:
+            _cx = r.get_x() + r.get_width() / 2.0
+            r.set_width(0)
+            r.set_x(_cx)
+            zeroed = True
+    if zeroed:
+        ax.relim()
+        ax.autoscale_view()
+
+    # ② 左轴满刻度 N（顶刻度标 N）+ 右轴 (0,100)
+    ax.set_ylim(0, n_total)
+    ax.set_yticks([0, 20, 40, 60, 80, 100, int(n_total)] if n_total > 100
+                  else [0, 20, 40, 60, 80, int(n_total)])
+    if ax2:
+        ax2.set_ylim(0, 100)
+
+    # ③ 80% 参考线+标签
+    if ax2 and not no_ref:
+        ax2.axhline(80.0, color=theme.get("ink", "#333333"), linestyle=(0, (1, 2)),
+                    linewidth=1.2, alpha=0.95, zorder=2.8)
+        tr = _mt.blended_transform_factory(ax2.transAxes, ax2.transData)
+        ax2.text(0.02, 80.0, "80%", transform=tr, ha="left", va="bottom",
+                 fontsize=11, color=theme.get("ink", "#333333"), zorder=4)
+
+    # ④ 标注越线项（首个 cum ≥ 80% 的类别）
+    if ax2 and not no_ref:
+        for idx, cv in enumerate(cum):
+            if cv >= 80.0:
+                _x = idx + 1  # +1 因首槽留空
+                ax2.annotate(f"↑ {cats_s[idx]}（{cv:.1f}%）",
+                             xy=(_x, cv), xytext=(_x + 0.3, cv + 5),
+                             fontsize=9, color=theme.get("ink", "#333333"),
+                             arrowprops={"arrowstyle": "->", "color": theme.get("ink", "#888888")},
+                             zorder=4)
+                break
+
+    # ⑤ 柱顶频数标签（首根非零柱右置避让首点%标签）
+    if show_bar_labels:
+        _first_done = False
+        _ink = theme.get("ink", "#333333")
+        for idx, r in enumerate(ax.patches):
+            h = r.get_height()
+            if h and h > 0:
+                _cx = r.get_x() + r.get_width() / 2.0
+                if not _first_done:
+                    ax.text(_cx + 0.42, h + n_total * 0.02, f"{h:.0f}",
+                            ha="left", va="bottom", fontsize=10, color=_ink)
+                    _first_done = True
+                else:
+                    ax.text(_cx, h + n_total * 0.02, f"{h:.0f}",
+                            ha="center", va="bottom", fontsize=10, color=_ink)
+
+    # ⑥ 累计线逐点 % 标签（参数化避让规则）
+    if ax2 and show_pct_labels:
+        _ink = theme.get("ink", "#333333")
+        _mut = theme.get("ink_muted", "#666666")
+        # 收集累计线数据
+        for ln in ax2.get_lines():
+            xs, ys = ln.get_data()
+            if len(xs) < 5 or min(ys) == max(ys):
+                continue
+            n = len(xs)
+            # 避让规则参数化：找 80% 线附近点与尾段密排点
+            _near_80 = [i for i, yv in enumerate(ys) if 70 <= yv <= 90]
+            _tail_start = max(0, n - max(2, n // 5))
+            for i, (xv, yv) in enumerate(zip(xs, ys)):
+                if i == 0 or yv <= 0:
+                    continue
+                if i == 1:  # 首个非零点：右置避让首柱计数
+                    ax2.text(xv - 0.05, yv + 4.2, f"{yv:.1f}%",
+                             ha="right", va="bottom", fontsize=10, color=_ink)
+                elif i in _near_80 and i > 0 and i < len(_near_80):
+                    # 80% 线附近：两侧上下错位
+                    if _near_80.index(i) % 2 == 0:
+                        ax2.text(xv - 0.15, yv + 1.8, f"{yv:.1f}%",
+                                 ha="right", va="bottom", fontsize=10, color=_ink)
+                    else:
+                        ax2.text(xv + 0.15, yv + 3.2, f"{yv:.1f}%",
+                                 ha="left", va="bottom", fontsize=10, color=_ink)
+                elif i == n - 1:  # 末点：左下避让右轴
+                    ax2.text(xv - 0.15, yv - 4.2, f"{yv:.1f}%",
+                             ha="right", va="top", fontsize=10, color=_ink)
+                elif i >= _tail_start and i % 2 == 0:  # 尾段密排交错
+                    ax2.text(xv, yv - 4.2, f"{yv:.1f}%",
+                             ha="center", va="top", fontsize=10, color=_mut)
+                else:
+                    ax2.text(xv, yv + 2.6, f"{yv:.1f}%",
+                             ha="center", va="bottom", fontsize=10, color=_ink)
+
+    return {"n_total": n_total, "categories": cats_s, "counts": counts_s,
+            "cumulative_pct": cum, "crossing_index": next(
+                (i for i, cv in enumerate(cum) if cv >= 80.0), None)}
+
+
 def gen_dual_axis(data, ax, theme, cjk_fp, **kwargs):
     """Dual Y-axis chart, canonical 左柱右线 form (v3.10): left-axis series draw
     as BARS, right-axis series as dashed LINES — override per side with data keys
@@ -5656,6 +5816,8 @@ _RAW_GENERATORS = {
     "scatter": gen_scatter,
     "line": gen_line,
     "dual_axis": gen_dual_axis,
+    "pareto": gen_pareto,
+    "pareto": gen_pareto,
 
     "box": gen_box,
     "boxplot": gen_box,
