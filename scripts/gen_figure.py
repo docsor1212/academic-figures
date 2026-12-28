@@ -2659,7 +2659,7 @@ def main():
     parser.add_argument("--cmap", default=None, help="热图配色映射（colormap）"); parser.add_argument("--vmin", type=float, default=None, help="热图色阶下限")
     parser.add_argument("--vmax", type=float, default=None, help="热图色阶上限")
     parser.add_argument("--annot", nargs="?", const="auto", default=None, metavar="on|auto|off", help="热图格内数值标注（v7.9.1：auto=超 30 行/列自动隐藏）；--cell-edge 格线描边（低对比色阶保结构）"); parser.add_argument("--cell-edge", action="store_true", help=argparse.SUPPRESS)
-    parser.add_argument("--discrete", action="store_true", help="热图离散色阶（有序离散标度：阶梯映射+离散色标，v7.9.1）"); parser.add_argument("--palette", default=None, metavar='"#hex,#hex,..."', help="外部配色注入（v7.9.1）：分类图按序替换主题系列色，热图按给定顺序构建连续色阶（浅端对齐低值）；flow 图取首色为主链基色、尾色为终点强调色，自动衍生同族明度阶梯（v8.0.4）"); parser.add_argument("--square-cells", action="store_true", help="热图格子等宽高（v8.3.9；矩阵宽高比悬殊时更易读）"); parser.add_argument("--xtick-rotate", default="auto", metavar="0|30|45|90|auto", help="固定 x 刻度角度（v8.3.9；auto=自动降级阶梯）"); parser.add_argument("--a11y-report", action="store_true", help="可访问性审计（v8.4.0）：文本对比/色板灰度与色盲检查，写 <out>.a11y.json"); parser.add_argument("--palette-file", default=None, metavar="FILE.json", help="品牌/自定义配色文件（v8.4.3）：colors/roles/charts 三层，优先级 --palette > charts[type] > colors"); parser.add_argument("--export-palette", default=None, metavar="FILE.json", help="导出当前解析色板与度量（L*/对比/CVD/角色）"); parser.add_argument("--palette-family", default=None, metavar="GxW", help="色族分层板（v8.5.1）：组数x档数（如 3x3）；族优先展开、族内明度阶梯；被显式 --palette 覆盖")
+    parser.add_argument("--discrete", action="store_true", help="热图离散色阶（有序离散标度：阶梯映射+离散色标，v7.9.1）"); parser.add_argument("--annot-format", default=None, metavar='"{:.0f}" 格式串', help="热图格内数值格式（v9.8.0：默认按数据形态自动选——全整数 {:.0f}，否则 {:+.1f}）"); parser.add_argument("--bar-labels", action="store_true", help="dual_axis 柱顶数值直标（v9.8.0 P2-C）"); parser.add_argument("--line-labels", action="store_true", help="dual_axis 线点数值直标（v9.8.0 P2-C）"); parser.add_argument("--palette", default=None, metavar='"#hex,#hex,..."', help="外部配色注入（v7.9.1）：分类图按序替换主题系列色，热图按给定顺序构建连续色阶（浅端对齐低值）；flow 图取首色为主链基色、尾色为终点强调色，自动衍生同族明度阶梯（v8.0.4）"); parser.add_argument("--square-cells", action="store_true", help="热图格子等宽高（v8.3.9；矩阵宽高比悬殊时更易读）"); parser.add_argument("--xtick-rotate", default="auto", metavar="0|30|45|90|auto", help="固定 x 刻度角度（v8.3.9；auto=自动降级阶梯）"); parser.add_argument("--a11y-report", action="store_true", help="可访问性审计（v8.4.0）：文本对比/色板灰度与色盲检查，写 <out>.a11y.json"); parser.add_argument("--palette-file", default=None, metavar="FILE.json", help="品牌/自定义配色文件（v8.4.3）：colors/roles/charts 三层，优先级 --palette > charts[type] > colors"); parser.add_argument("--export-palette", default=None, metavar="FILE.json", help="导出当前解析色板与度量（L*/对比/CVD/角色）"); parser.add_argument("--palette-family", default=None, metavar="GxW", help="色族分层板（v8.5.1）：组数x档数（如 3x3）；族优先展开、族内明度阶梯；被显式 --palette 覆盖")
     parser.add_argument("--font", nargs="?", const="sans", default=None, metavar="sans|helvetica|arial|serif", help="字体家族（v8.3.8）：按可用性解析并回退（Arial→Liberation Sans、Helvetica→Nimbus Sans、serif→DejaVu Serif）；CJK 仍自动挂中文字体")
     parser.add_argument("--semantic", nargs="?", const="on", default=None, metavar="on|off",
                         help="语义配色角色（v8.3.7）：数据带 roles 映射时自动生效；--semantic on 另按名称关键词自动识别对照/处理/疾病/获益（默认主题 atlas/atelier）")
@@ -2927,7 +2927,7 @@ def main():
         args.direct_label = True  # 设计语言第二刀：品牌/顶刊风格下 line 默认直接标注（显式 --no-direct-label 尊重，v8.6.0）
     if args.style == "nature-clean":
         # ── v3.3：顶刊版式（设计语言包第一刀）——纯增量，默认行为零变化 ──
-        args.theme = "okabe-ito"
+        if not args.theme: args.theme = "okabe-ito"  # v9.8.0 P3-A：显式 --theme 优先（原无条件覆盖）
         _STYLE_NO_GRID[0] = True
         plt.rcParams.update({
             "axes.spines.top": False,
@@ -2939,8 +2939,8 @@ def main():
             "axes.titleweight": "bold",
             "axes.titlelocation": "left",
         })
-        print("[style] nature-clean：Okabe-Ito 配色 + 去顶右框线 + 无网格 + 无框图例"
-              "（Nature 系版式语言）", file=sys.stderr)
+        print("[style] nature-clean：去顶右框线 + 无网格 + 无框图例（Nature 系版式语言；"
+              "配色=显式 --theme 优先，未指定用 Okabe-Ito）", file=sys.stderr)
 
     if getattr(args, "area", False) and args.type != "venn":
         # v3.6：与其他静默忽略项统一口径——显式告知而非致命错（limits/faq 已同步）
@@ -3240,7 +3240,7 @@ def main():
         "cmap": args.cmap,
         "vmin": args.vmin,
         "vmax": args.vmax,
-        "annot": args.annot, "cell_edge": bool(getattr(args, "cell_edge", False)), "discrete": bool(getattr(args, "discrete", False)), "palette": _pal, "square_cells": bool(getattr(args, "square_cells", False)),
+        "annot": args.annot, "annot_format": getattr(args, "annot_format", None), "bar_labels": bool(getattr(args, "bar_labels", False)), "line_labels": bool(getattr(args, "line_labels", False)), "cell_edge": bool(getattr(args, "cell_edge", False)), "discrete": bool(getattr(args, "discrete", False)), "palette": _pal, "square_cells": bool(getattr(args, "square_cells", False)),
         "horizontal": args.horizontal or args.type in ("hbar", "horizontal_bar"),
         "hatch": args.hatch, "sig_bracket": getattr(args, "sig_bracket", False),
         "sig_auto": getattr(args, "sig_auto", False), "gate": getattr(args, "gate", "basic"),
@@ -3318,14 +3318,12 @@ def main():
                     fontsize=theme["font_size"] - 1, color="#555555",
                     fontproperties=cjk_fp if cjk_fp and has_cjk(_sub) else None)
         if getattr(args, "source", None):
-            # v4.0 来源注：整图底部小字（v7.6.1 bottom=0.18 预留带防 x 刻度挤压）
-            # v9.8.0：supxlabel→fig.text（supxlabel 托管定位无视 y 贴底=1px 边带墨迹）；
-            # 锚点留边按交付 dpi 换算 ≥32px——原 x=0.995 在 300dpi 只留 11px，必入
-            # 五镜 margin_ink 的 20px 边带（任何 --source 渲染恒 +30 违例）
+            # v4.0 来源注（v7.6.1 bottom=0.18 预留带防 x 刻度挤压）；v9.8.0：supxlabel→fig.text
+            # （托管定位无视 y 贴底=1px 边带墨迹）+ 锚点留边按交付 dpi 换算 ≥32px
+            # （原 x=0.995 在 300dpi 只留 11px，必入五镜 margin_ink 20px 边带=恒 +30 违例）
             _src = str(args.source).strip()[:200]
             _m = 32.0 / (args.dpi if args.dpi else theme["dpi"])  # 英寸
-            _xm = max(0.004, 1.0 - _m / max(fig.get_figwidth(), 0.1))
-            _ym = max(0.004, _m / max(fig.get_figheight(), 0.1))
+            _xm = max(0.004, 1.0 - _m / max(fig.get_figwidth(), 0.1)); _ym = max(0.004, _m / max(fig.get_figheight(), 0.1))
             fig.text(_xm, _ym, _src, ha="right", va="bottom",
                      fontsize=max(5.5, theme["font_size"] - 2), color="#777777",
                      fontproperties=cjk_fp if cjk_fp and has_cjk(_src) else None)
@@ -3342,6 +3340,7 @@ def main():
         # Colorbar (for heatmap only — extra must be a ScalarMappable)
         if extra is not None and hasattr(extra, 'get_cmap'):
             cbar = fig.colorbar(extra, ax=ax, shrink=0.8)
+            if getattr(ax, "_af_discrete", False): from matplotlib.ticker import MaxNLocator; cbar.locator = MaxNLocator(integer=True); cbar.update_ticks()  # v9.8.0 P3-C：--discrete 离散色标刻度取整（原 0.8/1.6/2.4 分箱边界值）
             cbar_label = data.get("cbar_label", args.ylabel)
             if cbar_label:
                 cbar.set_label(cbar_label, fontsize=theme["font_size"] - 1,
