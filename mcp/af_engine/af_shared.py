@@ -145,6 +145,43 @@ def ensure_figure_fit(fig, pad=0.004):
         return False
 
 
+def tick_band_guard(fig, dpi, band=20):
+    """v9.8.0 机制闸：x 刻度标签触及交付画布底边带（与五镜 margin_ink 同口径
+    20px@dpi）时抬升 bottom 让位——只升不降，对已合规渲染零作用（金标零漂移）。
+    背景：v7.6.1 的 bottom=0.18 预留带只在 --source 时开；裸命令（无 title/source）
+    + 旋转刻度的渲染曾恒染底带墨迹（用户需手调宽高=违反出图即成品铁律）。
+    返回 True=发生调整。永不抛异常。"""
+    try:
+        if not fig.axes:
+            return False
+        _d0 = fig.dpi
+        fig.set_dpi(dpi)
+        try:
+            fig.canvas.draw()
+            ren = fig.canvas.get_renderer()
+            lo = None
+            for a in fig.axes:
+                for t in a.get_xticklabels():
+                    if not t.get_visible() or not (t.get_text() or "").strip():
+                        continue
+                    bb = t.get_window_extent(renderer=ren)
+                    lo = bb.y0 if lo is None else min(lo, bb.y0)
+            if lo is None or lo >= band + 2:
+                return False
+            _h_px = fig.get_figheight() * dpi
+            need = (band + 6 - lo) / _h_px
+            cur = fig.subplotpars.bottom
+            fig.subplots_adjust(bottom=min(0.5, cur + need))
+            fig.canvas.draw()
+            print(f"[guard] x 刻度触底边带 {band}px——bottom 抬升 {need:.3f} 让位"
+                  f"（tick_band_guard）", file=sys.stderr)
+            return True
+        finally:
+            fig.set_dpi(_d0)
+    except Exception:
+        return False
+
+
 def advise_colorblind(theme, n_series, stream=None):
     """v7.9.0 AF29：非色盲安全主题×≥3 系列时 stderr 一行提示（默认主题 glm-brand
     为品牌钦定不动，仅提示不强制；色盲安全场景建议 --theme okabe-ito）。永不抛异常。"""
@@ -345,6 +382,7 @@ CHART_NOTES = {
     "scatter": "scatter: JSON 或 CSV；groups 字段区分颜色；--no-trend 关闭趋势线；x_label/y_label 数据级轴标题可选（v8.2.5）。",
     "line": "line: JSON series 或多列 CSV；x 轴标签 JSON labels 或 CSV 首列；series 可带 errors 误差带；y_label/x_label 轴标题可选。",
     "dual_axis": "dual_axis: 需要 JSON 含 left/right 两个 series 定义；CSV 不支持双轴。",
+    "pareto": "pareto: QCC 柏拉图；JSON {categories:[...], counts:[...]}（引擎自算降序+累计%），CSV 不支持。零起点引线/80% 线/越线项注释自动；no_pareto_zeroline/no_pareto_refline 可关（v9.8.0）。",
     "box": "box: 箱线图；CSV 每列一分布，或 JSON datasets/series={组名: 数值数组}+labels 组名列表；x_label/y_label 数据级轴标题可选（v8.2.4）。",
     "forest": "forest: meta 分析森林图；JSON estimates/ci_low/ci_high 必填，可选 weights/overall/heterogeneity/events。",
     "km": "km: Kaplan-Meier；groups={组名:[[时间,事件0/1],...]} 患者级原始数据（≥2 组自动 log-rank+风险表+中位生存）或 {组名:[[时间,生存率],...]} 预计算曲线（此形态跳过自动统计并提示）；可选 log_rank={\"p\":...}/risk_table/median_survival 直接提供。",
@@ -484,6 +522,7 @@ DEMO_DATA = {
                 "group": ["CR", "CR", "PR", "PR", "PR", "PR", "SD", "SD", "SD", "PD", "PD", "PD"],
                 "milestones": [[8.2], [9.5], [6.1], [7.0], [10.2], [], [5.5], [], [], [], [], []], "ongoing": [True, True, True, False, True, False, False, False, False, False, False, False], "ref_lines": [12, 24]},
     "dual_axis": {"labels": ["0周", "4周", "8周", "12周"], "left": {"DAS28": [5.8, 4.2, 3.5, 3.0]}, "right": {"CRP(mg/L)": [42, 30, 22, 16]}},
+    "pareto": {"categories": ["文档书写", "用药核对", "管路滑脱", "跌倒", "标识缺失", "其他"], "counts": [28, 16, 9, 5, 3, 2]},
     "flow": {"layout": "chain", "nodes": [{"id": "A", "label": "纳入", "sublabel": "n=240", "color": "#2E5E8F"}, {"id": "B", "label": "随机分组", "sublabel": "1:1", "color": "#FFB627"}, {"id": "C", "label": "干预", "sublabel": "12 周", "color": "#6BA776"}, {"id": "D", "label": "随访", "sublabel": "48 周", "color": "#5BA0A0"}], "edges": [{"from": "A", "to": "B"}, {"from": "B", "to": "C", "label": "ITT"}, {"from": "C", "to": "D"}, {"from": "D", "to": "B", "label": "脱落再入组", "dashed": True}]},
     "prisma": {"records_identified": 128, "duplicates_removed": 23, "records_excluded": 61, "reports_not_retrieved": 3, "exclusion_reasons": {"人群不符": 5, "干预不符": 7, "数据不可用": 4}, "studies_included": 25},
     "lollipop": {"values": [64, 51, 43, 38, 31, 27, 22, 18], "labels": ["IL-6 信号通路", "TNF 信号通路", "JAK-STAT", "TLR 受体", "补体级联", "抗原呈递", "NK 细胞毒性", "中性粒细胞脱颗粒"], "sizes": [86, 64, 52, 47, 38, 33, 28, 21], "group": ["免疫核心"]*4 + ["辅助通路"]*4, "base": 0, "horizontal": True, "sort": "value", "show_values": True, "x_label": "−log10(P) 富集显著性"},

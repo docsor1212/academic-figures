@@ -26,6 +26,7 @@
 | Trend | Line | `-t line` | Multiple series, error bands, markers |
 | Pre/Post | Slope | `-t slope` | two-time-point comparison; direct name+value labels at both ends, biggest mover accented (v4.2) |
 | Trend | Dual Y-axis | `-t dual_axis` | **left bars + right dashed lines** (swappable via `left_type`/`right_type`); frameless legend in reserved top band, never occludes data |
+| QC 质控 | Pareto | `-t pareto` | **QCC 柏拉图**: descending frequency bars (left axis full scale = N) + zero-start cumulative % line (right axis 0–100%), auto 80% cutoff note, bar-top counts & per-point % labels (v9.8.0) |
 | Matrix | Heatmap | `-t heatmap` | Cell annotations, custom colormap, colorbar |
 | Matrix | Clustered Heatmap | `-t cluster_heatmap` | Hierarchical reordering, `--downsample` exit for big matrices |
 | Multivariate | PCA | `-t pca` | scores + group ellipses + top-5 loadings; ≤200 feature columns |
@@ -93,6 +94,7 @@ Scan the Category column at a glance; getting-started path in `references/quicks
 | 趋势 | 折线图 | `-t line` | 多系列、误差带、标记点 |
 | 前后 | 斜率图 | `-t slope` | 两时点 pre/post 比较；两端直标名称+数值，最大升/降自动强调（v4.2） |
 | 趋势 | 双Y轴图 | `-t dual_axis` | **左柱右线**（左轴柱+右轴虚线，`left_type/right_type` 可互换）；图例顶部预留带不遮数据 |
+| QC 质控 | 柏拉图 | `-t pareto` | **QCC 质管七大手法**：频数降序柱（左轴满刻度=N）+ 零起点累计%线（右轴 0–100%），80% 线截断与越线项注释自动，柱顶频数+逐点% 全标注（QC 溯源）（v9.8.0） |
 | 矩阵 | 热力图 | `-t heatmap` | 单元格标注、自定义色阶、colorbar |
 | 矩阵 | 聚类热图 | `-t cluster_heatmap` | 层次聚类重排、`--downsample` 降采样出口 |
 | 多变量 | PCA 得分图 | `-t pca` | 得分+分组椭圆+Top5 载荷；≤200 特征列 |

@@ -1144,7 +1144,7 @@ class TestV20200Features(unittest.TestCase):
     def test_templates_present_and_valid(self):
         tdir = os.path.join(SCRIPT_DIR, "..", "templates")
         jsons = sorted(glob.glob(os.path.join(tdir, "*.json")))
-        self.assertEqual(len(jsons), 140, f"expected 140 templates (+6 gallery v9.5.0), got {len(jsons)}")
+        self.assertEqual(len(jsons), 141, f"expected 140 templates (+6 gallery v9.5.0), got {len(jsons)}")
         for p in jsons:
             with open(p, encoding="utf-8") as f:
                 d = json.load(f)
@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 9.7.0", self.zh)
-        self.assertIn("version: 9.7.0", self.en)
+        self.assertIn("version: 9.8.0", self.zh)
+        self.assertIn("version: 9.8.0", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 9.7.0", self.zh)
-        self.assertIn("version: 9.7.0", self.en)
+        self.assertIn("version: 9.8.0", self.zh)
+        self.assertIn("version: 9.8.0", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 9.7.0", self.zh)
-        self.assertIn("version: 9.7.0", self.en)
+        self.assertIn("version: 9.8.0", self.zh)
+        self.assertIn("version: 9.8.0", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 9.7.0", zh)
+        self.assertIn("version: 9.8.0", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.7.0", t, name)
+            self.assertIn("version: 9.8.0", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.7.0", t, name)
+            self.assertIn("version: 9.8.0", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.7.0", t, name)
+            self.assertIn("version: 9.8.0", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.7.0", t, name)
+            self.assertIn("version: 9.8.0", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -4969,7 +4969,7 @@ class TestV50200(unittest.TestCase):
         """机制锁（docQuality）：32 模板 _command/_note 全覆盖非空。"""
         tdir = os.path.join(SCRIPT_DIR, "..", "templates")
         jsons = sorted(glob.glob(os.path.join(tdir, "*.json")))
-        self.assertEqual(len(jsons), 140)   # v8.2.4 +16 clinical/stat, v8.2.5 +16 omics/flow, v8.4.4 +2, v8.9.0 +2, v9.2.0 +4
+        self.assertEqual(len(jsons), 141)   # v8.2.4 +16 clinical/stat, v8.2.5 +16 omics/flow, v8.4.4 +2, v8.9.0 +2, v9.2.0 +4
         for p in jsons:
             d = json.load(io.open(p, encoding="utf-8"))
             for key in ("_command", "_note"):
@@ -5500,7 +5500,7 @@ class TestV50600(unittest.TestCase):
         """计数锁收口：模板 37 / realworld 12 / 新字段白名单（v5.7 起 cif+mgus2 入列）。"""
         root = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
         tpls = [x for x in os.listdir(os.path.join(root, "templates")) if x.endswith(".json")]
-        self.assertEqual(len(tpls), 140, f"模板应 140 个 (+10 gallery v9.5.0): {len(tpls)}")
+        self.assertEqual(len(tpls), 141, f"模板应 140 个 (+10 gallery v9.5.0): {len(tpls)}")
         rws = os.listdir(os.path.join(root, "examples", "realworld"))
         self.assertEqual(len([x for x in rws if x.endswith(".json")]), 18,
                          f"realworld 应 14 个: {rws}")
@@ -5732,7 +5732,7 @@ class TestV50700(unittest.TestCase):
         """计数锁（v5.7.0 建锁 38；…v8.0 +flow=41；v8.2.0 +lollipop=42；v8.4.1 +beeswarm/bump=44）：94 模板/注册表≥44/README 44 chart types/realworld 18。"""
         root = os.path.join(SCRIPT_DIR, "..")
         jsons = glob.glob(os.path.join(root, "templates", "*.json"))
-        self.assertEqual(len(jsons), 140, f"templates 应 140 (+10 gallery v9.5.0): {len(jsons)}")
+        self.assertEqual(len(jsons), 141, f"templates 应 140 (+10 gallery v9.5.0): {len(jsons)}")
         sys.path.insert(0, SCRIPT_DIR)
         import gen_figure
         self.assertGreaterEqual(len(gen_figure.GENERATORS) - 3, 40)
@@ -10430,10 +10430,10 @@ class TestV80200Lollipop(unittest.TestCase):
         import af_shared as _sh
         self.assertIn("lollipop", gen_figure.GENERATORS)
         self.assertIn("lollipop", _sh.CHART_NOTES)
-        self.assertEqual(len(_sh.CHART_NOTES), 48)
+        self.assertEqual(len(_sh.CHART_NOTES), 49)
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         tpls = glob.glob(os.path.join(root, "templates", "*.json"))
-        self.assertEqual(len(tpls), 140)
+        self.assertEqual(len(tpls), 141)
 
     def test_validate_cases(self):
         """校验：缺 values/非数值/sizes 非正/sort 非法/group 长度不符 全拦截；合法数据放行。"""
@@ -10521,7 +10521,7 @@ class TestV80203ClinicalCases(unittest.TestCase):
         """78 套模板；20 套新临床案例全部带真实数据溯源声明（R survival::）。"""
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         tpls = sorted(glob.glob(os.path.join(root, "templates", "*.json")))
-        self.assertEqual(len(tpls), 140)
+        self.assertEqual(len(tpls), 141)
         for stem in self._NEW:
             with io.open(os.path.join(root, "templates", stem + ".json"), encoding="utf-8") as f:
                 d = json.load(f)
@@ -10583,7 +10583,7 @@ class TestV80202CaseLayer(unittest.TestCase):
         """58 套模板全部带非空 _insight（何时用/误用警示/要点，≥20 字符）。"""
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         tpls = sorted(glob.glob(os.path.join(root, "templates", "*.json")))
-        self.assertEqual(len(tpls), 140)
+        self.assertEqual(len(tpls), 141)
         for p in tpls:
             with io.open(p, encoding="utf-8") as f:
                 d = json.load(f)
@@ -10623,7 +10623,7 @@ class TestV80202CaseLayer(unittest.TestCase):
             txt = f.read()
         self.assertIn("共 **140** 个案例", txt)
         rows = [ln for ln in txt.splitlines() if ln.startswith("| `")]
-        self.assertEqual(len(rows), 140, f"案例索引行数 {len(rows)} ≠ 140")
+        self.assertEqual(len(rows), 141, f"案例索引行数 {len(rows)} ≠ 140")
         tdir = os.path.join(root, "templates")
         for p2 in glob.glob(os.path.join(tdir, "*.json")):
             self.assertIn(os.path.splitext(os.path.basename(p2))[0], txt,
@@ -10633,7 +10633,7 @@ class TestV80202CaseLayer(unittest.TestCase):
         """MCP 分发形态随包携带案例库（af_engine/templates 与 trunk 数量一致+声明在 package-data）。"""
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         mirror = os.path.join(root, "mcp", "af_engine", "templates")
-        self.assertEqual(len(glob.glob(os.path.join(mirror, "*.json"))), 140)
+        self.assertEqual(len(glob.glob(os.path.join(mirror, "*.json"))), 141)
         with io.open(os.path.join(root, "mcp", "pyproject.toml"), encoding="utf-8") as f:
             pp = f.read()
         self.assertIn('"templates/*.json"', pp)
@@ -11379,7 +11379,7 @@ class TestV80205OmicsFlowCases(unittest.TestCase):
         """110 套模板；16 套新案例全部带真实数据溯源声明与 _insight 解读。"""
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         tpls = sorted(glob.glob(os.path.join(root, "templates", "*.json")))
-        self.assertEqual(len(tpls), 140)
+        self.assertEqual(len(tpls), 141)
         for stem in self._NEW:
             with io.open(os.path.join(root, "templates", stem + ".json"), encoding="utf-8") as f:
                 d = json.load(f)
@@ -11478,7 +11478,7 @@ class TestV80206SecondVariants(unittest.TestCase):
     def test_count_and_provenance(self):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         tpls = sorted(glob.glob(os.path.join(root, "templates", "*.json")))
-        self.assertEqual(len(tpls), 140)
+        self.assertEqual(len(tpls), 141)
         for stem in self._NEW:
             with io.open(os.path.join(root, "templates", stem + ".json"), encoding="utf-8") as f:
                 d = json.load(f)
@@ -11619,8 +11619,8 @@ class TestV80208EvalFixes(unittest.TestCase):
             if isinstance(node, ast.Assign) and any(
                     isinstance(t, ast.Name) and t.id == "CHART_NOTES" for t in node.targets):
                 notes = ast.literal_eval(node.value)
-        self.assertEqual(len(notes), 48)
-        self.assertEqual(len(gen_figure.GENERATORS) - 3, 48)
+        self.assertEqual(len(notes), 49)
+        self.assertEqual(len(gen_figure.GENERATORS) - 3, 49)
         skill = open(os.path.join(os.path.dirname(SCRIPT_DIR), "SKILL.md"),
                      encoding="utf-8").read()
         self.assertIn("48 chart types (+3 aliases)", skill)
@@ -12077,7 +12077,7 @@ class TestV80303AssetHygiene(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         pv = os.path.join(root, "mcp", "af_engine", "previews")
         files = [f for f in os.listdir(pv) if f.endswith(".png")]
-        self.assertEqual(len(files), 140)
+        self.assertEqual(len(files), 141)
         total = sum(os.path.getsize(os.path.join(pv, f)) for f in files)
         self.assertLessEqual(total, 2_000_000, f"previews 总字节 {total} 超预算")
 
@@ -14063,7 +14063,7 @@ class TestV90200TreemapHexbin(unittest.TestCase):
     def test_registered_48_types(self):
         self.assertIn("treemap", self.gf.GENERATORS)
         self.assertIn("hexbin", self.gf.GENERATORS)
-        self.assertEqual(len(self.gf.GENERATORS) - 3, 48)
+        self.assertEqual(len(self.gf.GENERATORS) - 3, 49)
 
     def test_treemap_template_render(self):
         tp = os.path.join(os.path.dirname(SCRIPT_DIR), "templates", "112-treemap-world-pop.json")
@@ -14306,7 +14306,7 @@ class TestV90600MCPBatch(unittest.TestCase):
     def test_schema_list_and_single(self):
         a = self.srv.get_template_schema_impl()
         self.assertTrue(a["ok"])
-        self.assertEqual(a["count"], 140)
+        self.assertEqual(a["count"], 141)
         b = self.srv.get_template_schema_impl("112-treemap-world-pop")
         self.assertTrue(b["ok"])
         self.assertEqual(b["chart"], "treemap")
@@ -14383,6 +14383,127 @@ class TestV90700DataSources(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr[-200:])
         os.remove(dp)
         os.remove(op)
+
+
+class TestV90800Pareto(unittest.TestCase):
+    """v9.8.0 柏拉图（QCC Pareto）：P0 规范形 + P1/P2/P3 八项引擎修复。"""
+    _ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+    def test_pareto_cum_math_and_return(self):
+        # 探针1（归墟 note §8）：降序、累计单调、Σ=分母、首越 80% 客观截断
+        import af_draw
+        f, ax = plt.subplots()
+        data = {"categories": ["甲", "乙", "丙", "丁", "戊"], "counts": [8, 5, 3, 2, 2]}
+        ret = af_draw.gen_pareto(data, ax, dict(gen_figure.THEMES["atelier"]), None)
+        cum = ret["cumulative_pct"]
+        N = sum(data["counts"])
+        self.assertEqual(N, 20)
+        self.assertEqual(ret["counts"], [8, 5, 3, 2, 2])  # 已降序
+        self.assertEqual(cum[0], 40.0)
+        self.assertEqual(cum[-1], 100.0)
+        run = 0
+        for v, p in zip(ret["counts"], cum):
+            run += v
+            self.assertAlmostEqual(round(run / N * 100, 1), p, places=1)
+        self.assertEqual(ret["crossing_index"], 2)  # cum[2]=80.0 首达 80% 线
+        self.assertTrue(all(b >= a for a, b in zip(cum, cum[1:])))  # 单调
+
+    def test_pareto_axes_full_scale_and_zero_start(self):
+        # 规范形 2/3/4 条：左轴满刻度=N、右轴 (0,100)、线自 (0,0) 起、零高柱不建 patch（P1-A）
+        import af_draw
+        f, ax = plt.subplots()
+        data = {"categories": ["甲", "乙", "丙"], "counts": [7, 2, 1]}
+        af_draw.gen_pareto(data, ax, dict(gen_figure.THEMES["atelier"]), None)
+        twins = [a for a in f.axes if a is not ax]
+        self.assertTrue(twins)
+        ax2 = twins[0]
+        lo, hi = ax.get_ylim()
+        self.assertAlmostEqual(hi, 10.0, places=6)  # 左轴满刻度=N=10
+        self.assertAlmostEqual(lo, 0.0, places=6)
+        lo2, hi2 = ax2.get_ylim()
+        self.assertAlmostEqual(lo2, 0.0, places=6)
+        self.assertAlmostEqual(hi2, 100.0, places=6)
+        self.assertEqual(len(ax.patches), 3)  # 3 柱全非零（无首槽幻影 patch）
+        xs, ys = ax2.lines[0].get_data()
+        self.assertAlmostEqual(float(ys[0]), 0.0, places=6)  # 累计线零起点
+        self.assertAlmostEqual(float(ys[-1]), 100.0, places=6)
+
+    def test_pareto_render_zero_violations_and_no_field_warning(self):
+        # 模板 126 真实数据全链渲染：rc=0 + 五镜 0 违例 + P3-B 无假字段警告
+        with tempfile.TemporaryDirectory() as td:
+            op = os.path.join(td, "p.png")
+            rp = os.path.join(td, "a.json")
+            r = subprocess.run([sys.executable, GEN, "-t", "pareto",
+                                "-d", os.path.join(self._ROOT, "templates",
+                                                   "126-pareto-pedqc-defects.json"),
+                                "-o", op, "--cjk", "--xtick-rotate", "45",
+                                "--width", "10.5", "--height", "6.3", "--dpi", "300",
+                                "--title", "护理质控缺陷柏拉图（N=114）",
+                                "--source", "数据来源：儿科病区2026年护理质控汇总分析表 · 分母=N=114",
+                                "--self-audit-report", rp],
+                               capture_output=True, text=True, timeout=300, cwd=self._ROOT)
+            self.assertEqual(r.returncode, 0, r.stderr[-300:])
+            self.assertNotIn("不是有效字段", r.stderr)
+            with open(rp, encoding="utf-8") as fh:
+                aud = json.load(fh)
+            self.assertEqual(aud["violations"], [])
+            self.assertEqual(aud["checks"]["margin_ink"], 0)
+            self.assertEqual(aud["checks"]["text_overlap"], 0)
+            # 机制闸回归：裸命令（无 title/source）旋转刻度曾恒染底带墨迹——
+            # tick_band_guard 必须自动抬 bottom 归零（用户零手调铁律）
+            op2 = os.path.join(td, "bare.png")
+            rp2 = os.path.join(td, "bare.json")
+            r2 = subprocess.run([sys.executable, GEN, "-t", "pareto",
+                                 "-d", os.path.join(self._ROOT, "templates",
+                                                    "126-pareto-pedqc-defects.json"),
+                                 "-o", op2, "--cjk", "--xtick-rotate", "45",
+                                 "--width", "10.5", "--height", "6.3", "--dpi", "300",
+                                 "--self-audit-report", rp2],
+                                capture_output=True, text=True, timeout=300, cwd=self._ROOT)
+            self.assertEqual(r2.returncode, 0, r2.stderr[-300:])
+            with open(rp2, encoding="utf-8") as fh2:
+                aud2 = json.load(fh2)
+            self.assertEqual(aud2["violations"], [],
+                             f"裸命令渲染应被机制闸归零: {aud2['violations']}")
+
+    def test_dual_axis_ceiling_keys_pin_axis_top(self):
+        # P2-B：right_ceiling 在图例带扩张后仍钉轴顶（双分支）
+        from matplotlib.figure import Figure
+        import af_draw
+        _th = dict(gen_figure.THEMES["atelier"])
+        data = {"labels": ["甲", "乙", "丙"], "left": {"频数": [5, 8, 3]},
+                "right": {"占比（%）": [25.0, 40.0, 15.0]}, "right_floor": 0,
+                "right_ceiling": 50}
+        for kw in ({}, {"legend_loc": "upper left"}):
+            f, a = plt.subplots()
+            ax2 = af_draw.gen_dual_axis(dict(data), a, _th, None, **kw)
+            lo, hi = ax2.get_ylim()
+            self.assertAlmostEqual(hi, 50.0, places=6, msg=f"ceiling 失效 kw={kw}")
+            self.assertAlmostEqual(lo, 0.0, places=6)
+
+    def test_heatmap_annot_format_and_discrete_ticks(self):
+        # P2-A：全整数矩阵自动 {:.0f}（无 + 号无假小数）；P3-C：离散色标整数刻度
+        from matplotlib.figure import Figure
+        import af_draw
+        _th = dict(gen_figure.THEMES["atelier"])
+        data = {"row_labels": ["R1", "R2"], "col_labels": ["C1", "C2", "C3"],
+                "matrix": [[1, 3, 2], [4, 0, 2]]}
+        f, a = plt.subplots()
+        af_draw.gen_heatmap(data, a, _th, None)
+        f.canvas.draw()
+        texts = [t.get_text() for t in a.texts]
+        self.assertTrue(texts and all("+" not in t and "." not in t for t in texts),
+                        f"整数矩阵格内值应无符号无假小数: {texts}")
+        f2, a2 = plt.subplots()
+        im = af_draw.gen_heatmap(data, a2, _th, None, discrete=True)
+        self.assertTrue(getattr(a2, "_af_discrete", False))
+        cb = a2.figure.colorbar(im, ax=a2)
+        from matplotlib.ticker import MaxNLocator
+        cb.locator = MaxNLocator(integer=True); cb.update_ticks()
+        a2.figure.canvas.draw()
+        ticks = [t.get_text() for t in cb.ax.get_yticklabels()]
+        self.assertTrue(ticks and all(t.lstrip("-").isdigit() for t in ticks if t),
+                        f"离散色标刻度应取整: {ticks}")
 
 
 if __name__ == "__main__":

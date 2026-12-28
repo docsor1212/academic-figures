@@ -612,7 +612,12 @@ def gen_heatmap(data, ax, theme, cjk_fp, **kwargs):
         cmap = palette_cmap(_pal_inject)
     vmin = kwargs.get("vmin", None)
     vmax = kwargs.get("vmax", None)
-    annot_fmt = kwargs.get("annot_format", "{:+.1f}")
+    annot_fmt = kwargs.get("annot_format")
+    if annot_fmt is None:  # v9.8.0 P2-A：未显式给格式按数据形态选——全整数矩阵无 + 号无假小数
+        try:
+            annot_fmt = "{:.0f}" if bool((matrix == np.round(matrix)).all()) else "{:+.1f}"
+        except Exception:
+            annot_fmt = "{:+.1f}"
 
     if matrix.size == 0:
         raise ValueError("heatmap: matrix is empty — provide 'matrix' (2D list) or 'series'")
@@ -653,6 +658,7 @@ def gen_heatmap(data, ax, theme, cjk_fp, **kwargs):
     _norm = None
     if kwargs.get("discrete"):
         from matplotlib.colors import BoundaryNorm
+        ax._af_discrete = True  # v9.8.0 P3-C：离散色标刻度取整（主流程 colorbar 段读取）
         _nd = min(max(int(np.ptp(matrix)) + 1, 2), 9)
         _bounds = np.linspace(float(vmin), float(vmax), _nd + 1)
         cmap = plt.get_cmap(cmap, _nd)
@@ -1627,7 +1633,6 @@ def gen_roc(data, ax, theme, cjk_fp, **kwargs):
 
 def gen_stacked_bar(data, ax, theme, cjk_fp, **kwargs):
     """Stacked bar chart for compositional data (e.g., subgroup proportions)."""
-    from af_palette import area_face as _area_face  # v8.6.0：标签黑白按 tint 后有效面色判
     labels = data.get("labels", data.get("x", []))
     series = data.get("series", data.get("datasets", {}))
     percentage = data.get("percentage", False)  # normalize to 100%
@@ -1655,7 +1660,7 @@ def gen_stacked_bar(data, ax, theme, cjk_fp, **kwargs):
             if total > 0 and v / total > 0.05:  # only label segments > 5%
                 ax.text(x[j], bottoms[j] + v / 2, (f'{v:g}' if float(v).is_integer() else f'{v:.1f}') if not percentage else f'{v/total*100:.1f}%',
                         ha='center', va='center', fontsize=7,
-                        color=cell_text_color(_area_face(c, theme)), fontweight='bold', zorder=3)  # v8.3.6 按段底色选黑白；v8.6.0 改按 tint 后有效面色（面积浅档）判
+                        color=cell_text_color(c), fontweight='bold', zorder=3)  # v9.8.0 P1-B 按实际填充色判黑白（v8.6.0 按 tint 后有效面色判——实心柱填原色，深色板下黑字压深底 a11y 2.08:1 FAIL）
 
         bottoms += vals
 
@@ -2893,6 +2898,13 @@ def gen_pareto(data, ax, theme, cjk_fp, **kwargs):
         if k in data:
             da_data[k] = data[k]
 
+    # v9.8.0：图例默认左上——柏拉图线右升形态左上三角天然留白（右上被累计线末段+
+    # 右轴占据，upper center 会压 90%+ 点标签）；用户显式 --legend-loc/--legend-outside 优先
+    kwargs.setdefault("legend_loc", "upper left")
+    # P2-C 标签开关由柏拉图自有标注体系承接（bar/line 标签常开+避让规则），
+    # 弹掉防 gen_dual_axis 重复绘制
+    kwargs.pop("bar_labels", None)
+    kwargs.pop("line_labels", None)
     # 调 dual_axis 渲染基础层
     gen_dual_axis(da_data, ax, theme, cjk_fp, **kwargs)
 
@@ -2919,49 +2931,80 @@ def gen_pareto(data, ax, theme, cjk_fp, **kwargs):
         ax.autoscale_view()
 
     # ② 左轴满刻度 N（顶刻度标 N）+ 右轴 (0,100)
+    # v9.8.0 修：刻度自适应——原两分支同一列表（20/40/60/80…），N<100 时越界刻度把
+    # ylim 顶穿满刻度（实测 N=10 → ylim(0,80)），满刻度=N 规范形失效
     ax.set_ylim(0, n_total)
-    ax.set_yticks([0, 20, 40, 60, 80, 100, int(n_total)] if n_total > 100
-                  else [0, 20, 40, 60, 80, int(n_total)])
+    _step = next(s for s in (1, 2, 5, 10, 20, 50, 100) if n_total / s <= 6)
+    _top = int(n_total // _step) * int(_step)
+    _ticks = list(range(0, _top + 1, int(_step)))
+    if _ticks[-1] != n_total:
+        _ticks.append(n_total)
+    ax.set_yticks(_ticks)
     if ax2:
         ax2.set_ylim(0, 100)
 
-    # ③ 80% 参考线+标签
+    # ③ 80% 参考线+标签（v9.8.0：标签置线左下方 va=top——上方是图例默认区，会互压）
     if ax2 and not no_ref:
         ax2.axhline(80.0, color=theme.get("ink", "#333333"), linestyle=(0, (1, 2)),
                     linewidth=1.2, alpha=0.95, zorder=2.8)
         tr = _mt.blended_transform_factory(ax2.transAxes, ax2.transData)
-        ax2.text(0.02, 80.0, "80%", transform=tr, ha="left", va="bottom",
-                 fontsize=11, color=theme.get("ink", "#333333"), zorder=4)
+        ax2.text(0.02, 76.5, "80%", transform=tr, ha="left", va="top",
+                 fontsize=10, color=theme.get("ink_muted", "#666666"), zorder=4)
 
-    # ④ 标注越线项（首个 cum ≥ 80% 的类别）
+    # ④ 标注越线项（首个 cum ≥ 80% 的类别；v9.8.0 撤箭头改图内右下注释行——
+    # 实测 annotate 的 bbox 含箭头扫掠矩形，必罩住邻点 % 标签（互压根因）；
+    # 柱降序保证右下区柱最矮+累计线已升至高位，该锚点数学上普适无碰撞。
+    # v9.8.0 机制闸：长类目名/长注释按可用宽缩字号（用户长名不再溢出须手调）
     if ax2 and not no_ref:
         for idx, cv in enumerate(cum):
             if cv >= 80.0:
-                _x = idx + 1  # +1 因首槽留空
-                ax2.annotate(f"↑ {cats_s[idx]}（{cv:.1f}%）",
-                             xy=(_x, cv), xytext=(_x + 0.3, cv + 5),
-                             fontsize=9, color=theme.get("ink", "#333333"),
-                             arrowprops={"arrowstyle": "->", "color": theme.get("ink", "#888888")},
-                             zorder=4)
+                _tr_n = _mt.blended_transform_factory(ax2.transAxes, ax2.transData)
+                _note_txt = f"80% 线截断：前 {idx + 1} 项累计 {cv:.1f}% · 越线项：{cats_s[idx]}"
+                _note_fs = 9.0
+                try:  # 预估注释宽（CJK≈fs pt/字，ASCII≈0.55）不超轴宽 94%——超则缩字号（下限 7）
+                    _w_in = fig.get_figwidth() - 2.1
+                    _units = sum(2.0 if ord(ch) > 127 else 1.0 for ch in _note_txt)
+                    _est_in = _units * _note_fs / 72.0 * 0.62
+                    if _est_in > _w_in * 0.94:
+                        _note_fs = max(7.0, _note_fs * _w_in * 0.9 / _est_in)
+                except Exception:
+                    pass
+                ax2.text(0.98, 30.0, _note_txt, transform=_tr_n, ha="right", va="center",
+                         fontsize=_note_fs, color=theme.get("ink_muted", "#666666"), zorder=4)
                 break
 
-    # ⑤ 柱顶频数标签（首根非零柱右置避让首点%标签）
+    # ⑤ 柱顶频数标签（v9.8.0：y 用轴分数锚——数据偏移量在 N 小时会把标签压进柱体；
+    # 首根非零柱右置避让首点%标签。机制闸：n>30 同 % 标签瘦身——相邻等高柱顶
+    # 计数标签实测互压（'20'×'17'），改标首/末+等距抽样）
     if show_bar_labels:
         _first_done = False
         _ink = theme.get("ink", "#333333")
-        for idx, r in enumerate(ax.patches):
+        _tr_b = _mt.blended_transform_factory(ax.transData, ax.transAxes)
+        _n_bars = sum(1 for r in ax.patches if r.get_height() and r.get_height() > 0)
+        if _n_bars > 30:
+            _kb = max(2, (_n_bars + 15) // 16)
+            _bar_set = {0, _n_bars - 1} | set(range(0, _n_bars, _kb))
+        else:
+            _bar_set = None
+        _bi = -1
+        for r in ax.patches:
             h = r.get_height()
             if h and h > 0:
+                _bi += 1
+                if _bar_set is not None and _bi not in _bar_set:
+                    continue
                 _cx = r.get_x() + r.get_width() / 2.0
+                _yf = h / n_total + 0.012
                 if not _first_done:
-                    ax.text(_cx + 0.42, h + n_total * 0.02, f"{h:.0f}",
+                    ax.text(_cx + 0.42, _yf, f"{h:.0f}", transform=_tr_b,
                             ha="left", va="bottom", fontsize=10, color=_ink)
                     _first_done = True
                 else:
-                    ax.text(_cx, h + n_total * 0.02, f"{h:.0f}",
+                    ax.text(_cx, _yf, f"{h:.0f}", transform=_tr_b,
                             ha="center", va="bottom", fontsize=10, color=_ink)
 
-    # ⑥ 累计线逐点 % 标签（参数化避让规则）
+    # ⑥ 累计线逐点 % 标签（参数化避让规则；v9.8.0 新增顶带守卫：yv≥93 的点一律
+    # 标在点下方奇偶双层——上方会越轴顶或入图例区；末点深降至 yv-9.5 避邻点标签）
     if ax2 and show_pct_labels:
         _ink = theme.get("ink", "#333333")
         _mut = theme.get("ink_muted", "#666666")
@@ -2974,23 +3017,45 @@ def gen_pareto(data, ax, theme, cjk_fp, **kwargs):
             # 避让规则参数化：找 80% 线附近点与尾段密排点
             _near_80 = [i for i, yv in enumerate(ys) if 70 <= yv <= 90]
             _tail_start = max(0, n - max(2, n // 5))
+            # v9.8.0 机制闸：大 n 逐点标签瘦身——同层标签横距=2 槽，"100.0%"≈0.46in，
+            # n>30 起槽宽<0.26in 必互压；改标关键点（首/末/越线+等距抽样），
+            # QC 溯源关键读数（首项/截断项/收点）保留
+            _cross_i = next((i for i, yv in enumerate(ys) if yv >= 80.0), None)
+            if n > 30:
+                _k = max(2, (n + 15) // 16)
+                _label_set = {1} | set(range(1, n, _k))
+                if _cross_i is not None:
+                    _label_set.add(_cross_i)
+                _label_set.discard(n - 1)  # 末点 100%=右轴顶刻度读数，撤标（实测 n=61 文字横跨 3.4 槽必压邻点）
+            else:
+                _label_set = None  # 全标注
             for i, (xv, yv) in enumerate(zip(xs, ys)):
                 if i == 0 or yv <= 0:
+                    continue
+                if _label_set is not None and i not in _label_set:
                     continue
                 if i == 1:  # 首个非零点：右置避让首柱计数
                     ax2.text(xv - 0.05, yv + 4.2, f"{yv:.1f}%",
                              ha="right", va="bottom", fontsize=10, color=_ink)
-                elif i in _near_80 and i > 0 and i < len(_near_80):
-                    # 80% 线附近：两侧上下错位
-                    if _near_80.index(i) % 2 == 0:
-                        ax2.text(xv - 0.15, yv + 1.8, f"{yv:.1f}%",
-                                 ha="right", va="bottom", fontsize=10, color=_ink)
-                    else:
-                        ax2.text(xv + 0.15, yv + 3.2, f"{yv:.1f}%",
-                                 ha="left", va="bottom", fontsize=10, color=_ink)
-                elif i == n - 1:  # 末点：左下避让右轴
-                    ax2.text(xv - 0.15, yv - 4.2, f"{yv:.1f}%",
+                elif i == n - 1:  # 末点：左下深降避右轴 spine 与邻点标签
+                    ax2.text(xv - 0.15, yv - 9.5, f"{yv:.1f}%",
                              ha="right", va="top", fontsize=10, color=_ink)
+                elif yv >= 93:  # 顶带贴边：点下方奇偶双层防邻压
+                    if i % 2 == 0:
+                        ax2.text(xv, yv - 8.0, f"{yv:.1f}%",
+                                 ha="center", va="top", fontsize=10, color=_mut)
+                    else:
+                        ax2.text(xv, yv - 4.2, f"{yv:.1f}%",
+                                 ha="center", va="top", fontsize=10, color=_ink)
+                elif i in _near_80:
+                    # 80% 线邻域（v9.8.0 改奇上偶下：原左右交错在相邻槽两标签互指
+                    # （84.2%×86.8% 实测互压）——奇上 +3.0（避 80% 点线穿字）、偶下）
+                    if i % 2 == 1:
+                        ax2.text(xv, yv + 3.0, f"{yv:.1f}%",
+                                 ha="center", va="bottom", fontsize=10, color=_ink)
+                    else:
+                        ax2.text(xv, yv - 4.2, f"{yv:.1f}%",
+                                 ha="center", va="top", fontsize=10, color=_mut)
                 elif i >= _tail_start and i % 2 == 0:  # 尾段密排交错
                     ax2.text(xv, yv - 4.2, f"{yv:.1f}%",
                              ha="center", va="top", fontsize=10, color=_mut)
@@ -3053,10 +3118,17 @@ def gen_dual_axis(data, ax, theme, cjk_fp, **kwargs):
             errs = left_errors.get(name) or None
             if errs is not None and not all(isinstance(e, (int, float)) for e in errs):
                 errs = None
-            ax.bar(x + offs, values, w_left * 0.9, yerr=errs,
-                   color=c, edgecolor='white', linewidth=0.5, capsize=3,
-                   error_kw={'linewidth': 1},
-                   label=name if _label_all else None, zorder=2.5)
+            # v9.8.0 P1-A：零高柱不建 patch——Axes.bar 调用时即把原始 extent（含零高柱
+            # 中心±宽/2）聚合进 dataLim，事后修正不回缩（柏拉图零起点引线被顶离纵轴根因）
+            _mask = [v != 0 for v in values]
+            _xd = [xi for xi, m in zip(x + offs, _mask) if m]
+            _vd = [v for v, m in zip(values, _mask) if m]
+            _ed = [e for e, m in zip(errs, _mask) if m] if errs is not None else None
+            if _xd:
+                ax.bar(_xd, _vd, w_left * 0.9, yerr=_ed,
+                       color=c, edgecolor='white', linewidth=0.5, capsize=3,
+                       error_kw={'linewidth': 1},
+                       label=name if _label_all else None, zorder=2.5)
     else:
         for i, (name, values) in enumerate(left_series.items()):
             c = theme["colors"][i % len(theme["colors"])]
@@ -3084,10 +3156,16 @@ def gen_dual_axis(data, ax, theme, cjk_fp, **kwargs):
             errs = right_errors.get(name) or None
             if errs is not None and not all(isinstance(e, (int, float)) for e in errs):
                 errs = None
-            ax2.bar(x + offs, values, w_right * 0.9, yerr=errs,
-                    color=c, edgecolor='white', linewidth=0.5, capsize=3,
-                    error_kw={'linewidth': 1},
-                    label=name if _label_all else None, zorder=2.5)
+            # v9.8.0 P1-A：零高柱不建 patch（同左轴——dataLim 幻影根因）
+            _mask = [v != 0 for v in values]
+            _xd = [xi for xi, m in zip(x + offs, _mask) if m]
+            _vd = [v for v, m in zip(values, _mask) if m]
+            _ed = [e for e, m in zip(errs, _mask) if m] if errs is not None else None
+            if _xd:
+                ax2.bar(_xd, _vd, w_right * 0.9, yerr=_ed,
+                        color=c, edgecolor='white', linewidth=0.5, capsize=3,
+                        error_kw={'linewidth': 1},
+                        label=name if _label_all else None, zorder=2.5)
     else:
         for i, (name, values) in enumerate(right_series.items()):
             c = right_colors[i % len(right_colors)]
@@ -3127,6 +3205,7 @@ def gen_dual_axis(data, ax, theme, cjk_fp, **kwargs):
     lines2, labels2 = ax2.get_legend_handles_labels()
     handles, lbls = lines1 + lines2, labels1 + labels2
     # v3.10：可选轴下限覆盖（如 right_floor=35 让百分比右轴整数起算——投稿规范；默认保持 5% 边距）
+    # （v9.8.0 P2-B：ceiling 键移至图例带扩张后钉轴顶——见 return 前块）
     for _key, _ax in (("left_floor", ax), ("right_floor", ax2)):
         _fl = data.get(_key)
         if isinstance(_fl, (int, float)) and not isinstance(_fl, bool):
@@ -3136,6 +3215,22 @@ def gen_dual_axis(data, ax, theme, cjk_fp, **kwargs):
             else:
                 print(f"WARNING: dual_axis {_key}={_fl} 不小于当前上限 {_hi:.4g}，已忽略",
                       file=sys.stderr)
+
+    # v9.8.0 P2-C：柱顶/线点数值标签开关（CLI --bar-labels/--line-labels → kwargs 透传）
+    if kwargs.get("bar_labels") and left_type == "bar":
+        for _name, _values in left_series.items():
+            for _xi, _v in zip(x, _values):
+                if _v != 0:
+                    ax.text(_xi, _v, f"{_v:g}", ha="center", va="bottom",
+                            fontsize=theme["font_size"] - 1,
+                            color=theme.get("ink", "#333333"), zorder=4)
+    if kwargs.get("line_labels") and right_type == "line":
+        for _name, _values in right_series.items():
+            for _xi, _v in zip(x, _values):
+                ax2.annotate(f"{_v:g}", (_xi, _v), textcoords="offset points",
+                             xytext=(0, 6), ha="center",
+                             fontsize=theme["font_size"] - 1,
+                             color=theme.get("ink", "#333333"), zorder=4)
     if handles:
         if kwargs.get("legend_outside"):
             ax.legend(handles, lbls, fontsize=theme["font_size"] - 1,
@@ -3155,6 +3250,18 @@ def gen_dual_axis(data, ax, theme, cjk_fp, **kwargs):
             ax.legend(handles, lbls, fontsize=theme["font_size"] - 1,
                       loc='upper center', ncol=min(len(lbls), 4), frameon=False,
                       prop=cjk_fp if cjk_fp else None)
+
+    # v9.8.0 P2-B：left_ceiling/right_ceiling 数据键——在图例预留带扩张后钉轴顶
+    # （语义=轴满刻度最终生效，如右轴满刻度=100%；floor 在带前=数据下限，语义不同）
+    for _key, _ax in (("left_ceiling", ax), ("right_ceiling", ax2)):
+        _fl = data.get(_key)
+        if isinstance(_fl, (int, float)) and not isinstance(_fl, bool):
+            _lo, _hi = _ax.get_ylim()
+            if _fl > _lo:
+                _ax.set_ylim(_lo, float(_fl))
+            else:
+                print(f"WARNING: dual_axis {_key}={_fl} 不大于当前下限 {_lo:.4g}，已忽略",
+                      file=sys.stderr)
 
     # Store ax2 reference for downstream use
     return ax2
@@ -5816,7 +5923,6 @@ _RAW_GENERATORS = {
     "scatter": gen_scatter,
     "line": gen_line,
     "dual_axis": gen_dual_axis,
-    "pareto": gen_pareto,
     "pareto": gen_pareto,
 
     "box": gen_box,

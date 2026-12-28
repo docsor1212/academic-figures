@@ -2931,9 +2931,15 @@ def gen_pareto(data, ax, theme, cjk_fp, **kwargs):
         ax.autoscale_view()
 
     # ② 左轴满刻度 N（顶刻度标 N）+ 右轴 (0,100)
+    # v9.8.0 修：刻度自适应——原两分支同一列表（20/40/60/80…），N<100 时越界刻度把
+    # ylim 顶穿满刻度（实测 N=10 → ylim(0,80)），满刻度=N 规范形失效
     ax.set_ylim(0, n_total)
-    ax.set_yticks([0, 20, 40, 60, 80, 100, int(n_total)] if n_total > 100
-                  else [0, 20, 40, 60, 80, int(n_total)])
+    _step = next(s for s in (1, 2, 5, 10, 20, 50, 100) if n_total / s <= 6)
+    _top = int(n_total // _step) * int(_step)
+    _ticks = list(range(0, _top + 1, int(_step)))
+    if _ticks[-1] != n_total:
+        _ticks.append(n_total)
+    ax.set_yticks(_ticks)
     if ax2:
         ax2.set_ylim(0, 100)
 
@@ -2947,25 +2953,46 @@ def gen_pareto(data, ax, theme, cjk_fp, **kwargs):
 
     # ④ 标注越线项（首个 cum ≥ 80% 的类别；v9.8.0 撤箭头改图内右下注释行——
     # 实测 annotate 的 bbox 含箭头扫掠矩形，必罩住邻点 % 标签（互压根因）；
-    # 柱降序保证右下区柱最矮+累计线已升至高位，该锚点数学上普适无碰撞）
+    # 柱降序保证右下区柱最矮+累计线已升至高位，该锚点数学上普适无碰撞。
+    # v9.8.0 机制闸：长类目名/长注释按可用宽缩字号（用户长名不再溢出须手调）
     if ax2 and not no_ref:
         for idx, cv in enumerate(cum):
             if cv >= 80.0:
                 _tr_n = _mt.blended_transform_factory(ax2.transAxes, ax2.transData)
-                ax2.text(0.98, 30.0, f"80% 线截断：前 {idx + 1} 项累计 {cv:.1f}% · 越线项：{cats_s[idx]}",
-                         transform=_tr_n, ha="right", va="center",
-                         fontsize=9, color=theme.get("ink_muted", "#666666"), zorder=4)
+                _note_txt = f"80% 线截断：前 {idx + 1} 项累计 {cv:.1f}% · 越线项：{cats_s[idx]}"
+                _note_fs = 9.0
+                try:  # 预估注释宽（CJK≈fs pt/字，ASCII≈0.55）不超轴宽 94%——超则缩字号（下限 7）
+                    _w_in = fig.get_figwidth() - 2.1
+                    _units = sum(2.0 if ord(ch) > 127 else 1.0 for ch in _note_txt)
+                    _est_in = _units * _note_fs / 72.0 * 0.62
+                    if _est_in > _w_in * 0.94:
+                        _note_fs = max(7.0, _note_fs * _w_in * 0.9 / _est_in)
+                except Exception:
+                    pass
+                ax2.text(0.98, 30.0, _note_txt, transform=_tr_n, ha="right", va="center",
+                         fontsize=_note_fs, color=theme.get("ink_muted", "#666666"), zorder=4)
                 break
 
     # ⑤ 柱顶频数标签（v9.8.0：y 用轴分数锚——数据偏移量在 N 小时会把标签压进柱体；
-    # 首根非零柱右置避让首点%标签）
+    # 首根非零柱右置避让首点%标签。机制闸：n>30 同 % 标签瘦身——相邻等高柱顶
+    # 计数标签实测互压（'20'×'17'），改标首/末+等距抽样）
     if show_bar_labels:
         _first_done = False
         _ink = theme.get("ink", "#333333")
         _tr_b = _mt.blended_transform_factory(ax.transData, ax.transAxes)
+        _n_bars = sum(1 for r in ax.patches if r.get_height() and r.get_height() > 0)
+        if _n_bars > 30:
+            _kb = max(2, (_n_bars + 15) // 16)
+            _bar_set = {0, _n_bars - 1} | set(range(0, _n_bars, _kb))
+        else:
+            _bar_set = None
+        _bi = -1
         for r in ax.patches:
             h = r.get_height()
             if h and h > 0:
+                _bi += 1
+                if _bar_set is not None and _bi not in _bar_set:
+                    continue
                 _cx = r.get_x() + r.get_width() / 2.0
                 _yf = h / n_total + 0.012
                 if not _first_done:
@@ -2990,8 +3017,22 @@ def gen_pareto(data, ax, theme, cjk_fp, **kwargs):
             # 避让规则参数化：找 80% 线附近点与尾段密排点
             _near_80 = [i for i, yv in enumerate(ys) if 70 <= yv <= 90]
             _tail_start = max(0, n - max(2, n // 5))
+            # v9.8.0 机制闸：大 n 逐点标签瘦身——同层标签横距=2 槽，"100.0%"≈0.46in，
+            # n>30 起槽宽<0.26in 必互压；改标关键点（首/末/越线+等距抽样），
+            # QC 溯源关键读数（首项/截断项/收点）保留
+            _cross_i = next((i for i, yv in enumerate(ys) if yv >= 80.0), None)
+            if n > 30:
+                _k = max(2, (n + 15) // 16)
+                _label_set = {1} | set(range(1, n, _k))
+                if _cross_i is not None:
+                    _label_set.add(_cross_i)
+                _label_set.discard(n - 1)  # 末点 100%=右轴顶刻度读数，撤标（实测 n=61 文字横跨 3.4 槽必压邻点）
+            else:
+                _label_set = None  # 全标注
             for i, (xv, yv) in enumerate(zip(xs, ys)):
                 if i == 0 or yv <= 0:
+                    continue
+                if _label_set is not None and i not in _label_set:
                     continue
                 if i == 1:  # 首个非零点：右置避让首柱计数
                     ax2.text(xv - 0.05, yv + 4.2, f"{yv:.1f}%",

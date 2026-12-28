@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v9.7.0: Publication-quality academic figure generator.
+academic-figures v9.8.0: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -52,7 +52,7 @@ except ImportError:  # v2.3 新图型/统计模块不在同目录时降级
 import af_palette as afpal
 from af_shared import (has_cjk, HATCH_PATTERNS, _STYLE_NO_GRID, _SKETCH_MODE,
                         _ensure_ylabel_clear, CHART_NOTES, DEMO_DATA, list_flags_query, parse_inline_data, hero_panel_mode,
-                        add_sig_bracket_arg, add_sig_auto_arg, add_to_mermaid_arg, load_cjk_font, ensure_figure_fit, advise_colorblind, dotplot_rowgroups_terminal_check, parse_palette, apply_theme_craft, apply_area_tint, apply_stroke_contrast, apply_protagonist_arg, apply_font_choice, type_scale, apply_xtick_rotation, audit_accessibility, apply_palette_spec, legend_place, self_audit, add_selfaudit_args, load_json_data)
+                        add_sig_bracket_arg, add_sig_auto_arg, add_to_mermaid_arg, load_cjk_font, ensure_figure_fit, tick_band_guard, advise_colorblind, dotplot_rowgroups_terminal_check, parse_palette, apply_theme_craft, apply_area_tint, apply_stroke_contrast, apply_protagonist_arg, apply_font_choice, type_scale, apply_xtick_rotation, audit_accessibility, apply_palette_spec, legend_place, self_audit, add_selfaudit_args, load_json_data)
 from af_draw import (GENERATORS, apply_base_style, _darken_color, _sig_stars, suggest_arena_note,
                      pairwise_vs_first, draw_bootstrap_brackets, annotate_bootstrap_stats, draw_stat_brackets,
                      annotate_auto_stats, annotate_multi_stats, gen_bar,
@@ -3405,7 +3405,7 @@ def main():
         elif not getattr(fig, "_af_legend_outside", False): plt.tight_layout()  # v9.1.0：外置图例已按实测宽让边距，重排会压回轴内
         if getattr(args, "source", None): fig.subplots_adjust(bottom=0.18)  # v7.6.1 来源注与两行 x 标签防挤压
 
-    apply_xtick_rotation(fig, getattr(args, "xtick_rotate", "auto")); fix_tick_overlaps(fig)  # Mechanism-level anti-overlap
+    apply_xtick_rotation(fig, getattr(args, "xtick_rotate", "auto")); fix_tick_overlaps(fig); tick_band_guard(fig, (args.dpi if args.dpi else theme["dpi"]))  # Mechanism-level anti-overlap + v9.8.0 刻度出带守卫（裸命令旋转刻度恒染底带墨迹根因）
     apply_area_tint(fig, theme, skip=bool(getattr(args, "palette", None) or getattr(args, "palette_family", None) is not None or getattr(args, "alternate", False) or theme.get("_semantic_applied") or getattr(args, "arena", None) not in (None, "off"))); apply_stroke_contrast(fig); audit_accessibility(fig, theme, args); self_audit(fig, (args.dpi if args.dpi else theme["dpi"]), report_path=getattr(args, "self_audit_report", None), fail=bool(getattr(args, "self_audit_fail", False)))  # v9.3.0 五镜自审（交付分辨率；默认只报不拦，--self-audit-fail→exit 7）
     dotplot_rowgroups_terminal_check(fig)  # B-1 终检（v8.6.0 修复：曾被行尾注释吞并成死调用——Judge W 8.6.0 面 A）；裁切守卫只在 fit 后（AA4-B2）
     # Determine output format(s) and DPI（v2.6 C1：--multi-format 一次多格式）

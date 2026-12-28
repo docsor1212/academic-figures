@@ -4,7 +4,7 @@
 > **最短路径**：Ctrl-F 图型名 → 复制命令行 → 换数据文件。
 > **回 INDEX**：SKILL.md「文件索引与 30 秒路由」。
 
-> 一页速查：48 种图型命令骨架、全量参数、退出码、边界 Top 5。
+> 一页速查：49 种图型命令骨架、全量参数、退出码、边界 Top 5。
 > 细节：`--explain <类型>`；数据格式 `references/data-formats.md`；参数交互 `references/limits.md`。
 
 ## 一、图型命令骨架（通用格式）
@@ -21,6 +21,7 @@ python3 scripts/gen_figure.py -t <类型> -d <数据.json> -o <输出.png> [参�
 | paired | 两组前后等长数据 |
 | scatter | `--trend`（趋势线，默认开） |
 | line / dual_axis | 多系列 JSON；dual 左右轴字段见 data-formats |
+| pareto | `{categories:[], counts:[]}` 单序列（引擎自算降序+累计%）；80% 截断/零起点自动（v9.8.0） |
 | heatmap | `--cmap NAME --vmin --vmax` |
 | cluster_heatmap | `--downsample 2000`（>1500 行建议） |
 | forest | `--stats cox`（多因素 HR）；Meta 加 `--egger`（funnel 才有） |
