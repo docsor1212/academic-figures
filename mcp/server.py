@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""academic-figures MCP server — 48 种学术图型(+3 纯别名）（随引擎注册表）经 FastMCP 暴露。
+"""academic-figures MCP server — 49 种学术图型(+3 纯别名）（随引擎注册表）经 FastMCP 暴露。
 
 运行（分发形态）:
     uvx --from "git+https://github.com/docsor1212/academic-figures#subdirectory=mcp" academic-figures-mcp
@@ -58,7 +58,7 @@ CHARTS = [
     "hexbin", "treemap",
     "lollipop", "flow", "grouped_bar", "hbar", "heatmap", "horizontal_bar", "km",
     "labbe", "line", "nomogram", "paired", "pca",
-    "prisma", "raincloud", "rcs", "ridgeline", "rmst",
+    "pareto", "prisma", "raincloud", "rcs", "ridgeline", "rmst",
     "rob", "roc", "scatter", "slope", "stacked_bar",
     "subgroup", "survival", "swimmer", "upset", "venn",
     "violin", "volcano", "waterfall"]

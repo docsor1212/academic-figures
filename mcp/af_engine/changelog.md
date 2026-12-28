@@ -132,7 +132,6 @@
 
 ## 最近版本详情 Recent Details
 
-
 ## 9.8.0 — 2026-12-28
 
 **柏拉图（QCC Pareto）原生图型**（第 49 号，`-t pareto`）：
@@ -169,7 +168,6 @@
 - **宽表自动 melt**：`values:{列名:数组}` 自动转 series（grouped_bar/line/bar/stacked_bar 直吃宽表）；labels 缺省补 R1..Rn。
 - 测试：TestV90700 5 项（下钻渲染/宽表渲染/下钻缺键报错/默认无回归/锚点拒绝）；**867 测试**。
 
-
 ## 9.6.0 — 2026-12-28
 
 **MCP 扩展**：
@@ -178,11 +176,3 @@
 - **`get_template_schema`**：stem 留空=140 模板清单；指定 stem=全量 JSON（`_command` 可运行命令+`_insight` 解读+数据结构本体）——写自定义数据的字段参照。
 - 测试：TestV90600 4 项（混合批次语义/守卫/清单与单卡/缺失报错）；**862 测试**。
 
-## 9.5.0 — 2026-12-28
-
-**画廊扩容与文档终态**：
-
-- **案例 130→140**：+10 模板全真实公开数据（seaborn tips 244 单×6 视角、Palmer penguins 342 只×4 图型），覆盖 scatter/box/bar/violin/hbar/heatmap/grouped_bar/line/dumbbell/lollipop 十图型。
-- **文档终态**：`--self-audit-report/--self-audit-fail` 双旗标进 SKILL_ZH 能力表；changelog-full「最近三版」指针刷至 9.4.0/9.3.0/9.2.0。
-- 顺带修：changelog 索引行 TestV90400「6 项」→5 项（计数笔误）。
-- 测试：计数锁级联 130→140（模板/案例/镜像/画廊行）；**858 测试**（画廊为内容版，无新增闸类）。

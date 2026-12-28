@@ -1,6 +1,6 @@
 # academic-figures-mcp
 
-48 种投稿级学术图型的 MCP Server（FastMCP，数量随引擎注册表自动增长）：bar/line/km（含竞争风险）/forest/roc/slope/composite/prisma…，
+49 种投稿级学术图型的 MCP Server（FastMCP，数量随引擎注册表自动增长）：bar/line/km（含竞争风险）/forest/roc/slope/composite/prisma…，
 本地确定性渲染（同输入同字节）、中文零配置、数据校验+渲染看门狗+退出码语义全继承自
 [academic-figures](https://github.com/docsor1212/academic-figures) 引擎。
 

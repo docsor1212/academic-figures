@@ -2945,7 +2945,7 @@ class TestV30300(unittest.TestCase):
     def test_readme_official(self):
         self.assertTrue(os.path.isfile(self.readme), "README.md 缺失")
         t = io.open(self.readme, encoding="utf-8").read()
-        for kw in ("Quick Start", "48 chart types", "docsor.cn", "paper-polisher-pro",
+        for kw in ("Quick Start", "49 chart types", "docsor.cn", "paper-polisher-pro",
                    "zero telemetry", "setup_env.py"):
             self.assertIn(kw, t)
 
@@ -5737,7 +5737,7 @@ class TestV50700(unittest.TestCase):
         import gen_figure
         self.assertGreaterEqual(len(gen_figure.GENERATORS) - 3, 40)
         readme = io.open(os.path.join(root, "README.md"), encoding="utf-8").read()
-        self.assertIn("48 chart types", readme)
+        self.assertIn("49 chart types", readme)
         rws = [x for x in os.listdir(os.path.join(root, "examples", "realworld"))
                if x.endswith(".json")]
         self.assertEqual(len(rws), 18, f"realworld 应 18: {rws}")
@@ -10621,7 +10621,7 @@ class TestV80202CaseLayer(unittest.TestCase):
         self.assertTrue(os.path.isfile(doc))
         with io.open(doc, encoding="utf-8") as f:
             txt = f.read()
-        self.assertIn("共 **140** 个案例", txt)
+        self.assertIn("共 **141** 个案例", txt)
         rows = [ln for ln in txt.splitlines() if ln.startswith("| `")]
         self.assertEqual(len(rows), 141, f"案例索引行数 {len(rows)} ≠ 140")
         tdir = os.path.join(root, "templates")
@@ -11623,11 +11623,11 @@ class TestV80208EvalFixes(unittest.TestCase):
         self.assertEqual(len(gen_figure.GENERATORS) - 3, 49)
         skill = open(os.path.join(os.path.dirname(SCRIPT_DIR), "SKILL.md"),
                      encoding="utf-8").read()
-        self.assertIn("48 chart types (+3 aliases)", skill)
+        self.assertIn("49 chart types (+3 aliases)", skill)
         self.assertNotIn("45 chart types", skill)
         pypr = open(os.path.join(os.path.dirname(SCRIPT_DIR), "mcp", "pyproject.toml"),
                     encoding="utf-8").read()
-        self.assertIn("48 canonical chart types", pypr)
+        self.assertIn("49 canonical chart types", pypr)
 
     def test_af_demo_non_tty_guidance(self):
         r = subprocess.run([sys.executable, "-B", os.path.join(SCRIPT_DIR, "gen_figure.py"),
@@ -13033,11 +13033,11 @@ class TestV80404GalleryCoverage(unittest.TestCase):
         import glob as _glob
         types = set()
         files = _glob.glob(os.path.join(SCRIPT_DIR, "..", "templates", "*.json"))
-        self.assertEqual(len(files), 140, "模板数应为 140")
+        self.assertEqual(len(files), 141, "模板数应为 141")
         for f in files:
             d = json.load(io.open(f, encoding="utf-8"))
             types.add(d.get("_chart_type"))
-        self.assertEqual(len(types), 48, f"图型覆盖 {len(types)}/48")
+        self.assertEqual(len(types), 49, f"图型覆盖 {len(types)}/49")
         self.assertIn("beeswarm", types)
         self.assertIn("bump", types)
         self.assertIn("dotplot", types)
@@ -13045,8 +13045,8 @@ class TestV80404GalleryCoverage(unittest.TestCase):
     def test_gallery_header_matches_disk(self):
         p = os.path.join(SCRIPT_DIR, "..", "references", "case-gallery.md")
         s = io.open(p, encoding="utf-8").read()
-        self.assertIn("共 **140** 个案例", s)
-        self.assertIn("覆盖 48 种图型", s)
+        self.assertIn("共 **141** 个案例", s)
+        self.assertIn("覆盖 49 种图型", s)
         self.assertIn("106-beeswarm-toothgrowth", s)
         self.assertIn("107-bump-chickweight-diets", s)
 
@@ -13220,7 +13220,7 @@ class TestV80502McpCase(unittest.TestCase):
         m = self._load_server()
         q = m.query_case_impl(limit=200)
         self.assertTrue(q["ok"])
-        self.assertEqual(q["count"], 140, "limit=200 应能取全部 140 套模板")
+        self.assertEqual(q["count"], 141, "limit=200 应能取全部 141 套模板")
         self.assertGreaterEqual(q["count"], 100)
         self.assertIn("200", q["usage"])
         small = m.query_case_impl(limit=8)

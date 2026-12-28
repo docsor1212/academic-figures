@@ -39,7 +39,7 @@ license/metadata），description 超 1024 字符被静默丢弃（v2.x 失效�
 
 > ⚡ **三条最常用边界**：投稿 PDF 加 `--verify`（仅 PDF 生效）；`--journal` 会锁定图宽（`--width` 被忽略，`--height` 有效）；cluster_heatmap >3000 行自动降采样到 2000 行。
 
-> 💰 省 Token：语义 JSON 一次直出发表级成图（期刊预设+统计标注+像素门禁内置），140 套案例中 80 套真实公开数据案例（`query_case` 可检索）首发命中。
+> 💰 省 Token：语义 JSON 一次直出发表级成图（期刊预设+统计标注+像素门禁内置），141 套案例中 80 套真实公开数据案例（`query_case` 可检索）首发命中。
 
 **一条命令，输出即验证：**
 ```bash
@@ -93,7 +93,7 @@ python3 scripts/gen_figure.py -t bar -d data.json -o fig --pub-ready
 
 ## 图表类型
 
-48 canonical 图型（+3 别名；v8.9.0 新增 dendrogram 层次聚类树，v9.2.0 新增 treemap 矩形树图与 hexbin 六边形密度箱图）。逐图型命令与要点详表已下沉至 `references/chart-types.md`（渐进式披露）；快速路由：`--list-types` 与下方选图决策树。
+49 canonical 图型（+3 别名；v8.9.0 新增 dendrogram 层次聚类树，v9.2.0 新增 treemap 矩形树图与 hexbin 六边形密度箱图，v9.8.0 新增 pareto 柏拉图）。逐图型命令与要点详表已下沉至 `references/chart-types.md`（渐进式披露）；快速路由：`--list-types` 与下方选图决策树。
 
 ## 选图决策树（精简版；完整版+上手四步见 references/quickstart.md）
 
@@ -329,7 +329,7 @@ matplotlib/numpy/pymupdf/scipy 四依赖并镜像回退）；自动行为（降�
 代码布局：`scripts/gen_figure.py`（主生成器，48 图型）+ `gen_legend.py`（期刊图例）+
 `audit_pdf.py`（字号门禁）+ `verify_overlap_pixel.py`（重叠验证）+ `setup_env.py` +
 `journal/*.json`（9 预设：nature/nejm/lancet/jama/science/cell/cma/cn-core/ieee）；
-`templates/`（140 个，各带 `_command`+`_insight` 案例解读；索引 `references/case-gallery.md`，MCP `query_case` 可检索）、`examples/`（含
+`templates/`（141 个，各带 `_command`+`_insight` 案例解读；索引 `references/case-gallery.md`，MCP `query_case` 可检索）、`examples/`（含
 `realworld/` 真实场景）、`tests/run_tests.py`（全量回归）。其余 references：
 `clinical-lab-trends.md`（临床检验趋势图）、`reverse-engineering-colors.md`（参考图取色）、
 `v1.5-upgrade-analysis.md`（历史升级档案）。

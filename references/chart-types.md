@@ -1,8 +1,8 @@
 # Chart Types — full table / 图型全表（渐进式披露）
 
-> **何时读我**：查某图型的命令与要点、核对 48 canonical 图型全表时（主文档只留口径与路由指针）。
+> **何时读我**：查某图型的命令与要点、核对 49 canonical 图型全表时（主文档只留口径与路由指针）。
 > 本文件承接 SKILL.md / SKILL_ZH.md 原「Chart Types / 图表类型」详表（v8.3.4 渐进式披露下沉）。
-> 主文档只保留 48 canonical（+3 aliases）口径与路由指针；v8.9.0 新增 dendrogram 层次聚类树，v9.2.0 新增 treemap 矩形树图与 hexbin 六边形密度箱图；此处给出逐图型命令与要点。
+> 主文档只保留 49 canonical（+3 aliases）口径与路由指针；v8.9.0 新增 dendrogram 层次聚类树，v9.2.0 新增 treemap 矩形树图与 hexbin 六边形密度箱图；此处给出逐图型命令与要点。
 
 ## English table
 
