@@ -2984,7 +2984,11 @@ def gen_pareto(data, ax, theme, cjk_fp, **kwargs):
                         _note_fs = max(7.0, _note_fs * _w_in * 0.9 / _est_in)
                 except Exception:
                     pass
-                ax2.text(0.98, 30.0, _note_txt, transform=_tr_n, ha="right", va="center",
+                _note_y = 30.0
+                if len(counts_s) <= 4:  # v9.9.0 V-O2：小 n 宽柱高——抬到柱顶上方自由带
+                    _maxtop = max(counts_s) / n_total * 100.0
+                    _note_y = max(30.0, min(75.0, _maxtop + 8.0))
+                ax2.text(0.98, _note_y, _note_txt, transform=_tr_n, ha="right", va="center",
                          fontsize=_note_fs, color=theme.get("ink_muted", "#666666"), zorder=4)
                 break
 
@@ -2996,7 +3000,7 @@ def gen_pareto(data, ax, theme, cjk_fp, **kwargs):
         _ink = theme.get("ink", "#333333")
         _tr_b = _mt.blended_transform_factory(ax.transData, ax.transAxes)
         _n_bars = sum(1 for r in ax.patches if r.get_height() and r.get_height() > 0)
-        if _n_bars > 30:
+        if _n_bars >= 28:  # v9.9.0 W-O1：阈值 30→28（n=30 相邻等值柱 '59'×'59' 互压实锤）
             _kb = max(2, (_n_bars + 15) // 16)
             _bar_set = {0, _n_bars - 1} | set(range(0, _n_bars, _kb))
         else:
@@ -3011,8 +3015,12 @@ def gen_pareto(data, ax, theme, cjk_fp, **kwargs):
                 _cx = r.get_x() + r.get_width() / 2.0
                 _yf = h / n_total + 0.012
                 if not _first_done:
-                    ax.text(_cx + 0.42, _yf, f"{h:.0f}", transform=_tr_b,
-                            ha="left", va="bottom", fontsize=10, color=_ink)
+                    if len(counts_s) <= 4:  # v9.9.0 V-O2：小 n 宽柱——居中（右飘在宽柱上突兀且无避让必要）
+                        ax.text(_cx, _yf, f"{h:.0f}", transform=_tr_b,
+                                ha="center", va="bottom", fontsize=10, color=_ink)
+                    else:
+                        ax.text(_cx + 0.42, _yf, f"{h:.0f}", transform=_tr_b,
+                                ha="left", va="bottom", fontsize=10, color=_ink)
                     _first_done = True
                 else:
                     ax.text(_cx, _yf, f"{h:.0f}", transform=_tr_b,
