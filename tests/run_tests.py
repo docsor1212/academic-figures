@@ -14390,7 +14390,7 @@ class TestV90800Pareto(unittest.TestCase):
     _ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
     def test_pareto_cum_math_and_return(self):
-        # 探针1（归墟 note §8）：降序、累计单调、Σ=分母、首越 80% 客观截断
+        # 验收探针1：降序、累计单调、Σ=分母、首越 80% 客观截断
         import af_draw
         f, ax = plt.subplots()
         data = {"categories": ["甲", "乙", "丙", "丁", "戊"], "counts": [8, 5, 3, 2, 2]}
