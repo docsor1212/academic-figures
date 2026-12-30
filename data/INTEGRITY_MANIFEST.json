@@ -25,16 +25,16 @@
    "sha256": "d9df827cc9f1c9534311be57bac05c07c66f39f0234d2175c1cafad67a92da9b"
   },
   "references/changelog.md": {
-   "bytes": 42505,
-   "sha256": "66c23ead8c146474064f2e33a231d9af59a844a714a540a445aff0f9187e7ea6"
+   "bytes": 42882,
+   "sha256": "be25a9ccc1b34d9a4fbe69bc082774c62c96b1948f1389113f98e95313b473af"
   },
   "references/chart-types.md": {
    "bytes": 18024,
    "sha256": "f3b3489aed006809fb59cb250a46c433cf861bfbc37f619215d52b7d11494f88"
   },
   "references/cheatsheet.md": {
-   "bytes": 8719,
-   "sha256": "b1f707c726e03d34c9b4123c4b70b10c5cd252bfececd5a8b3b8225b70925bf2"
+   "bytes": 8765,
+   "sha256": "83588fba836ab588cb875662929f70a898ddca853b6384502b3715a235efe84a"
   },
   "references/clinical-lab-trends.md": {
    "bytes": 4209,

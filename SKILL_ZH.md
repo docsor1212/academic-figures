@@ -63,7 +63,7 @@ python3 scripts/gen_figure.py -t bar -d data.json -o fig --pub-ready
 | 选图 | `--suggest` 自动推荐 / `--wizard` 问答 / `--quick` 自动选型渲染 / `--explain 类型` | 推荐是结构启发式——统计含义请自行确认 | quickstart.md |
 | 统计 | KM 风险表/log-rank/中位生存 CI；Cox（Efron+PH）；ROC DeLong；bootstrap CI；Egger | 无贝叶斯方法；无样本量/把握度计算 | advanced.md |
 | 期刊预设 | 9 预设，官方栏宽/字号/DPI | `--journal` 锁宽度（`--width` 被忽略，`--height` 有效） | limits.md §六 |
-| 验证 | `--self-audit-report/--self-audit-fail` 五镜自审（v9.3.0）+ `--verify` 像素重叠门禁（exit 2）+ `audit_pdf.py` 字号门禁 | 默认不开——投稿 PDF 请显式加 `--verify`（或 `--pub-ready`） | 「验证与质量门禁」↓ |
+| 验证 | `--self-audit-report/--self-audit-fail` 五镜自审（v9.3.0）+ `--review/--review-out/--review-fail` 图意审校（13 规则、分级 A-D、exit 8，v9.9.0）+ `--verify` 像素重叠门禁（exit 2）+ `audit_pdf.py` 字号门禁 | 默认不开——投稿 PDF 请显式加 `--verify`（或 `--pub-ready`） | 「验证与质量门禁」↓ |
 | 组合图 | 多面板 A+B+C、`span` 跨行跨列 | 面板不可嵌套 composite/diagram/upset | composite-layouts.md |
 | 数据输入 | JSON 全功能 / CSV-TSV 基础+误差后缀列（v6.0+）/ xlsx（`--sheet`） | errors 对象/双轴/森林等 schema 仍需 JSON（CSV 误差棒走后缀列自动配对） | data-formats.md |
 | 数据量 | cluster_heatmap >3000 行自动降采样（stderr 明示） | pca ≤200 特征列；venn 2~4 集合；paired/bland_altman 需等长 | limits.md |

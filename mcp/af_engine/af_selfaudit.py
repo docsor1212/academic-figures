@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 
 
@@ -167,30 +168,35 @@ def add_selfaudit_args(parser):
 # 维度启发：数据选择/聚合、编码、叠加层、面板、轴变换、系列覆盖。确定性机械
 # 规则审校「审稿级/发表级」常见决策缺陷，不阻断渲染（--review 启用；--review-fail
 # → 有 warn 时 exit 8；--review-out PATH 落 JSON）。
+# 规则 13 条（另 internal review_error 内部异常标记→记为 warn 不进 A）：
+#   missing_ylabel / missing_xlabel / dual_axis_labels / dual_axis_scale_gap /
+#   truncated_baseline / series_color_overload / cvd_theme / log_scale_invalid /
+#   high_density_scatter / sig_no_test / pct_no_denominator / crowded_bar / tiny_groups
+# 分级：A=0 warn=B；B=1；C=2-3；D=4+（4 warn 可达：stacked_bar 无 ylabel+>8 系列+log+无分母）
 # ══════════════════════════════════════════════════════════════════════════
 # 数值型 y 轴需要 ylabel/单位的图型（分类轴横置型另算 xlabel）
 _YLABEL_TYPES = {
-    "bar", "grouped_bar", "line", "scatter", "box", "boxplot", "violin",
-    "paired", "slope", "dumbbell", "lollipop", "waterfall", "swimmer",
+    "bar", "grouped_bar", "stacked_bar", "line", "scatter", "box", "boxplot",
+    "violin", "paired", "slope", "dumbbell", "lollipop", "waterfall", "swimmer",
     "ridgeline", "raincloud", "beeswarm",
 }
 _XLABEL_TYPES = {"hbar", "horizontal_bar"}
-_BARLIKE = {"bar", "grouped_bar", "hbar", "horizontal_bar", "stacked_bar"}
 _DENSE_TYPES = {"scatter", "beeswarm", "raincloud"}
 
 
 def _series_count(data):
-    """估算系列数（多系列由颜色区分的图型）。"""
+    """估算系列数（多系列由颜色区分的图型）。groups 可为 dict（beeswarm 模板形态）或 list。"""
     if not isinstance(data, dict):
         return 0
     for k in ("series", "datasets"):
         v = data.get(k)
         if isinstance(v, dict):
             return len(v)
-    for k in ("groups",):
-        v = data.get(k)
-        if isinstance(v, list):
-            return len(set(str(x) for x in v))
+    v = data.get("groups")
+    if isinstance(v, dict):
+        return len(v)
+    if isinstance(v, list):
+        return len(set(str(x) for x in v))
     n = 0
     for k in ("left", "right"):
         v = data.get(k)
@@ -200,18 +206,22 @@ def _series_count(data):
 
 
 def _iter_numbers(data):
-    """遍历 data 中常见数值数组（用于对数轴/极值检查）。"""
-    if isinstance(data, list):
-        for v in data:
-            if isinstance(v, (int, float)) and not isinstance(v, bool):
-                yield float(v)
-            elif isinstance(v, (list, tuple)):
-                for x in _iter_numbers(v):
-                    yield x
-    elif isinstance(data, dict):
+    """递归遍历全部数值（list/dict 任意嵌套——forest/rcs 的 points:[{...}] 亦可）。"""
+    if isinstance(data, dict):
         for v in data.values():
             for x in _iter_numbers(v):
                 yield x
+    elif isinstance(data, (list, tuple)):
+        for v in data:
+            for x in _iter_numbers(v):
+                yield x
+    elif isinstance(data, (int, float)) and not isinstance(data, bool):
+        yield float(data)
+
+
+def _nummax(vals):
+    xs = [x for x in vals if isinstance(x, (int, float)) and not isinstance(x, bool)]
+    return max(xs) if xs else 0
 
 
 def run_review(chart_type, data, args=None, theme=None):
@@ -230,46 +240,45 @@ def run_review(chart_type, data, args=None, theme=None):
         def _arg(name, default=None):
             return getattr(gargs, name, default) if gargs is not None else default
 
-        def _has_cjk(s):
-            return any("\u4e00" <= ch <= "\u9fff" for ch in str(s or ""))
+        # --horizontal 的 bar 等价 hbar（数值轴在 x 轴）：给轴标规则分流（W D4）
+        _eff = "hbar" if (ct == "bar" and _arg("horizontal")) else ct
 
         # ① 轴标/单位 & 双轴 label（matplotgym D2 编码：轴角色）
         _yl = (str(d.get("ylabel") or d.get("y_label") or "").strip()
                or str(_arg("ylabel") or "").strip())
         _xl = (str(d.get("xlabel") or d.get("x_label") or "").strip()
                or str(_arg("xlabel") or "").strip())
-        if ct in _YLABEL_TYPES and not _yl:
+        if _eff in _YLABEL_TYPES and not _yl:
             add("missing_ylabel", "warn",
                 "数值 y 轴缺轴标题/单位——审稿人无法确认量纲",
                 "加 --ylabel \"指标（单位）\" 或数据级 ylabel 字段")
-        if ct in _XLABEL_TYPES and not _xl:
+        if _eff in _XLABEL_TYPES and not _xl:
             add("missing_xlabel", "warn",
                 "横向条形图缺数值轴标题/单位",
                 "加 --xlabel \"指标（单位）\" 或数据级 xlabel 字段")
         if ct == "dual_axis":
-            _l, _r = str(d.get("left_ylabel") or "").strip(), str(d.get("right_ylabel") or "").strip()
+            _l = str(d.get("left_ylabel") or "").strip() or str(_arg("ylabel") or "").strip()
+            _r = str(d.get("right_ylabel") or "").strip()
             if not _l or not _r:
                 add("dual_axis_labels", "warn",
                     "双轴图左右轴均应标 ylabel（否则双轴读数无归属）",
                     "数据级 left_ylabel/right_ylabel 或必要时拆两图")
-            _ls = d.get("left") or {}
-            _rs = d.get("right") or {}
-            _lmax = max([max(v) for v in _ls.values() if isinstance(v, list) and v] or [0])
-            _rmax = max([max(v) for v in _rs.values() if isinstance(v, list) and v] or [0])
+            _ls = d.get("left") if isinstance(d.get("left"), dict) else {}
+            _rs = d.get("right") if isinstance(d.get("right"), dict) else {}
+            _lmax = max([_nummax(v) for v in _ls.values()] or [0])
+            _rmax = max([_nummax(v) for v in _rs.values()] or [0])
             if _lmax and _rmax and (_lmax / max(_rmax, 1e-9) > 50 or _rmax / max(_lmax, 1e-9) > 50):
                 add("dual_axis_scale_gap", "info",
                     f"双轴量级差 >50×（左 {_lmax:g} / 右 {_rmax:g}）——双轴巧合易被误读为关联",
                     "考虑拆图或归一化（indexed）")
 
-        # ② 截断基线（柱类非零下限 → 柱长比例失真）
-        for k in ("left_floor", "y_floor", "y_min"):
-            v = d.get(k)
+        # ② 截断基线：仅 dual_axis 的 left_floor 是引擎真字段（bar 无下限字段→不查；W D3）
+        if ct == "dual_axis":
+            v = d.get("left_floor")
             if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0:
-                if ct in _BARLIKE or (ct == "dual_axis" and k == "left_floor"):
-                    add("truncated_baseline", "warn",
-                        f"柱状图轴下限={v:g}>0——柱长比例失真（视觉夸大差异）",
-                        "柱图基线保持 0；若必须截断，在标题/图注声明截断")
-                    break
+                add("truncated_baseline", "warn",
+                    f"双轴左轴（柱）下限={v:g}>0——柱长比例失真（视觉夸大差异）",
+                    "柱图基线保持 0；若必须截断，在标题/图注声明截断")
 
         # ③ 多系列仅靠颜色区分 / 色盲安全（matplotgym D2 编码）
         _ns = _series_count(d)
@@ -285,13 +294,13 @@ def run_review(chart_type, data, args=None, theme=None):
         except Exception:
             pass
 
-        # ④ 对数轴非法值（matplotgym D5 轴变换）
+        # ④ 对数轴非法值（matplotgym D5 轴变换；_iter_numbers 已递归含 points dict）
         if d.get("log_y") or d.get("log_x") or _arg("log_y") or _arg("log_x"):
             nums = list(_iter_numbers(d))
             if nums and any(v <= 0 for v in nums):
                 add("log_scale_invalid", "warn",
                     "对数轴数据含 ≤0 值（log 无定义）——会丢点或崩溃",
-                    "过滤/替换非正值，或改线性轴（--log-channel none）")
+                    "过滤/替换非正值，或去掉 log_y/log_x 数据键改线性轴")
 
         # ⑤ 高密度散点（过绘）
         if ct in _DENSE_TYPES:
@@ -305,56 +314,55 @@ def run_review(chart_type, data, args=None, theme=None):
                     f"散点 {n} 点过绘——单点不可辨、覆盖趋势被遮蔽",
                     "改 hexbin 密度图 / 分层抽样（--downsample）或分组分面")
 
-        # ⑥ 显著性标注无检验名（统计卫生）
+        # ⑥ 显著性标注无检验名（统计卫生；W D7：查 --annotate 且英文 test 用词边界）
         sig_keys = [k for k in ("sig", "significance", "p_value", "stars", "p") if k in d]
         if sig_keys:
             has_test = any(k in d for k in ("test", "test_name", "method", "stat_test"))
-            ttl = str(d.get("title") or "") + str(_arg("title") or "")
-            if not has_test and not any(k in ttl for k in ("t 检验", "检验", "test", "ANOVA", "卡方", "Wilcoxon", "log-rank", "秩和")):
+            _ctx = (str(d.get("title") or "") + str(_arg("title") or "")
+                    + str(_arg("annotate") or ""))
+            _has_kw = any(k in _ctx for k in ("检验", "ANOVA", "卡方", "Wilcoxon",
+                                              "log-rank", "秩和", "Mann-Whitney",
+                                              "Kruskal", "Fisher"))
+            if not _has_kw and not re.search(r"(?<![A-Za-z])test(?![A-Za-z])", _ctx, re.I):
                 add("sig_no_test", "info",
                     f"数据含显著性标记（{','.join(sig_keys)}）但未见检验方法名",
-                    "在标题/图注/字段写明检验名（如 --annotate 或 title 注明 t 检验）")
+                    "在标题/图注/--annotate 写明检验名（如 t 检验 / Wilcoxon）")
 
-        # ⑦ 百分比堆叠无分母
+        # ⑦ 百分比堆叠无分母（W D5：词边界匹配 n=，防 mean=/min= 绕过；不截断）
         if ct == "stacked_bar" and d.get("percentage"):
-            blob = json.dumps(d, ensure_ascii=False)[:4000] + str(_arg("title") or "") + str(_arg("source") or "")
-            if not d.get("show_total") and "N=" not in blob and "n=" not in blob:
+            blob = (json.dumps(d, ensure_ascii=False) + str(_arg("title") or "")
+                    + str(_arg("source") or ""))
+            if not d.get("show_total") and not re.search(r"(?<![A-Za-z])[nN]\s*=", blob):
                 add("pct_no_denominator", "warn",
                     "百分比堆叠未声明分母/样本量",
                     "加 show_total:true 或 --source 写明 N")
 
         # ⑧ 类别过密竖柱（编码可读性）
-        if ct == "bar":
-            cats = d.get("labels") or d.get("x") or list((d.get("series") or {}).keys())[:0]
+        if ct == "bar" and not _arg("horizontal"):
+            cats = d.get("labels") or d.get("x")
             if isinstance(cats, list) and len(cats) > 18:
                 add("crowded_bar", "info",
                     f"竖柱 {len(cats)} 类且需旋转刻度——横条/棒棒糖更易读",
                     "改 -t hbar 或 -t lollipop，或分面")
 
-        # ⑨ 小组样本量（统计稳健性）
+        # ⑨ 小组样本量（统计稳健性；W D8：含 groups dict 形态）
         if ct in ("box", "boxplot", "violin", "raincloud", "beeswarm"):
-            _series = d.get("series") or d.get("datasets") or {}
+            _series = d.get("series") or d.get("datasets") or (
+                d.get("groups") if isinstance(d.get("groups"), dict) else {})
             if isinstance(_series, dict):
-                tiny = [k for k, v in _series.items() if isinstance(v, list) and 0 < len(v) < 3]
+                tiny = [k for k, v in _series.items()
+                        if isinstance(v, list) and 0 < len(v) < 3]
                 if tiny:
                     add("tiny_groups", "info",
                         f"组 {', '.join(map(str, tiny[:3]))} 样本 <3——分布统计脆弱",
                         "合并组或改原始点显示（beeswarm）")
 
-        # ⑩ 占比图/饼图类（若引擎支持 pie/donut 域名，覆盖之）
-        if ct in ("pie", "donut", "pie_chart"):
-            vals = d.get("values") or d.get("counts") or []
-            if isinstance(vals, list) and len(vals) > 6:
-                add("pie_too_many_slices", "warn",
-                    f"饼图 {len(vals)} 个扇区——超过 6 片难比较",
-                    "改横条图或分组横向柱")
-
-    except Exception as _e:  # 审校自身永不影响渲染
-        add("review_error", "info", f"审校内部异常：{type(_e).__name__}: {_e}")
+    except Exception as _e:  # 审校自身永不影响渲染（W D6：内部异常记 warn，不降为 A）
+        add("review_error", "warn", f"审校内部异常：{type(_e).__name__}: {_e}")
 
     warn = sum(1 for f in findings if f["severity"] == "warn")
     info = sum(1 for f in findings if f["severity"] == "info")
-    grade = "A" if warn == 0 else ("B" if warn <= 2 else ("C" if warn <= 4 else "D"))
+    grade = "A" if warn == 0 else ("B" if warn == 1 else ("C" if warn <= 3 else "D"))
     return {
         "chart_type": str(chart_type or ""),
         "grade": grade, "warn": warn, "info": info,

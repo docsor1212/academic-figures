@@ -9,7 +9,7 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v9.9.0（当前）** | 2026-12-30 | 图意审校（Decision Review）：`--review`/`--review-out`/`--review-fail`（exit 8）——受 matplotgym 六决策维度启发的 10 条确定性规则（轴标/单位、双轴、截断基线、色载过载、对数轴、密度、统计卫生、分母、过密类别、小样本），分级 A-D；W-O1 柱标瘦身阈值 30→28 + V-O2 小 n 注释锚点抬升；TestV90900 4 项；徽章 878 |
+| **v9.9.0（当前）** | 2026-12-30 | 图意审校（Decision Review）：`--review`/`--review-out`/`--review-fail`（exit 8）——受 matplotgym 六决策维度启发的 13 条确定性规则（轴标/单位、双轴、截断基线、色载过载、对数轴、密度、统计卫生、分母、过密类别、小样本），分级 A-D（A=0/B=1/C=2-3/D=4+ warn）；W-O1 柱标瘦身阈值 30→28 + V-O2 小 n 注释锚点抬升；TestV90900 4 项；徽章 878 |
 | v9.8.0 | 2026-12-28 | 柏拉图（QCC Pareto）第 49 号图型：{categories,counts} 单序列入参、降序+累计%引擎自算、零起点引线+80% 线截断+越线项注释+全标注规范形；P1/P2/P3 八项引擎修复（零高柱 dataLim/标签取色/ceiling 键/annot-format/标签开关/nature-clean 主题让位/字段白名单/离散色标取整）；TestV90800 5 项；徽章 874 |
 | v9.7.0 | 2026-12-28 | 数据源扩展：JSON 子树下钻 `file.json#api.results` +宽表自动 melt（values:{列:数组}→series）；TestV90700 4 项；徽章 866 |
 | v9.6.0 | 2026-12-28 | MCP 扩展：batch_render（批量渲染上限 20、单条失败不中断）+get_template_schema（140 清单/单卡 schema 查询）；TestV90600 4 项；徽章 862 |
@@ -137,8 +137,8 @@
 
 **图意审校（Decision Review，v9.9.0）**——受 matplotgym（arXiv 2612.08586：668 项论文图复现基准，「复现决策而非渲染」；最大失分=分析决策 43%）六决策维度（数据选择/聚合、编码、叠加层、面板、轴变换、系列覆盖）启发的确定性规则引擎：
 
-- 新旗标 `--review`（审校并打印摘要）/ `--review-out PATH`（JSON 报告）/ `--review-fail`（有 warn → 退出码 8）。不阻断渲染，默认只报；分级 A-D（0 warn=A，1-2 warn=B，3-4=C，5+=D）。
-- 10 条规则：`missing_ylabel`/`missing_xlabel`（数值轴缺轴标/单位）、`dual_axis_labels`/`dual_axis_scale_gap`（双轴缺 ylabel；左右量级差>50×）、`truncated_baseline`（柱图非零下限）、`series_color_overload`（>8 系列仅靠颜色）、`log_scale_invalid`（对数轴 ≤0）、`high_density_scatter`（>2000 点过绘）、`sig_no_test`（显著性无检验名）、`pct_no_denominator`（百分比堆叠无分母）、`crowded_bar`（竖柱 >18 类）、`tiny_groups`（组 <3 样本）、`cvd_theme`（非色盲安全主题多系列提示）。
+- 新旗标 `--review`（审校并打印摘要）/ `--review-out PATH`（JSON 报告）/ `--review-fail`（有 warn → 退出码 8）。不阻断渲染，默认只报；分级 A-D：A=0 warn、B=1、C=2-3、D=4+（stacked 无 ylabel+>8 系列+log 非正+无分母=4 warn 可达；内部异常 review_error 记为 warn 不降 A）。
+- 13 条规则：`missing_ylabel`/`missing_xlabel`（数值轴缺轴标/单位；`--horizontal` bar 按 hbar 判 x 轴）、`dual_axis_labels`/`dual_axis_scale_gap`（双轴缺 ylabel，含 --ylabel 兜底；左右量级差>50×）、`truncated_baseline`（仅 dual_axis left_floor>0——引擎真字段）、`series_color_overload`（>8 系列仅靠颜色）、`log_scale_invalid`（对数轴 ≤0，递归含 points:[{...}] 嵌套）、`high_density_scatter`（>2000 点过绘）、`sig_no_test`（显著性无检验名，查 --annotate）、`pct_no_denominator`（百分比堆叠无分母，词边界匹配 n=）、`crowded_bar`（竖柱 >18 类）、`tiny_groups`（组 <3 样本，含 groups dict）、`cvd_theme`（非色盲安全主题多系列提示）。（评审收口 D1-D9：边界/误报/文档口径全修）
 - 实现在 `af_selfaudit.py`（视觉五镜 + 图意审校同属自审管线；不新增文件，SH 包仍 200）。
 
 **评审收口**：W-O1 柱顶计数瘦身阈值 30→28（n=30 相邻等值柱 '59'×'59' 互压）；V-O2 小 n（≤4 类目）越线注释锚点抬升至柱顶上方自由带 + 首柱计数标签居中。

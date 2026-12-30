@@ -14579,8 +14579,14 @@ class TestV90900DecisionReview(unittest.TestCase):
         self.assertIn("dual_axis_labels", [f["rule"] for f in r4["findings"]])
         r5 = _sa.run_review("scatter", {"x": list(range(2100)), "y": list(range(2100))}, None, None)
         self.assertIn("high_density_scatter", [f["rule"] for f in r5["findings"]])
-        r6 = _sa.run_review("bar", {"labels": ["a"], "series": {"s": [1]}, "left_floor": 10}, None, None)
+        r6 = _sa.run_review("dual_axis", {"left": {"s": [1]}, "right": {"t": [2]},
+                                          "left_ylabel": "L", "right_ylabel": "R", "left_floor": 10}, None, None)
         self.assertIn("truncated_baseline", [f["rule"] for f in r6["findings"]])
+        # W 评审 D1 回归锁：4 warn 可达 → grade D
+        rd = _sa.run_review("stacked_bar", {"labels": ["a"], "percentage": True, "log_y": True,
+                                            "series": {f"s{i}": [1, -1] for i in range(9)}}, None, None)
+        self.assertEqual(rd["grade"], "D")
+        self.assertEqual(rd["warn"], 4)
 
     def test_review_cli_json_and_review_fail(self):
         with tempfile.TemporaryDirectory() as td:

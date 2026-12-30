@@ -2970,7 +2970,7 @@ def gen_pareto(data, ax, theme, cjk_fp, **kwargs):
     # 实测 annotate 的 bbox 含箭头扫掠矩形，必罩住邻点 % 标签（互压根因）；
     # 柱降序保证右下区柱最矮+累计线已升至高位，该锚点数学上普适无碰撞。
     # v9.8.0 机制闸：长类目名/长注释按可用宽缩字号（用户长名不再溢出须手调）
-    if ax2 and not no_ref:
+    if ax2 and not no_ref and len(counts_s) > 1:  # v9.9.0 V 观察：n=1 单柱占满轴高无自由带，注释跳过
         for idx, cv in enumerate(cum):
             if cv >= 80.0:
                 _tr_n = _mt.blended_transform_factory(ax2.transAxes, ax2.transData)

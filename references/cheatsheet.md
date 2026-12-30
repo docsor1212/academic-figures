@@ -68,7 +68,7 @@ python3 scripts/gen_figure.py -t <类型> -d <数据.json> -o <输出.png> [参�
 | `--palette-file brand.json` | 品牌配色：colors/charts/roles 三层（v8.4.3） |
 | `--export-palette out.json` | 导出色板+度量（L*/对比/CVD/角色） |
 | `--self-audit-report PATH` | 五镜自审 JSON 报告：墨迹/出格/互压/对比/交付分辨率测量（v9.3.0） |
-| `--review` / `--review-out PATH` / `--review-fail` | 图意审校（决策级规则 10 条：轴标/双轴/截断基线/色载/对数/密度/统计卫生/分母/类别密度/小样本；分级 A-D；warn→exit 8，v9.9.0） |
+| `--review` / `--review-out PATH` / `--review-fail` | 图意审校（决策级规则 13 条：轴标/双轴/截断基线/色载/对数/密度/统计卫生/分母/类别密度/小样本；分级 A-D：A=0/B=1/C=2-3/D=4+ warn；`--review-fail` 有 warn→exit 8，v9.9.0） |
 | `--self-audit-fail` | 自审违例→exit 7（默认只报不拦；v9.3.0） |
 | `--a11y-report` | 可访问性审计：文本对比/色板灰度/色盲检查，写 `<out>.a11y.json`（v8.4.0） |
 | `--semantic [on\|off]` | 语义配色角色（atlas）：数据 `roles` 映射或自动识别对照/处理/疾病/获益，跨面板一色一义（v8.3.7） |
