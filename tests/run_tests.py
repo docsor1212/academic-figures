@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 9.3.0", self.zh)
-        self.assertIn("version: 9.3.0", self.en)
+        self.assertIn("version: 9.4.0", self.zh)
+        self.assertIn("version: 9.4.0", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 9.3.0", self.zh)
-        self.assertIn("version: 9.3.0", self.en)
+        self.assertIn("version: 9.4.0", self.zh)
+        self.assertIn("version: 9.4.0", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 9.3.0", self.zh)
-        self.assertIn("version: 9.3.0", self.en)
+        self.assertIn("version: 9.4.0", self.zh)
+        self.assertIn("version: 9.4.0", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 9.3.0", zh)
+        self.assertIn("version: 9.4.0", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.3.0", t, name)
+            self.assertIn("version: 9.4.0", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.3.0", t, name)
+            self.assertIn("version: 9.4.0", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.3.0", t, name)
+            self.assertIn("version: 9.4.0", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.3.0", t, name)
+            self.assertIn("version: 9.4.0", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -14211,6 +14211,69 @@ class TestV90300SelfAudit(unittest.TestCase):
         r = subprocess.run([sys.executable, GEN, "--help"], capture_output=True, text=True, timeout=60)
         self.assertIn("--self-audit-report", r.stdout)
         self.assertIn("--self-audit-fail", r.stdout)
+
+
+
+class TestV90400RenderCraft(unittest.TestCase):
+    """v9.4.0 渲染工艺：path.simplify 提速（rcParams 模块级）+ raster_threshold 参数化。"""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, SCRIPT_DIR)
+        import gen_figure as _gf
+        cls.gf = _gf
+
+    def test_simplify_rcparams_set(self):
+        import matplotlib
+        self.assertTrue(matplotlib.rcParams["path.simplify"])
+        self.assertAlmostEqual(matplotlib.rcParams["path.simplify_threshold"], 0.9)
+
+    def test_raster_threshold_param(self):
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        from af_draw import gen_scatter
+        fig, ax = plt.subplots(figsize=(6, 4))
+        data = {"x": list(range(100)), "y": [v * 2 for v in range(100)]}
+        gen_scatter(data, ax, dict(self.gf.THEMES["atlas"]), None, raster_threshold=50)
+        colls = [c for c in ax.collections if getattr(c, "_rasterized", False)]
+        self.assertTrue(colls, "低于默认 50K 但高于 raster_threshold=50 → 必须栅格化")
+        plt.close(fig)
+
+    def test_default_threshold_unchanged(self):
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        from af_draw import gen_scatter
+        fig, ax = plt.subplots(figsize=(6, 4))
+        data = {"x": list(range(100)), "y": [v * 2 for v in range(100)]}
+        gen_scatter(data, ax, dict(self.gf.THEMES["atlas"]), None)
+        colls = [c for c in ax.collections if getattr(c, "_rasterized", False)]
+        self.assertFalse(colls, "默认阈值下 100 点不得栅格化（v7.8.0 行为保持）")
+        plt.close(fig)
+
+    def test_pdf_fonttype_42_still_set(self):
+        import matplotlib
+        self.assertEqual(matplotlib.rcParams["pdf.fonttype"], 42)
+        self.assertEqual(matplotlib.rcParams["ps.fonttype"], 42)
+
+    def test_render_deterministic(self):
+        dp = os.path.join(tempfile.gettempdir(), "v90400_line.json")
+        with open(dp, "w", encoding="utf-8") as f:
+            json.dump({"x": list(range(30)), "y": [i * i / 7 for i in range(30)],
+                       "series": {"增长": [i * i / 7 for i in range(30)]}}, f, ensure_ascii=False)
+        outs = []
+        for i in (1, 2):
+            op = os.path.join(tempfile.gettempdir(), f"v90400_l{i}.png")
+            r = subprocess.run([sys.executable, GEN, "-t", "line", "-d", dp, "-o", op, "--cjk"],
+                               capture_output=True, text=True, timeout=180)
+            self.assertEqual(r.returncode, 0, r.stderr[-200:])
+            outs.append(op)
+        import filecmp
+        self.assertTrue(filecmp.cmp(outs[0], outs[1], shallow=False), "simplify 开启后同输入仍须同字节")
+        os.remove(dp)
+        for p in outs:
+            os.remove(p)
 
 
 if __name__ == "__main__":

@@ -16,6 +16,16 @@
 
 
 
+## 9.1.0 — 2026-12-27
+
+**排版工艺 v2**：
+
+- **atelier stacked 图例外置**：atelier 默认主题下 stacked_bar 图例自动右上外置——`legend_place`（af_shared）用 `measure_text_width` 实测最长图例文字宽度（数据坐标）收右边距让出外置带，并跳过 tight_layout 防重排压回轴内；对象级硬闸=图例 window_extent 与 axes 相交为空；其余图型/主题 `loc='best'` 原行为。
+- **`measure_text_width`**（af_shared）：matplotlib renderer 实测文字宽度（替代硬编码系数），返回数据坐标宽度；图例外置宽度计算为其首个真实消费路径。
+- **`--consistent-colors` 限定语**：SKILL 参数表补「碰撞组内按占用顺延」说明。
+- 顺带收口 8.9.0 评审账：dendrogram 叶字号令牌（apply_base_style 尊重 `_af_keep_tick_labelsize`）+ 横向往树距离轴标题 + 模板 110/111 数据去重 + SKILL 计数对账（45→46/41→46）。
+- 测试：TestV90100 新增 4 项（外置对象级硬闸/atelier-atlas 流水线烟测/实测宽度单测/--no-legend）；**840 测试**。
+
 ## 9.0.0 — 2026-12-27
 
 **主题系统 v3·aesthete 语域族（major）**：

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v9.3.0: Publication-quality academic figure generator.
+academic-figures v9.4.0: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -26,6 +26,7 @@ import matplotlib
 matplotlib.use('Agg')
 matplotlib.rcParams['pdf.fonttype'] = 42   # AF53：CJK 缺省 Type3→PDF 文本层不可提取；TrueType 嵌入
 matplotlib.rcParams['ps.fonttype'] = 42
+matplotlib.rcParams['path.simplify'] = True; matplotlib.rcParams['path.simplify_threshold'] = 0.9  # v9.4.0 渲染工艺：路径简化 0.9 档（顶点坍缩矢量体积降）
 import matplotlib.pyplot as plt
 import matplotlib.font_manager as fm
 from matplotlib.transforms import BboxBase

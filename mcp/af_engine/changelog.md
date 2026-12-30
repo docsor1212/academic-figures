@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v9.3.0（当前）** | 2026-12-27 | 视觉自审管线：五镜机械闸（墨迹/出格/互压/对比/交付分辨率测量）hardcode 进保存路径，`--self-audit-report`/`--self-audit-fail`；判据=评审实锤 AF-2/4/5 |
+| **v9.4.0（当前）** | 2026-12-27 | 渲染工艺：path.simplify 提速（rcParams，顶点坍缩矢量体积降）+散点栅格化阈值参数化（默认 50K 不变）；TestV90400 6 项含确定性契约 |
+| v9.3.0 | 2026-12-27 | 视觉自审管线：五镜机械闸（墨迹/出格/互压/对比/交付分辨率测量）hardcode 进保存路径，`--self-audit-report`/`--self-audit-fail`；判据=评审实锤 AF-2/4/5 |
 | v9.2.0 | 2026-12-27 | 图型批 2：第 47 号 `treemap` 矩形树图（squarified 布局+group/value 双着色+实测宽度自适应直标）与第 48 号 `hexbin` 六边形密度箱图（分箱计数+色条）；模板 ×4 真实公开数据，案例 126→130 |
 | v9.1.0 | 2026-12-27 | 排版工艺 v2：measure_text_width 实测文字宽度（替代硬编码系数）；atelier stacked 图例外置；--consistent-colors 碰撞限定语补文档；840 测试 |
 | v9.0.0 | 2026-12-27 | 主题系统 v3·aesthete 语域族：+4 主题（editorial 出版编辑/gallery 画廊冷调/product 产品 ledger/deep-pine 暗底 Pine），总 12→16 套；全部过灰度+CVD 双闸（灰度 6.4-6.9、CVD 10.5-14.9）；暗底 deep-pine 自带 ink/hairline/grid craft 键控；838 测试 |
@@ -127,6 +128,17 @@
 
 ## 最近版本详情 Recent Details
 
+
+## 9.4.0 — 2026-12-27
+
+**渲染工艺**：
+
+- **path.simplify 提速**：rcParams 模块级开启（simplify=True+threshold=0.9 视觉无损档）——线图顶点坍缩、矢量体积下降；PNG 同输入同字节（确定性契约锁入测试）。
+- **散点栅格化阈值参数化**：`raster_threshold`（默认 50000=v7.8.0 A10 行为不变）——大点数散点低阈值提前栅格化（数据层栅格、轴/文字保矢量）。
+- 期刊字体嵌入 Type42（AF53 既有）回归锁保持。
+- 测试：TestV90400 新增 5 项（rcParams/阈值参数化/默认回归/字型锁/确定性）；**858 测试**。
+
+
 ## 9.3.0 — 2026-12-27
 
 **视觉自审管线（af_selfaudit.py）**：
@@ -145,15 +157,4 @@
 - 模板 ×4 全真实公开数据：世界人口 Top12（UN WPP 2023）/中国分省人口（2023 公报）/餐厅小费（seaborn tips 244 单）/Palmer 企鹅（342 只）。
 - 模板/案例 126→130、真实公开数据案例 66→70；`--list-types` 48 canonical。
 - 测试：TestV90200 新增 7 项（注册锁/双模板渲染/双护栏/value 模式/**value 渐变单调闸**）；**847 测试**（合并 9.1.0 后）。
-
-
-## 9.1.0 — 2026-12-27
-
-**排版工艺 v2**：
-
-- **atelier stacked 图例外置**：atelier 默认主题下 stacked_bar 图例自动右上外置——`legend_place`（af_shared）用 `measure_text_width` 实测最长图例文字宽度（数据坐标）收右边距让出外置带，并跳过 tight_layout 防重排压回轴内；对象级硬闸=图例 window_extent 与 axes 相交为空；其余图型/主题 `loc='best'` 原行为。
-- **`measure_text_width`**（af_shared）：matplotlib renderer 实测文字宽度（替代硬编码系数），返回数据坐标宽度；图例外置宽度计算为其首个真实消费路径。
-- **`--consistent-colors` 限定语**：SKILL 参数表补「碰撞组内按占用顺延」说明。
-- 顺带收口 8.9.0 评审账：dendrogram 叶字号令牌（apply_base_style 尊重 `_af_keep_tick_labelsize`）+ 横向往树距离轴标题 + 模板 110/111 数据去重 + SKILL 计数对账（45→46/41→46）。
-- 测试：TestV90100 新增 4 项（外置对象级硬闸/atelier-atlas 流水线烟测/实测宽度单测/--no-legend）；**840 测试**。
 
