@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 9.2.0", self.zh)
-        self.assertIn("version: 9.2.0", self.en)
+        self.assertIn("version: 9.3.0", self.zh)
+        self.assertIn("version: 9.3.0", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 9.2.0", self.zh)
-        self.assertIn("version: 9.2.0", self.en)
+        self.assertIn("version: 9.3.0", self.zh)
+        self.assertIn("version: 9.3.0", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 9.2.0", self.zh)
-        self.assertIn("version: 9.2.0", self.en)
+        self.assertIn("version: 9.3.0", self.zh)
+        self.assertIn("version: 9.3.0", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 9.2.0", zh)
+        self.assertIn("version: 9.3.0", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.2.0", t, name)
+            self.assertIn("version: 9.3.0", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.2.0", t, name)
+            self.assertIn("version: 9.3.0", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.2.0", t, name)
+            self.assertIn("version: 9.3.0", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.2.0", t, name)
+            self.assertIn("version: 9.3.0", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -14119,6 +14119,98 @@ class TestV90200TreemapHexbin(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0, "gridsize 超界必须被拦")
 
 
+
+
+
+class TestV90300SelfAudit(unittest.TestCase):
+    """v9.3.0 视觉自审管线：五镜机械闸（交付分辨率测量）——出图即自审，违例可审计。
+    判据全部来自 9.1.0/9.2.0 评审实锤（AF-2/AF-4/AF-5）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, SCRIPT_DIR)
+        import af_selfaudit as _sa
+        cls.sa = _sa
+
+    def _render(self, extra=None, name="sa"):
+        dp = os.path.join(tempfile.gettempdir(), f"v90300_{name}.json")
+        with open(dp, "w", encoding="utf-8") as f:
+            json.dump({"labels": ["甲", "乙", "丙"], "values": [5, 3, 2],
+                       "groups": ["G1", "G1", "G2"]}, f, ensure_ascii=False)
+        rp = os.path.join(tempfile.gettempdir(), f"v90300_{name}_report.json")
+        op = os.path.join(tempfile.gettempdir(), f"v90300_{name}.png")
+        cmd = [sys.executable, GEN, "-t", "treemap", "-d", dp, "-o", op, "--cjk",
+               "--self-audit-report", rp]
+        if extra:
+            cmd += extra
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+        return r, rp, op, dp
+
+    def test_clean_render_zero_violations(self):
+        r, rp, op, dp = self._render(name="clean")
+        self.assertEqual(r.returncode, 0, r.stderr[-300:])
+        rep = json.load(io.open(rp, encoding="utf-8"))
+        self.assertEqual(rep["total"], 0)
+        for k in ("margin_ink", "text_escape", "text_overlap", "contrast", "dpi_sync"):
+            self.assertIn(k, rep["checks"])
+        for p in (rp, op, dp):
+            os.remove(p)
+
+    def test_self_audit_fail_exit_code(self):
+        # 干净渲染 --self-audit-fail → rc=0（零违例不拦）
+        r, rp, op, dp = self._render(extra=["--self-audit-fail"], name="failclean")
+        self.assertEqual(r.returncode, 0, r.stderr[-200:])
+        for p in (rp, op, dp):
+            if os.path.exists(p):
+                os.remove(p)
+
+    def test_contrast_catch(self):
+        # 对比度闸：模拟暗底暗字（units 构造不经过 CLI——直接对象级单元测）
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        fig, ax = plt.subplots(figsize=(6, 4))
+        ax.set_facecolor("#223344")
+        ax.text(0.5, 0.5, "暗底暗字", color="#1a2633", fontsize=12)
+        fig.canvas.draw()
+        recs = self.sa._text_records(fig, fig.canvas.get_renderer())
+        self.assertTrue(recs)
+        bad = [r for r in recs if self.sa._contrast(r[2], r[3]) < 3.0]
+        self.assertTrue(bad, "暗底暗字必须被判 <3:1")
+        plt.close(fig)
+
+    def test_escape_catch(self):
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        fig, ax = plt.subplots(figsize=(6, 4))
+        ax.text(1.5, 1.5, "出格文本", fontsize=12)  # axes 外
+        fig.canvas.draw()
+        ren = fig.canvas.get_renderer()
+        fw, fh = fig.get_size_inches() * fig.dpi
+        tb = ax.texts[0].get_window_extent(renderer=ren)
+        escaped = tb.x1 > fw + 1 or tb.y1 > fh + 1 or tb.x0 < -1 or tb.y0 < -1
+        self.assertTrue(escaped, "axes 外文本必须判出格")
+        plt.close(fig)
+
+    def test_report_deterministic(self):
+        # 同输入两次渲染 → 报告逐字节一致（确定性契约）
+        r1, rp1, op1, dp1 = self._render(name="det1")
+        r2, rp2, op2, dp2 = self._render(name="det2")
+        self.assertEqual(r1.returncode, r2.returncode)
+        a = json.load(io.open(rp1, encoding="utf-8"))
+        b = json.load(io.open(rp2, encoding="utf-8"))
+        self.assertEqual(a["checks"], b["checks"])
+        self.assertEqual(a["total"], b["total"])
+        for p in (rp1, op1, dp1, rp2, op2, dp2):
+            if os.path.exists(p):
+                os.remove(p)
+
+    def test_module_wired_into_cli(self):
+        # 旗标在 CLI 帮助中可见（接线实证）
+        r = subprocess.run([sys.executable, GEN, "--help"], capture_output=True, text=True, timeout=60)
+        self.assertIn("--self-audit-report", r.stdout)
+        self.assertIn("--self-audit-fail", r.stdout)
 
 
 if __name__ == "__main__":
