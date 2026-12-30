@@ -14587,6 +14587,11 @@ class TestV90900DecisionReview(unittest.TestCase):
                                             "series": {f"s{i}": [1, -1] for i in range(9)}}, None, None)
         self.assertEqual(rd["grade"], "D")
         self.assertEqual(rd["warn"], 4)
+        # W R1 回归锁：log 规则按轴取数（rcs 的 x=value 负值合法不误报；负 est 触发）
+        self.assertNotIn("log_scale_invalid", [f["rule"] for f in _sa.run_review(
+            "rcs", {"points": [{"value": -0.693, "est": 0.277, "ci_lo": 0.187, "ci_hi": 0.41}]}, None, None)["findings"]])
+        self.assertIn("log_scale_invalid", [f["rule"] for f in _sa.run_review(
+            "rcs", {"points": [{"value": 0.1, "est": -1, "ci_lo": -2, "ci_hi": 0}]}, None, None)["findings"]])
 
     def test_review_cli_json_and_review_fail(self):
         with tempfile.TemporaryDirectory() as td:

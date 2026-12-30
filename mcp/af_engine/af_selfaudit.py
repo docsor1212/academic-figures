@@ -240,8 +240,8 @@ def run_review(chart_type, data, args=None, theme=None):
         def _arg(name, default=None):
             return getattr(gargs, name, default) if gargs is not None else default
 
-        # --horizontal 的 bar 等价 hbar（数值轴在 x 轴）：给轴标规则分流（W D4）
-        _eff = "hbar" if (ct == "bar" and _arg("horizontal")) else ct
+        # --horizontal 的 bar/grouped_bar 等价 hbar（数值轴在 x 轴）：给轴标规则分流（W D4/R2）
+        _eff = "hbar" if (ct in ("bar", "grouped_bar") and _arg("horizontal")) else ct
 
         # ① 轴标/单位 & 双轴 label（matplotgym D2 编码：轴角色）
         _yl = (str(d.get("ylabel") or d.get("y_label") or "").strip()
@@ -294,10 +294,52 @@ def run_review(chart_type, data, args=None, theme=None):
         except Exception:
             pass
 
-        # ④ 对数轴非法值（matplotgym D5 轴变换；_iter_numbers 已递归含 points dict）
-        if d.get("log_y") or d.get("log_x") or _arg("log_y") or _arg("log_x"):
-            nums = list(_iter_numbers(d))
-            if nums and any(v <= 0 for v in nums):
+        # ④ 对数轴非法值（matplotgym D5 轴变换）——W R1：按轴精确取数，不做全数据盲扫
+        # （rcs 的 x=value 可为负合法；forest/subgroup 的 p 等元数据非轴值；默认对数轴按引擎推断）
+        _lx, _ly = d.get("log_x"), d.get("log_y")
+        if ct == "rcs" and _ly is None:
+            _ly = True  # 引擎默认 log_y=True（af_draw rcs）
+        if ct in ("forest", "subgroup") and _lx is None:
+            _lab = str(d.get("est_label") or d.get("measure") or "HR").upper()
+            _lx = _lab in ("HR", "OR", "RR")  # 引擎默认（比值效应量走对数轴）
+        if ct in ("rcs", "forest", "subgroup") and _ly is None:
+            _ly = False
+        if ct in ("rcs", "forest", "subgroup") and _lx is None:
+            _lx = False
+        if _lx or _ly:
+            def _allnums(obj):
+                if isinstance(obj, (int, float)) and not isinstance(obj, bool):
+                    yield float(obj)
+                elif isinstance(obj, dict):
+                    for v in obj.values():
+                        yield from _allnums(v)
+                elif isinstance(obj, (list, tuple)):
+                    for v in obj:
+                        yield from _allnums(v)
+
+            def _collect_axis(obj, keys, out):
+                """取 keys 指名子树下的全部数值（series:{name:[...]} 等嵌套形态全覆盖）。"""
+                if isinstance(obj, dict):
+                    for k in keys:
+                        if k in obj:
+                            out.extend(_allnums(obj[k]))
+                    for k, v in obj.items():
+                        if k not in keys and isinstance(v, (dict, list, tuple)):
+                            _collect_axis(v, keys, out)
+                elif isinstance(obj, (list, tuple)):
+                    for v in obj:
+                        if isinstance(v, (dict, list, tuple)):
+                            _collect_axis(v, keys, out)
+            _nums = []
+            if ct in ("rcs", "forest", "subgroup"):
+                # 效应轴数字：est/ci 家族（forest/subgroup 在 x；rcs 在 y）
+                _collect_axis(d, ("est", "estimates", "ci_lo", "ci_hi", "ci_low", "ci_high"), _nums)
+            else:
+                if _ly:
+                    _collect_axis(d, ("y", "values", "series", "datasets"), _nums)
+                if _lx:
+                    _collect_axis(d, ("x",), _nums)
+            if _nums and any(v <= 0 for v in _nums):
                 add("log_scale_invalid", "warn",
                     "对数轴数据含 ≤0 值（log 无定义）——会丢点或崩溃",
                     "过滤/替换非正值，或去掉 log_y/log_x 数据键改线性轴")
