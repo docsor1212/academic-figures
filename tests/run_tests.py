@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 9.5.0", self.zh)
-        self.assertIn("version: 9.5.0", self.en)
+        self.assertIn("version: 9.6.0", self.zh)
+        self.assertIn("version: 9.6.0", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 9.5.0", self.zh)
-        self.assertIn("version: 9.5.0", self.en)
+        self.assertIn("version: 9.6.0", self.zh)
+        self.assertIn("version: 9.6.0", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 9.5.0", self.zh)
-        self.assertIn("version: 9.5.0", self.en)
+        self.assertIn("version: 9.6.0", self.zh)
+        self.assertIn("version: 9.6.0", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 9.5.0", zh)
+        self.assertIn("version: 9.6.0", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.5.0", t, name)
+            self.assertIn("version: 9.6.0", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.5.0", t, name)
+            self.assertIn("version: 9.6.0", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.5.0", t, name)
+            self.assertIn("version: 9.6.0", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.5.0", t, name)
+            self.assertIn("version: 9.6.0", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -14274,6 +14274,49 @@ class TestV90400RenderCraft(unittest.TestCase):
         os.remove(dp)
         for p in outs:
             os.remove(p)
+
+
+
+class TestV90600MCPBatch(unittest.TestCase):
+    """v9.6.0 MCP 扩展：batch_render（批量渲染，单条失败不中断）+ get_template_schema（模板 schema 查询）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "srv9600", os.path.join(os.path.dirname(SCRIPT_DIR), "mcp", "server.py"))
+        cls.srv = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.srv)
+
+    def test_batch_mixed_semantics(self):
+        r = self.srv.batch_render_impl([
+            {"chart": "bar", "data": '{"labels":["A","B"],"series":{"S":[1,2]}}'},
+            {"chart": "lollipop", "data": '{"values":[3,1,2],"labels":["甲","乙","丙"]}'},
+            {"chart": "bar", "data": "bad"},
+        ], dpi=100)
+        self.assertEqual(r["rendered"], 2)
+        self.assertEqual(r["failed"], 1)
+        self.assertFalse(r["ok"])
+        self.assertEqual(len(r["results"]), 3)
+
+    def test_batch_guards(self):
+        self.assertFalse(self.srv.batch_render_impl([])["ok"])
+        self.assertFalse(self.srv.batch_render_impl([{"chart": "bar"}] * 21)["ok"], "超 20 拦")
+
+    def test_schema_list_and_single(self):
+        a = self.srv.get_template_schema_impl()
+        self.assertTrue(a["ok"])
+        self.assertEqual(a["count"], 140)
+        b = self.srv.get_template_schema_impl("112-treemap-world-pop")
+        self.assertTrue(b["ok"])
+        self.assertEqual(b["chart"], "treemap")
+        self.assertIn("-t treemap", b["command"])
+        self.assertIn("schema", b)
+
+    def test_schema_missing(self):
+        r = self.srv.get_template_schema_impl("no-such-tpl")
+        self.assertFalse(r["ok"])
+        self.assertIn("不存在", r["error"])
 
 
 if __name__ == "__main__":
