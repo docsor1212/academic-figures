@@ -17,24 +17,24 @@
    "sha256": "e4b34ad7c2809ef657afea6da9bf56bb4dd2c72a9922776f9e0fa70f4ed850fe"
   },
   "references/case-gallery.md": {
-   "bytes": 60782,
-   "sha256": "3f023e322461c9d986cc875d61e41de6a344555d5d0f29014cb20fe6d8065e67"
+   "bytes": 61195,
+   "sha256": "0610689b3030dd0bd5ffdc0a6ef138834e2d44b89df6e7c3120916910d6b72fc"
   },
   "references/changelog-full.md": {
-   "bytes": 223981,
-   "sha256": "53446e9a434a234d92de81580c6e593f42182fc3bcf7ea7f4d79e383abb200aa"
+   "bytes": 224623,
+   "sha256": "f064321900c913d1e02666e14349c94d72b83a1343e43d683a7bb8652d226568"
   },
   "references/changelog.md": {
-   "bytes": 37627,
-   "sha256": "efffd876820c6ef3798d6fff3cb2dfc933cd0c360348c1e895959e4f1c0ef9b3"
+   "bytes": 40993,
+   "sha256": "a9c0df03eb3a0aab2c7707881878c9aa1dcffb26f807f48100fa58af2a4b0fce"
   },
   "references/chart-types.md": {
-   "bytes": 17540,
-   "sha256": "1784cfe36265e1ca6d2c81a2de1f2a68ab58ce07337a6939422beacd7a0e071c"
+   "bytes": 18024,
+   "sha256": "f3b3489aed006809fb59cb250a46c433cf861bfbc37f619215d52b7d11494f88"
   },
   "references/cheatsheet.md": {
-   "bytes": 8365,
-   "sha256": "2e91b3713fd402f38c4e42e173b8982999b24dc6779fb9d1b7ba7e21efd1085e"
+   "bytes": 8490,
+   "sha256": "f11664b3c0a450e9cae5ec7ac64adf97c3cbae013497d0afabfbbc7972306307"
   },
   "references/clinical-lab-trends.md": {
    "bytes": 4209,
@@ -82,7 +82,7 @@
   },
   "references/quickstart.md": {
    "bytes": 5300,
-   "sha256": "7dca06ad2a0dbbe9b41e88bf070b68fa5a8b3d98cc1deaf528d8532c3f1aa1c5"
+   "sha256": "1a39655bdd18717aca26f476582a7be523052ba16f1269ee077bce26c5b18121"
   },
   "references/reverse-engineering-colors.md": {
    "bytes": 3252,
@@ -105,6 +105,6 @@
    "sha256": "5e901931348c7cb3510b3c1a1c8f112b85415a881cb7e996ed406b63251d251a"
   }
  },
- "generated_by": "af release pipeline v9.7.0",
+ "generated_by": "af release pipeline v9.8.0",
  "scope": "data/ + references/ only (v7.9.0 semantic lock)"
 }

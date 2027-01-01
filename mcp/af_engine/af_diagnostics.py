@@ -154,6 +154,11 @@ _KNOWN_DATA_FIELDS = [
   "col_groups",
   # v8.5.4：dotplot 行分组带（全宽浅底色 + 左侧分组标签）
   "row_groups",
+  # v9.8.0 P3-B：柏拉图顶层键（categories——缺注册会出「是否想用 category」假警告）+
+  # stacked_bar 合法键 percentage/show_total（af_draw 实际读取，缺注册=误导性 WARNING）+
+  # dual_axis 轴上下限数据键（用户直传 right_floor 等同命中假警告）
+  "categories", "percentage", "show_total",
+  "left_floor", "right_floor", "left_ceiling", "right_ceiling",
 ]
 
 

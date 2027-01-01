@@ -9,9 +9,9 @@
 [![Site](https://img.shields.io/badge/Site-docsor.cn-teal)](https://docsor.cn)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 ![Python](https://img.shields.io/badge/Python-3.8%2B-blue)
-![Tests](https://img.shields.io/badge/tests-867%20pass-brightgreen)
+![Tests](https://img.shields.io/badge/tests-874%20pass-brightgreen)
 
-**48 chart types** (flow/lollipop/slope/bar/volcano/upset set-intersections/oncology waterfall/raincloud/clinical swimmer/ridgeline joyplot/dumbbell gap chart/model calibration curve/decision curve analysis/clinical nomogram/restricted cubic spline/subgroup forest/competing-risk CIF/box/violin/
+**49 chart types** (flow/lollipop/slope/bar/volcano/upset set-intersections/oncology waterfall/raincloud/clinical swimmer/ridgeline joyplot/dumbbell gap chart/model calibration curve/decision curve analysis/clinical nomogram/restricted cubic spline/subgroup forest/competing-risk CIF/box/violin/
 scatter/line/heatmap/clustered-heatmap/forest/KM/ROC/venn 4-set ellipse/Bland-Altman/PCA/
 funnel/Galbraith radial/paired/dual-axis/stacked/composite/diagram/flow/PRISMA 2020 …) · **9 journal presets** (Nature/Lancet/Science/Cell/NEJM/JAMA/IEEE/CMA/
 中文核心) · **9 color themes** incl. colorblind-safe Okabe-Ito · **600dpi TIFF/PDF/SVG/EPS** ·

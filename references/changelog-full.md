@@ -6,15 +6,17 @@
 # Changelog / 版本历史（完整存档）
 
 > **何时读我**：查某个版本改了什么。Ctrl-F 版本号。
-> **最近三版**（在 changelog.md 的「最近版本详情」里）：v8.5.5、v8.5.4、v8.5.3。
+> **最近三版**（在 changelog.md 的「最近版本详情」里）：v9.8.0、v9.7.0、v9.6.0。
 > **回 INDEX**：SKILL.md「版本历史」。
 
+## 9.5.0 — 2026-12-28
 
+**画廊扩容与文档终态**：
 
-
-
-
-
+- **案例 130→140**：+10 模板全真实公开数据（seaborn tips 244 单×6 视角、Palmer penguins 342 只×4 图型），覆盖 scatter/box/bar/violin/hbar/heatmap/grouped_bar/line/dumbbell/lollipop 十图型。
+- **文档终态**：`--self-audit-report/--self-audit-fail` 双旗标进 SKILL_ZH 能力表；changelog-full「最近三版」指针刷至 9.4.0/9.3.0/9.2.0。
+- 顺带修：changelog 索引行 TestV90400「6 项」→5 项（计数笔误）。
+- 测试：计数锁级联 130→140（模板/案例/镜像/画廊行）；**858 测试**（画廊为内容版，无新增闸类）。
 
 ## 9.4.0 — 2026-12-27
 
@@ -143,7 +145,6 @@
 - 文档：`mcp/README.md` Tools 表补 `query_case`/`get_case` 两行；MCP 工具 7 个（render/suggest/doctor/query_capability/query_case/get_case + 资源/提示）。
 - 测试：`TestV80502McpCase` 3 项（get_case 全量+模糊/limit=200 取全 124/工具注册与中性化）；**805 测试**。
 
-
 ## 8.5.1 — 2026-12-16
 
 **色族分层板：`--palette-family`**：
@@ -153,7 +154,6 @@
 - **优先级**：显式 `--palette` 压过 `--palette-family`；色族板视为显式 CLI 配色（阻断语义角色层）；`--export-palette` 导出当前色族板；`--list-flags` 通用旗标表补 `--palette-family`。
 - **文档**：`references/color-guide.md` 新增「色族分层板」节；SKILL 双语旗标表同步。
 - 测试：`TestV80501FamilyPalette` 3 项（族结构+族内亮度差/CLI 与覆盖优先级/导出与文档锁）；**802 测试**。
-
 
 ## 8.5.0 — 2026-12-16
 
@@ -222,7 +222,6 @@
 - **实测**：atlas 默认出图 `problems=[]`（26 处文本）、全对灰度最小 ΔL*=5.8（#c05b6e vs #8a8a8a）、CVD 门禁 ΔE00=deutan 10.7/protan 10.1/tritan 7.4（tritan 1 例告警）、浅色告警 2 条（#cea856/#99cedf，面积填充色，列 `palette.issues`）；低对比文本（#dddddd）必被 `problems` 捕获。
 - 测试：`TestV80400A11y` 3 项（低对比文本标红/默认出图零问题/热图白字豁免）；**773 测试**。
 
-
 ## 8.3.9 — 2026-12-11
 
 **布局与节奏（让版面参数可执行）**：
@@ -233,7 +232,6 @@
 - **`--xtick-rotate 0|30|45|90`**：固定 x 刻度角度并锁定为 `_af_xtick_locked`，跳过自动降级阶梯（45°→换行→缩字→90°→抽稀）；`auto`（默认）保持阶梯。PDF 文本方向实测一致且非水平。
 - **文档**：新增 `references/layout-guide.md`（刻度节奏/面板间距/热图比例/留白自检，含「何时读我」块）；SKILL 双语参数表与文件索引、limits、cheatsheet 同步。
 - 测试：`TestV80309Layout` 3 项（等格 PDF 比例/面板间距生效/刻度角度锁定）；**770 测试**。
-
 
 ## 8.3.8 — 2026-12-10
 
@@ -246,7 +244,6 @@
 - **验证**：PDF 嵌入字体实测（`--font serif` → DejaVuSerif；`--font arial` → LiberationSans 且披露回退）；模板渲染逐像素不变（无金标漂移）。
 - 测试：`TestV80308Typography` 4 项（字体栈解析与回退/字号令牌比例/CLI 出图与 PDF 嵌入字体/标题字号不被 fontproperties 重置）；**767 测试**。
 
-
 ## 8.3.7 — 2026-12-10
 
 **语义配色角色（跨面板一色一义）**：
@@ -257,7 +254,6 @@
 - **作用域**：仅 `atlas` 且未显式 `--palette`；其他主题/显式色板 `[ignored]` 提示；命中时 stderr 披露系列数。
 - 文档：`color-guide.md` §八 升级为「引擎可执行」契约；SKILL 双语/limits/cheatsheet 参数表同步。
 - 测试：`TestV80307SemanticRoles` 4 项（角色归一与识别/作用域与优先序/出图像素验证/角色色线稿安全锁）；**763 测试**。
-
 
 ## 8.3.6 — 2026-12-10
 
@@ -276,7 +272,6 @@
 - 作用域：仅当主题为 `atlas` 且未显式 `--palette` 时生效；显式主题、显式色板、模板带色均原样尊重。
 - 测试：`TestV80306FamilyDefaults` 6 项（族级色单元含 flow 全板/作用域与镜像接线/单序列柱单色/堆积柱浅段深色标签/flow 汇流不横穿框间/山脊顶线不压暗）；**759 测试**。
 
-
 ## 8.3.5 — 2026-12-10
 
 **配色引擎 v2 与默认视觉重做**：
@@ -291,7 +286,6 @@
 - **ridge 峰高行距归一**：原全局 hmax 归一会让高峰被上排基线裁成平顶（数据形状丢失）——改为行内归一 × 0.92 行距，任何组不越过上一排基线；补几何锁。
 - 测试：`TestV80305PaletteEngine` 7 项（OKLCH 往返/atlas 体检/色带注册与单调/默认主题与热图默认/热图 palette 注入/主题防写穿/山脊峰高带）；**753 测试**。
 
-
 ## 8.3.4 — 2026-12-10
 
 **文档渐进披露与图例打磨批（AF100/AF101）**：
@@ -301,7 +295,6 @@
 - **AF101 措辞统一**：96-box-attitude 的 note/insight 统一为「百分制（0–100，Favorable 比例取整）」口径，案例索引同步重生成。
 - 测试：`TestV80304DocsDisclosure` 3 项（详表下沉/数据级图例注入与 CLI 优先/96 措辞）；**746 测试**。
 
-
 ## 8.3.3 — 2026-12-10
 
 **资产与版本卫生批（AF99）**：
@@ -309,7 +302,6 @@
 - **资产压缩**：130 张预览/示例 PNG（mcp/af_engine/previews 120 张 + examples 10 张）统一 256 色调色板 + optimize 重编码，3.25MB→1.15MB（-64.5%），其中 previews 2.80MB→0.98MB；视觉抽检（火山/热图/流程）无可见劣化。
 - **版本对拍脚本化**：新增 `scripts/version_audit.py`——单一 registry=SKILL.md metadata version，对拍 SKILL/SKILL_ZH、evals.json skill_version、gen_figure.py 文件头、changelog 当前标记、mcp/af_engine 三文件镜像 sha、previews 体积预算（1.6MB）；问题列表非空 exit 1。
 - 测试：新增 `TestV80303AssetHygiene`（2 项：对拍零问题、previews 120 张且 ≤1.6MB）；**743 测试**。
-
 
 ## 8.3.2 — 2026-12-10
 
@@ -319,7 +311,6 @@
 - **AF98 vmax 截断**：`--vmax` 超出数据上限时截到数据范围并在 stderr 披露（colorbar 不再出现无数据空档；跨图统一色标应把上限纳入数据域）。
 - 既有 AF40（定性色阶承载数值标度告警）与 AF43（阶梯映射+离散 colorbar）行为不变。
 - 测试：新增 `TestV80302HeatmapDiscrete`（3 项：3 档有序 ΔL*≥22、9 档告警、vmax 截断/等值不截）；**741 测试**。
-
 
 ## 8.3.1 — 2026-12-10
 
@@ -343,7 +334,6 @@
 - **AF94 画布文字补全**（同版二轮评审 FAIL 根因）：nomogram 自管路径此前静默丢弃模板 `title`、`--title` 被 [ignored]——补 JSON title 与 `--title/--subtitle/--source` 自绘；行名/CJK 文本改打 `_af_keep_fp` 豁免全局 CJK 兜底（此前兜底 set_fontproperties 把已设字号重置成 10pt、与刻度 6.5pt 不同级，标题粗体亦被抹）；标题字号 8.5pt、行名与刻度同级 6.5pt。
 - 测试：新增 `TestV80300NomogramRuler`（3 项：全程对齐几何锁/越界拒绝/模板渲染文本层+标题双通道）；**732 测试**。
 
-
 ## 8.2.9 — 2026-12-10
 
 **PRISMA 2020 双通道 + 临床案例 NA 口径 + venn 面积比例自动化**：
@@ -353,7 +343,6 @@
 - **103/104 临床案例 NA 口径图注**：补 `_caption_template`，显式声明完整病例口径（字段缺失者不入对应集合、不插补）与 top_n 披露；104 `_note` 同步。
 - **AF91 未获取计数+入射箭头修复**（评审 R1 实锤，06 模板同根旧疾）：未获取框底边钉在排除原因框顶上方、箭头跟随原因框；
 - 测试：新增 `TestV80209PrismaDualVennArea`（8 项：双通道校验/中英渲染/单通道兼容/NA 图注/自动面积三态/侧框几何锁）；**729 测试**。
-
 
 ## 8.2.8 — 2026-12-05
 
@@ -371,7 +360,6 @@ skill_eval_7 实测反馈修复批次 9 项（每项一 commit + 回归锁 TestV
 
 721 测试。
 
-
 ## 8.2.7 — 2026-12-05
 
 **案例库总集成收口（模板 120 终态）**：
@@ -381,7 +369,6 @@ skill_eval_7 实测反馈修复批次 9 项（每项一 commit + 回归锁 TestV
 - **trunk 清理**：移除 v2.6 时代双语备份文件（backup_v260_SKILL.md/SKILL_ZH.md，9 月遗留）。
 - 测试：**712 测试**（无新增——本版为集成收口，全量回归守门）。
 
-
 ## 8.2.6 — 2026-12-05
 
 **第二变体批 10 套（模板 110→120）**：
@@ -389,7 +376,6 @@ skill_eval_7 实测反馈修复批次 9 项（每项一 commit + 回归锁 TestV
 - **十套真实数据第二变体**：箱线/相关阵热图/山脊（attitude 30 部门七维度组织态度，相关阵为真实 Pearson）、折线（stanford2 Stanford 心脏移植队列累计移植例数，Crowley & Hu 1977）、散点（Pima 血糖×BMI 按糖尿病结局）、哑铃（ChickWeight Diet4 逐鸡 0→21 日）、雨云（npk 1930s 田间析因试验六区组产量）、韦恩（colon 淋巴结≥4 与侵犯≥3 级真实患者交集）、UpSet（colon 四临床阈值交叉）、柱状（npk 氮磷钾主效应±SEM）。
 - **MCP `query_case` 新增成品图预览**：`preview` 字段返回 `af_engine/previews/<模板>.png` 相对路径（120 张随包分发，智能体检索阶段 Read 即见成品效果，免「先盲渲再挑」循环）。
 - 测试：新增 `TestV80206SecondVariants`（5 项：溯源/预览随包/103-104 集合互恰/npk 主效应方向/query_case 冒烟）；**712 测试**。
-
 
 ## 8.2.5 — 2026-12-05
 

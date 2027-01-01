@@ -9,7 +9,8 @@
 
 | 版本 | 日期 | 首条要点 |
 |---|---|---|
-| **v9.7.0（当前）** | 2026-12-28 | 数据源扩展：JSON 子树下钻 `file.json#api.results` +宽表自动 melt（values:{列:数组}→series）；TestV90700 4 项；徽章 866 |
+| **v9.8.0（当前）** | 2026-12-28 | 柏拉图（QCC Pareto）第 49 号图型：{categories,counts} 单序列入参、降序+累计%引擎自算、零起点引线+80% 线截断+越线项注释+全标注规范形；P1/P2/P3 八项引擎修复（零高柱 dataLim/标签取色/ceiling 键/annot-format/标签开关/nature-clean 主题让位/字段白名单/离散色标取整）；TestV90800 5 项；徽章 874 |
+| v9.7.0 | 2026-12-28 | 数据源扩展：JSON 子树下钻 `file.json#api.results` +宽表自动 melt（values:{列:数组}→series）；TestV90700 4 项；徽章 866 |
 | v9.6.0 | 2026-12-28 | MCP 扩展：batch_render（批量渲染上限 20、单条失败不中断）+get_template_schema（140 清单/单卡 schema 查询）；TestV90600 4 项；徽章 862 |
 | v9.5.0 | 2026-12-28 | 画廊扩容：案例 130→140（+10 真实公开数据模板：tips/penguins×十图型）+文档终态（self-audit 双旗标进 SKILL_ZH 能力表） |
 | v9.4.0 | 2026-12-27 | 渲染工艺：path.simplify 提速（rcParams，顶点坍缩矢量体积降）+散点栅格化阈值参数化（默认 50K 不变）；TestV90400 5 项含确定性契约 |
@@ -131,6 +132,35 @@
 
 ## 最近版本详情 Recent Details
 
+## 9.8.0 — 2026-12-28
+
+**柏拉图（QCC Pareto）原生图型**（第 49 号，`-t pareto`）：
+
+- **入参单序列**：`{categories:[...], counts:[...]}`——引擎自算降序（stable）与累计%；左轴满刻度=N（顶刻度标 N）与右轴 100% 等高对应（柱高÷满刻度=单项占比）。
+- **规范形自动化**：累计线自两轴交点 (0,0) 零起点起画（首槽留空+零高柱 dataLim 修正）、收于 (n,100%)；80% 点状参考线+左下标签；越线项图内右下注释行（撤箭头——annotate bbox 含箭头矩形必罩邻标签）；柱顶频数+逐点% 全标注（QC 溯源，奇上偶下避让+顶带守卫）。
+- **图例**：默认左上（线右升形态左上三角天然留白）；主流程图例重建守卫补 pareto 排除（线系列条目丢失根因）。
+- 关闭项：`no_pareto_zeroline`/`no_pareto_refline` 数据级；模板 126（儿科质控 20 类 114 条真实数据）。
+
+**P1/P2/P3 八项引擎修复**（评审需求清单全落）：
+
+- **P1-A** 零高柱不建 patch：`Axes.bar` 调用即聚合原始 extent 进 dataLim，事后修正不回缩——dual_axis 左右柱分支过滤 v==0（含误差棒对齐），xlim 幻影根除。
+- **P1-B** stacked_bar 段内标签黑白按**实际填充色**判（原按 tint 后有效面色判——实心柱填原色，深色板黑字压深底 a11y 2.08:1）。
+- **P2-A** `--annot-format` 旗标；未显式给时热图按数据形态自选（全整数 `{:.0f}`，否则 `{:+.1f}`）。
+- **P2-B** `left_ceiling`/`right_ceiling` 数据键：图例预留带扩张后钉轴顶（双分支实测 right_ceiling=50→ylim(0,50)）。
+- **P2-C** `--bar-labels`/`--line-labels`：dual_axis 柱顶/线点数值直标开关。
+- **P3-A** nature-clean 版式让位显式 `--theme`（原无条件改写 okabe-ito）。
+- **P3-B** 字段白名单补 categories/percentage/show_total/轴限四键（假「无效字段」WARNING 根除）。
+- **P3-C** `--discrete` 离散色标刻度取整（原 0.8/1.6/2.4 分箱边界值）。
+
+**出图即成品三机制闸**（用户令：生图后不得再手调）：
+
+- **tick_band_guard**（af_shared，保存链硬挂）：x 刻度标签触及交付画布 20px 底边带→自动抬 bottom 让位——只升不降，合规渲染零作用（金标零漂移）。裸命令（无 title/source）+旋转刻度曾恒染底带墨迹，用户须手调宽高=违反铁律，自此根除（裸命令/双轴/n=40/60/45 压测全 0 违例）。
+- **柏拉图大 n 标签瘦身**：n>30 逐点 % 与柱顶计数自动改标关键点（首/越线/末+等距抽样；末点 100% 由右轴顶刻度承载）——同层横距与字宽几何实算，n=40/45/60 压测 0 互压。
+- **越线注释宽合围**：长类目名按可用轴宽自动缩注释字号（下限 7pt）——长名不再溢出须手调。
+
+**Judge W 契约评审收口（D1-D6 当版全修）**：D1/D2 `no_pareto_zeroline`/`no_pareto_refline` 死旗标→数据级键真实接线（zeroline 去空槽起画/refline 摘除，`data.get` 直达）；D3 Σ>600 刻度步长兜底（元组扩 5000+10^k 兜底，N=620/1200/10000 实测）；D4 stacked_bar 判色改「最终有效面色」双路径（tint 生效按 _area_face/跳过按原色——默认 atlas 与暗色 --palette 五镜双 0）；D5 P2-C 柱标补组内偏移 offs；D6 小 n 逐点 % 守卫改 gid 判别（n=2/3/4 全标注）+bool counts/NaN 拒绝。
+
+**存量缺陷**：来源行 supxlabel→fig.text+锚点按交付 dpi 换算 ≥32px 留边（原 x=0.995 在 300dpi 只留 11px，任何 `--source` 渲染恒入五镜 20px 边带 +30 墨迹违例）。
 
 ## 9.7.0 — 2026-12-28
 
@@ -140,7 +170,6 @@
 - **宽表自动 melt**：`values:{列名:数组}` 自动转 series（grouped_bar/line/bar/stacked_bar 直吃宽表）；labels 缺省补 R1..Rn。
 - 测试：TestV90700 5 项（下钻渲染/宽表渲染/下钻缺键报错/默认无回归/锚点拒绝）；**867 测试**。
 
-
 ## 9.6.0 — 2026-12-28
 
 **MCP 扩展**：
@@ -149,11 +178,3 @@
 - **`get_template_schema`**：stem 留空=140 模板清单；指定 stem=全量 JSON（`_command` 可运行命令+`_insight` 解读+数据结构本体）——写自定义数据的字段参照。
 - 测试：TestV90600 4 项（混合批次语义/守卫/清单与单卡/缺失报错）；**862 测试**。
 
-## 9.5.0 — 2026-12-28
-
-**画廊扩容与文档终态**：
-
-- **案例 130→140**：+10 模板全真实公开数据（seaborn tips 244 单×6 视角、Palmer penguins 342 只×4 图型），覆盖 scatter/box/bar/violin/hbar/heatmap/grouped_bar/line/dumbbell/lollipop 十图型。
-- **文档终态**：`--self-audit-report/--self-audit-fail` 双旗标进 SKILL_ZH 能力表；changelog-full「最近三版」指针刷至 9.4.0/9.3.0/9.2.0。
-- 顺带修：changelog 索引行 TestV90400「6 项」→5 项（计数笔误）。
-- 测试：计数锁级联 130→140（模板/案例/镜像/画廊行）；**858 测试**（画廊为内容版，无新增闸类）。
