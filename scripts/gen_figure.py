@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-academic-figures v9.8.0: Publication-quality academic figure generator.
+academic-figures v9.9.0: Publication-quality academic figure generator.
 
 Generates charts from JSON/CSV data with:
 - Publication-grade aesthetics (Nature/Science/Lancet style)
@@ -52,7 +52,7 @@ except ImportError:  # v2.3 新图型/统计模块不在同目录时降级
 import af_palette as afpal
 from af_shared import (has_cjk, HATCH_PATTERNS, _STYLE_NO_GRID, _SKETCH_MODE,
                         _ensure_ylabel_clear, CHART_NOTES, DEMO_DATA, list_flags_query, parse_inline_data, hero_panel_mode,
-                        add_sig_bracket_arg, add_sig_auto_arg, add_to_mermaid_arg, load_cjk_font, ensure_figure_fit, tick_band_guard, advise_colorblind, dotplot_rowgroups_terminal_check, parse_palette, apply_theme_craft, apply_area_tint, apply_stroke_contrast, apply_protagonist_arg, apply_font_choice, type_scale, apply_xtick_rotation, audit_accessibility, apply_palette_spec, legend_place, self_audit, add_selfaudit_args, load_json_data)
+                        add_sig_bracket_arg, add_sig_auto_arg, add_to_mermaid_arg, load_cjk_font, ensure_figure_fit, tick_band_guard, advise_colorblind, dotplot_rowgroups_terminal_check, parse_palette, apply_theme_craft, apply_area_tint, apply_stroke_contrast, apply_protagonist_arg, apply_font_choice, type_scale, apply_xtick_rotation, audit_accessibility, apply_palette_spec, legend_place, self_audit, add_selfaudit_args, maybe_run_review, load_json_data)
 from af_draw import (GENERATORS, apply_base_style, _darken_color, _sig_stars, suggest_arena_note,
                      pairwise_vs_first, draw_bootstrap_brackets, annotate_bootstrap_stats, draw_stat_brackets,
                      annotate_auto_stats, annotate_multi_stats, gen_bar,
@@ -2758,7 +2758,7 @@ def main():
     parser.add_argument("--repro", action="store_true",
                         help="渲染成功后写复跑交付包 <output>.repro/（命令+数据副本+成图副本+audit+README）")
     parser.add_argument("--audit", action="store_true",
-                        help="渲染成功后写数字对账侧车 <output>.audit.json（描述统计独立重算，可逐项核对图上的数）")
+                        help="渲染成功后写数字对账侧车 <output>.audit.json（描述统计独立重算，可逐项核对图上的数）"); parser.add_argument("--review", action="store_true", help="图意审校（决策级质量审校，v9.9.0）：规则化检查轴标/基线/编码/密度/统计卫生，输出 grade A-D 与修复提示"); parser.add_argument("--review-out", default=None, metavar="PATH", help="图意审校 JSON 报告落盘路径"); parser.add_argument("--review-fail", action="store_true", help="图意审校有 warn → 退出码 8")
     parser.add_argument("--verify", action="store_true",
                         help="对 PDF 输出做像素级文字重叠检查；发现重叠则退出码 2")
     parser.add_argument("--journal", default=None, choices=sorted(JOURNAL_PRESETS.keys()),
@@ -3134,6 +3134,7 @@ def main():
             sys.exit(1)
     if getattr(args, "doctor", False):
         _doctor_report(args, data)
+    if getattr(args, "review", False): maybe_run_review(args, data, theme)
     # ── A1(v2.8) 看门狗武装 ── v6.2.0：0=禁用自适应预算留硬保险；负数报错；重试上限全局登记
     global _LAST_ARGS; _LAST_ARGS = args
     os.environ["AF_RETRIES_MAX"] = str(max(0, int(getattr(args, "retries", 1))))
@@ -3319,8 +3320,7 @@ def main():
                     fontproperties=cjk_fp if cjk_fp and has_cjk(_sub) else None)
         if getattr(args, "source", None):
             # v4.0 来源注（v7.6.1 bottom=0.18 预留带防 x 刻度挤压）；v9.8.0：supxlabel→fig.text
-            # （托管定位无视 y 贴底=1px 边带墨迹）+ 锚点留边按交付 dpi 换算 ≥32px
-            # （原 x=0.995 在 300dpi 只留 11px，必入五镜 margin_ink 20px 边带=恒 +30 违例）
+            # （托管定位无视 y 贴底=1px 边带墨迹）+ 锚点留边按交付 dpi 换算 ≥32px（原 x=0.995 300dpi 只留 11px→恒 +30 违例）
             _src = str(args.source).strip()[:200]
             _m = 32.0 / (args.dpi if args.dpi else theme["dpi"])  # 英寸
             _xm = max(0.004, 1.0 - _m / max(fig.get_figwidth(), 0.1)); _ym = max(0.004, _m / max(fig.get_figheight(), 0.1))

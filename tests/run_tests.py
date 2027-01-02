@@ -2580,8 +2580,8 @@ class TestV20900DocsAndAdvisories(unittest.TestCase):
         self.assertIn("references/quickstart.md", self.en)
         self.assertIn("分组比较", self.zh)          # 精简映射保留（trigger 面）
         self.assertIn("Group comparison", self.en)
-        self.assertIn("version: 9.8.0", self.zh)
-        self.assertIn("version: 9.8.0", self.en)
+        self.assertIn("version: 9.9.0", self.zh)
+        self.assertIn("version: 9.9.0", self.en)
 
     def test_cluster_advisory_preflight(self):
         data = {"matrix": [[float(i), float(i) + 1] for i in range(1600)]}
@@ -2701,8 +2701,8 @@ class TestV30000Docs(unittest.TestCase):
         self.assertIn("prescription-level pages are gated", self.en)
 
     def test_version_2100(self):
-        self.assertIn("version: 9.8.0", self.zh)
-        self.assertIn("version: 9.8.0", self.en)
+        self.assertIn("version: 9.9.0", self.zh)
+        self.assertIn("version: 9.9.0", self.en)
         self.assertNotIn("version: 2.9.0", self.zh)
         self.assertNotIn("version: 2.9.0", self.en)
 
@@ -2735,8 +2735,8 @@ class TestV30000Docs(unittest.TestCase):
 
 
     def test_version_current(self):
-        self.assertIn("version: 9.8.0", self.zh)
-        self.assertIn("version: 9.8.0", self.en)
+        self.assertIn("version: 9.9.0", self.zh)
+        self.assertIn("version: 9.9.0", self.en)
 
 
 
@@ -2803,7 +2803,7 @@ class TestV30100(unittest.TestCase):
         zh = io.open(os.path.join(root, "SKILL_ZH.md"), encoding="utf-8").read()
         lim = io.open(os.path.join(root, "references", "limits.md"), encoding="utf-8").read()
         df = io.open(os.path.join(root, "references", "data-formats.md"), encoding="utf-8").read()
-        self.assertIn("version: 9.8.0", zh)
+        self.assertIn("version: 9.9.0", zh)
         self.assertIn("--quick", zh)
         self.assertIn("行自动降采样", zh)
         self.assertIn("性能参考表", lim)
@@ -2976,7 +2976,7 @@ class TestV30300(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.8.0", t, name)
+            self.assertIn("version: 9.9.0", t, name)
 
 
 
@@ -3067,7 +3067,7 @@ class TestV30400(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.8.0", t, name)
+            self.assertIn("version: 9.9.0", t, name)
             self.assertIn("--direct-label", t, name)
 
 
@@ -3188,7 +3188,7 @@ class TestV30600(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.8.0", t, name)
+            self.assertIn("version: 9.9.0", t, name)
 
 
 
@@ -3257,7 +3257,7 @@ class TestV30800(unittest.TestCase):
         root = os.path.dirname(SCRIPT_DIR)
         for name in ("SKILL.md", "SKILL_ZH.md"):
             t = io.open(os.path.join(root, name), encoding="utf-8").read()
-            self.assertIn("version: 9.8.0", t, name)
+            self.assertIn("version: 9.9.0", t, name)
             self.assertIn("--pub-ready", t, name)
 
 
@@ -14560,6 +14560,91 @@ class TestV90800Pareto(unittest.TestCase):
         ticks = [t.get_text() for t in cb.ax.get_yticklabels()]
         self.assertTrue(ticks and all(t.lstrip("-").isdigit() for t in ticks if t),
                         f"离散色标刻度应取整: {ticks}")
+
+
+class TestV90900DecisionReview(unittest.TestCase):
+    """v9.9.0 图意审校（--review）+ W-O1/V-O2 收口。"""
+
+    def test_review_rules_in_process(self):
+        import af_selfaudit as _sa
+        r = _sa.run_review("bar", {"labels": ["A", "B"], "series": {"a": [1, 2]}}, None, None)
+        self.assertIn("missing_ylabel", [f["rule"] for f in r["findings"]])
+        self.assertEqual(r["grade"], "B")
+        r2 = _sa.run_review("bar", {"labels": ["A", "B"], "ylabel": "值（mg）", "series": {"a": [1, 2]}}, None, None)
+        self.assertEqual(r2["grade"], "A")
+        self.assertEqual(r2["findings"], [])
+        r3 = _sa.run_review("stacked_bar", {"labels": ["x"], "percentage": True, "series": {"a": [1], "b": [2]}}, None, None)
+        self.assertIn("pct_no_denominator", [f["rule"] for f in r3["findings"]])
+        r4 = _sa.run_review("dual_axis", {"left": {"x": [1]}, "right": {"y": [2]}, "left_ylabel": "左"}, None, None)
+        self.assertIn("dual_axis_labels", [f["rule"] for f in r4["findings"]])
+        r5 = _sa.run_review("scatter", {"x": list(range(2100)), "y": list(range(2100))}, None, None)
+        self.assertIn("high_density_scatter", [f["rule"] for f in r5["findings"]])
+        r6 = _sa.run_review("dual_axis", {"left": {"s": [1]}, "right": {"t": [2]},
+                                          "left_ylabel": "L", "right_ylabel": "R", "left_floor": 10}, None, None)
+        self.assertIn("truncated_baseline", [f["rule"] for f in r6["findings"]])
+        # W 评审 D1 回归锁：4 warn 可达 → grade D
+        rd = _sa.run_review("stacked_bar", {"labels": ["a"], "percentage": True, "log_y": True,
+                                            "series": {f"s{i}": [1, -1] for i in range(9)}}, None, None)
+        self.assertEqual(rd["grade"], "D")
+        self.assertEqual(rd["warn"], 4)
+        # W R1 回归锁：log 规则按轴取数（rcs 的 x=value 负值合法不误报；负 est 触发）
+        self.assertNotIn("log_scale_invalid", [f["rule"] for f in _sa.run_review(
+            "rcs", {"points": [{"value": -0.693, "est": 0.277, "ci_lo": 0.187, "ci_hi": 0.41}]}, None, None)["findings"]])
+        self.assertIn("log_scale_invalid", [f["rule"] for f in _sa.run_review(
+            "rcs", {"points": [{"value": 0.1, "est": -1, "ci_lo": -2, "ci_hi": 0}]}, None, None)["findings"]])
+
+    def test_review_cli_json_and_review_fail(self):
+        with tempfile.TemporaryDirectory() as td:
+            dp = os.path.join(td, "d.json"); op = os.path.join(td, "o.png"); rp = os.path.join(td, "r.json")
+            with open(dp, "w", encoding="utf-8") as fh:
+                json.dump({"labels": ["A", "B"], "series": {"s": [1, 2]}}, fh)
+            r = subprocess.run([sys.executable, GEN, "-t", "bar", "-d", dp, "-o", op,
+                                "--review", "--review-out", rp], capture_output=True, text=True, timeout=240)
+            self.assertEqual(r.returncode, 0, r.stderr[-300:])
+            self.assertIn("[review]", r.stderr)
+            with open(rp, encoding="utf-8") as fh:
+                j = json.load(fh)
+            self.assertEqual(j["grade"], "B")
+            self.assertIn("missing_ylabel", [f["rule"] for f in j["findings"]])
+            r2 = subprocess.run([sys.executable, GEN, "-t", "bar", "-d", dp, "-o", op,
+                                 "--review", "--review-fail"], capture_output=True, text=True, timeout=240)
+            self.assertEqual(r2.returncode, 8, r2.stderr[-200:])
+            dp2 = os.path.join(td, "d2.json")
+            with open(dp2, "w", encoding="utf-8") as fh:
+                json.dump({"labels": ["A", "B"], "ylabel": "值（mg）", "series": {"s": [1, 2]}}, fh, ensure_ascii=False)
+            r3 = subprocess.run([sys.executable, GEN, "-t", "bar", "-d", dp2, "-o", op,
+                                 "--review", "--review-fail"], capture_output=True, text=True, timeout=240)
+            self.assertEqual(r3.returncode, 0, r3.stderr[-200:])
+
+    def test_pareto_small_n_audit_clean(self):
+        # V-O2 收口锁：n≤4 小 n 柏拉图注释锚点抬升 + 首柱标签居中 → 五镜 0 违例
+        with tempfile.TemporaryDirectory() as td:
+            for n, counts in ((2, [5, 3]), (3, [5, 3, 2]), (4, [5, 3, 2, 1])):
+                dp = os.path.join(td, f"p{n}.json"); op = os.path.join(td, f"p{n}.png"); rp = os.path.join(td, f"a{n}.json")
+                with open(dp, "w", encoding="utf-8") as fh:
+                    json.dump({"categories": [f"类{i}" for i in range(1, n + 1)], "counts": counts}, fh, ensure_ascii=False)
+                r = subprocess.run([sys.executable, GEN, "-t", "pareto", "-d", dp, "-o", op, "--cjk",
+                                    "--width", "10.5", "--height", "6.3", "--dpi", "150",
+                                    "--self-audit-report", rp], capture_output=True, text=True, timeout=240)
+                self.assertEqual(r.returncode, 0, r.stderr[-300:])
+                with open(rp, encoding="utf-8") as fh:
+                    aud = json.load(fh)
+                self.assertEqual(aud["violations"], [], f"n={n}: {aud['violations']}")
+
+    def test_pareto_n30_equal_adjacent_clean(self):
+        # W-O1 收口锁：n=30 相邻等值柱（59×59）→ 瘦身阈值 28 生效 → 五镜 0 违例
+        counts = [59, 59] + list(range(30, 2, -1))
+        with tempfile.TemporaryDirectory() as td:
+            dp = os.path.join(td, "p30.json"); op = os.path.join(td, "p30.png"); rp = os.path.join(td, "a30.json")
+            with open(dp, "w", encoding="utf-8") as fh:
+                json.dump({"categories": [f"域{i:02d}" for i in range(1, 31)], "counts": counts}, fh, ensure_ascii=False)
+            r = subprocess.run([sys.executable, GEN, "-t", "pareto", "-d", dp, "-o", op, "--cjk",
+                                "--xtick-rotate", "45", "--width", "10.5", "--height", "6.3", "--dpi", "150",
+                                "--self-audit-report", rp], capture_output=True, text=True, timeout=240)
+            self.assertEqual(r.returncode, 0, r.stderr[-300:])
+            with open(rp, encoding="utf-8") as fh:
+                aud = json.load(fh)
+            self.assertEqual(aud["violations"], [], f"{aud['violations']}")
 
 
 if __name__ == "__main__":
